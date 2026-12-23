@@ -17,6 +17,8 @@ cd Island
 ./gradlew assembleDebug
 ```
 
+If your Essentials clone or fork is somewhere else, set `essentials.dir=/path/to/essentials` in `local.properties`, or pass `-PessentialsDir=/path/to/essentials`.
+
 Requires JDK 21 and the latest stable Android Studio.
 
 ## Contributing

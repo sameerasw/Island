@@ -48,6 +48,8 @@ Using AI tools is fine, but you are responsible for every line you submit. You m
    git clone https://github.com/sameerasw/island.git Island
    ```
 
+   If your Essentials clone or fork is somewhere else, set `essentials.dir=/path/to/essentials` in `local.properties`, or pass `-PessentialsDir=/path/to/essentials`.
+
 3. Privileged features run in [Essentials](https://github.com/sameerasw/essentials), which needs Shizuku or Root for testing.
 
 ## Questions and ideas
