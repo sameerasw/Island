@@ -88,6 +88,7 @@ import com.sameerasw.island.state.CameraGeometry
 import com.sameerasw.island.state.Cancellable
 import com.sameerasw.island.state.CompactCellWidths
 import com.sameerasw.island.state.CompactSideLimits
+import com.sameerasw.island.state.CompactWidthFit
 import com.sameerasw.island.state.DelayScheduler
 import com.sameerasw.island.state.IslandController
 import com.sameerasw.island.state.IslandStillness
@@ -1212,30 +1213,17 @@ class IslandCoordinator(
     private fun fitsCompactWidth(before: List<String>, after: List<String>, leftHub: Float, rightHub: Float, growing: Boolean): Int? {
         val geo = geometry ?: return 0
         val density = service.resources.displayMetrics.density
-        val cell = geo.contentSize.toInt()
-        val spacing = geo.contentGap.toInt()
-        val inset = geo.edgeInset.toInt()
-        fun need(keys: List<String>, hub: Float): Int =
-            if (keys.isEmpty() && hub <= 0f) 0 else keys.sumOf { CompactCellWidths.get(it) ?: cell } + spacing * keys.size + inset +
-                if (hub > 0f) (geo.compactHeight * hub).roundToInt() + spacing else 0
         val slack = if (growing) (GROW_SLACK_DP * density).toInt() else 0
         val (leftRoom, rightRoom) = sideRooms()
-        val left = if (leftRoom == Int.MAX_VALUE) leftRoom else leftRoom - slack
-        val right = if (rightRoom == Int.MAX_VALUE) rightRoom else rightRoom - slack
-        val needLeft = need(before, leftHub)
-        val needRight = need(after, rightHub)
-        if (needLeft > left || needRight > right) return null
-        val symmetric = geo.anchor == CameraAnchor.Center && leftHub > 0f && rightHub > 0f &&
-            settings.isIslandSecondaryBubbleEnabled() && settings.isIslandSecondaryBubbleSplitEnabled()
-        if (symmetric) {
-            val bodyLeft = need(before, 0f)
-            val bodyRight = need(after, 0f)
-            val body = maxOf(bodyLeft, bodyRight)
-            if (body + (needLeft - bodyLeft) > left || body + (needRight - bodyRight) > right) return null
-        }
-        val mirrored = geo.anchor == CameraAnchor.Center && leftHub <= 0f && rightHub <= 0f && settings.isIslandBalanceCompactEnabled()
-        if (mirrored && maxOf(needLeft, needRight) > minOf(left, right)) return null
-        return maxOf(needLeft, needRight)
+        return CompactWidthFit(
+            leftRoom = if (leftRoom == Int.MAX_VALUE) leftRoom else leftRoom - slack,
+            rightRoom = if (rightRoom == Int.MAX_VALUE) rightRoom else rightRoom - slack,
+            cell = geo.contentSize.toInt(),
+            spacing = geo.contentGap.toInt(),
+            inset = geo.edgeInset.toInt(),
+            bubbleHeight = geo.compactHeight,
+            mirrored = geo.anchor == CameraAnchor.Center && settings.isIslandBalanceCompactEnabled(),
+        ).measure(before, after, leftHub, rightHub, CompactCellWidths::get)
     }
 
     private var lastContentSuppressed = false
