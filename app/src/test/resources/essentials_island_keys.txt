@@ -344,3 +344,8 @@ duo_time_text_scale
 duo_use_auto_detect
 duo_use_material_you
 duo_adaptive_contrast
+island_live_updates_filter_apps
+island_live_updates_selected_apps
+island_motion_blur
+island_notif_filter_categories
+island_notif_filter_mode
