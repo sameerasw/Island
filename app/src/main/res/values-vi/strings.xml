@@ -116,7 +116,6 @@
     <string name="island_like_while_playing_title">Yêu thích nhạc khi đang phát</string>
     <string name="duo_action_horizontal_slide_track">Đổi bài hát</string>
     <string name="duo_action_horizontal_slide_track_desc">Chỉ hoạt động khi đang phát nhạc</string>
-    <string name="island_enable_title">Bật Island</string>
     <string name="island_section_notifications">Thông báo</string>
     <string name="island_sound_mode_keep_icon_title">Tiếp tục hiển thị biểu tượng</string>
     <string name="island_alarm_window_title">Hiển thị báo thức trong vòng</string>

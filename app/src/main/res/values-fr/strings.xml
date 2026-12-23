@@ -52,7 +52,6 @@
     <string name="duo_show_media_title">Lecture multimédia</string>
     <string name="island_hide_on_shade_title">Masquer lorsque la barre d\'état est déployée</string>
     <string name="status_glance_show_calendar_title">Évenements</string>
-    <string name="island_enable_title">Activer Island</string>
     <string name="island_show_calls_title">Appels</string>
     <string name="island_show_timers_title">Minuteurs et chronomètres</string>
     <string name="duo_action_horizontal_slide_sound_mode">Mode de sonnerie</string>

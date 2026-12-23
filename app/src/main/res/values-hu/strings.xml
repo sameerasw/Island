@@ -50,7 +50,6 @@
     <string name="action_get_started">Get Started</string>
     <string name="feat_flashlight_title">Zseblámpa</string>
     <string name="island_title">Sziget</string>
-    <string name="island_enable_title">Sziget bekapcsolása</string>
     <string name="island_section_placement">Elhelyezkedés</string>
     <string name="island_section_visuals">Megjelenés</string>
     <string name="island_section_duration">Timing</string>

@@ -52,7 +52,6 @@
     <string name="island_hide_on_shade_title">Amagar quan la barra d\'estat estigui desplegada</string>
     <string name="duo_action_horizontal_slide_title">Lliscament horitzontal</string>
     <string name="island_title">Illa</string>
-    <string name="island_enable_title">Activar Illa</string>
     <string name="island_section_placement">Posició</string>
     <string name="island_section_duration">Timing</string>
     <string name="island_section_behavior">Comportament </string>

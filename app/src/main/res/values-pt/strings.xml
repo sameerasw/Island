@@ -50,7 +50,6 @@
     <string name="action_get_started">Comece</string>
     <string name="feat_flashlight_title">Lanterna</string>
     <string name="island_title">Ilha</string>
-    <string name="island_enable_title">ativar a ilha dinâmica</string>
     <string name="island_camera_position_title">Posição da câmera </string>
     <string name="island_camera_position_center">Centro</string>
     <string name="island_camera_position_left">esquerda</string>

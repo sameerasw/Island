@@ -54,7 +54,6 @@
     <string name="duo_show_media_title">メディアの再生</string>
     <string name="duo_action_horizontal_slide_title">水平スライド</string>
     <string name="status_glance_show_calendar_title">カレンダーの予定</string>
-    <string name="island_enable_title">アイランドを有効にする</string>
     <string name="island_max_width_title">最大幅</string>
     <string name="island_peek_width_title">ピークの幅</string>
     <string name="island_expanded_width_title">拡張幅</string>

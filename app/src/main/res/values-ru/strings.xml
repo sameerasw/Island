@@ -81,7 +81,6 @@
     <string name="island_tap_to_open_expanded_title">Нажмите, чтобы открыть когда остров развернут</string>
     <string name="island_dismiss_on_outside_title">Скрывать при действиях снаружи</string>
     <string name="island_hide_on_shade_title">Скрыть когда статус бар раскрыт</string>
-    <string name="island_enable_title">Включить остров</string>
     <string name="island_show_calls_title">Звонки</string>
     <string name="duo_action_horizontal_slide_sound_mode">Режим звука</string>
     <string name="island_brief_title">Брифинг</string>

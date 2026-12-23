@@ -50,7 +50,6 @@
     <string name="action_get_started">Başlarken</string>
     <string name="feat_flashlight_title">El feneri</string>
     <string name="island_title">Ada</string>
-    <string name="island_enable_title">Ada\'yı etkinleştir</string>
     <string name="island_max_width_title">Maksimum genişlik</string>
     <string name="island_peek_width_title">Göz atma genişliği</string>
     <string name="island_font_scale_title">Font boyutu</string>

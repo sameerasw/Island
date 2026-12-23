@@ -182,7 +182,6 @@
     <string name="status_glance_calendar_event_in_time">%1$s ішінде</string>
     <string name="status_glance_calendar_event_now">Қазір</string>
     <string name="island_title">Арал</string>
-    <string name="island_enable_title">Аралды қосыңыз</string>
     <string name="island_section_placement">Орналасқан жері</string>
     <string name="disable_interactions_in_full_screen_title">Толық экранда өзара әрекеттесулерді өшіріңіз</string>
     <string name="island_keep_on_landscape_title">Көлденең режимде көрсету</string>
