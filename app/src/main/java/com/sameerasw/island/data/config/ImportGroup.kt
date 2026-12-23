@@ -9,7 +9,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
     PLUGINS(R.string.tab_plugins, R.drawable.ic_island_24),
     NOTIFICATIONS(R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
     MEDIA(R.string.duo_show_media_title, R.drawable.rounded_motion_play_24),
-    BRIEF(R.string.island_brief_title, R.drawable.rounded_calendar_today_24),
+    BRIEF(R.string.island_brief_title, R.drawable.rounded_grid_view_24),
     PLACEMENT(R.string.island_section_placement, R.drawable.rounded_center_focus_strong_24),
     VISUALS(R.string.island_section_visuals, R.drawable.rounded_palette_24),
     TIMING(R.string.island_section_duration, R.drawable.rounded_timer_24),

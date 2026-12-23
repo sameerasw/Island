@@ -153,7 +153,6 @@
     <string name="island_notif_show_title">Benachrichtigungen anzeigen</string>
     <string name="island_notif_filter_apps_title">Apps filtern</string>
     <string name="island_notif_expand_apps_title">Immer ausklappen für</string>
-    <string name="island_notif_filter_apps_desc">Nur Benachrichtigungen von ausgewählten Apps anzeigen</string>
     <string name="island_notif_skip_silent_title">Stumme Benachrichtigungen überspringen</string>
     <string name="island_notif_show_time_title">Show time</string>
     <string name="island_time_ago_now">now</string>
@@ -511,4 +510,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

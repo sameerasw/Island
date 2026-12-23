@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +80,8 @@ fun AppToggleItem(
     icon: ImageBitmap? = null,
     packageName: String? = null,
     isSystemApp: Boolean = false,
+    trailingAction: (@Composable () -> Unit)? = null,
+    checkbox: Boolean = false,
 ) {
     val view = LocalView.current
 
@@ -113,16 +115,14 @@ fun AppToggleItem(
             enabled = enabled,
             modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            leadingContent = {
-                if (icon != null) {
+            leadingContent = icon?.let {
+                {
                     Image(
-                        bitmap = icon,
+                        bitmap = it,
                         contentDescription = title,
                         modifier = Modifier.size(24.dp),
                         contentScale = ContentScale.Fit,
                     )
-                } else {
-                    Spacer(modifier = Modifier.size(24.dp))
                 }
             },
             supportingContent =
@@ -138,11 +138,18 @@ fun AppToggleItem(
                     null
                 },
             trailingContent = {
-                Switch(
-                    checked = if (enabled) isChecked else false,
-                    onCheckedChange = null,
-                    enabled = enabled,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    trailingAction?.invoke()
+                    if (checkbox) {
+                        Checkbox(checked = isChecked && enabled, onCheckedChange = null, enabled = enabled)
+                    } else {
+                        Switch(
+                            checked = isChecked && enabled,
+                            onCheckedChange = null,
+                            enabled = enabled,
+                        )
+                    }
+                }
             },
             colors =
                 cardListItemColors(),
@@ -189,16 +196,14 @@ fun AppToggleItem(
             enabled = enabled,
             modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            leadingContent = {
-                if (icon != null) {
+            leadingContent = icon?.let {
+                {
                     Image(
-                        bitmap = icon,
+                        bitmap = it,
                         contentDescription = title,
                         modifier = Modifier.size(24.dp),
                         contentScale = ContentScale.Fit,
                     )
-                } else {
-                    Spacer(modifier = Modifier.size(24.dp))
                 }
             },
             supportingContent =

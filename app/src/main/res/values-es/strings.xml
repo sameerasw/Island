@@ -321,7 +321,6 @@
     <string name="island_call_ring_shake_title">Agitar si esta sonando</string>
     <string name="island_time_leading_zero_title">Mostrar con 0</string>
     <string name="island_otp_bypass_filter_title">Mostrar codigo de cualquier app</string>
-    <string name="island_notif_filter_apps_desc">Solo mostrar notificaciones de las apps que selecciones</string>
     <string name="island_notif_hub_chat_pictures">Preferir imagenes del chat</string>
     <string name="island_sound_mode_vibrate_shake_title">Agitar si se cambia a Vibrar</string>
     <string name="island_alarm_options_title">Opciones de alarma</string>
@@ -520,4 +519,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

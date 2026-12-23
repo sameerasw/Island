@@ -445,7 +445,6 @@
     <string name="island_otp_copied">Код көшірілді</string>
     <string name="island_otp_show_message">Хабарды көрсету</string>
     <string name="island_otp_clip_label">Бір реттік код</string>
-    <string name="island_notif_filter_apps_desc">Сіз таңдаған қолданбалардан ғана хабарландыруларды көрсетіңіз</string>
     <string name="island_notif_skip_silent_desc">Дыбыссыз келетін хабарландыруларды елемеңіз</string>
     <string name="island_notif_follow_dnd_title">Ұстаңыз: Мазаламаңыз</string>
     <string name="island_notif_follow_dnd_desc">Тыныштықты бұзбайтын хабарландыруларды жасырыңыз</string>
@@ -666,4 +665,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_copied">Сілтеме алмасу буферіне көшірілді</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

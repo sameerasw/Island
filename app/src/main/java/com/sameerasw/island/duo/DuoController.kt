@@ -362,6 +362,7 @@ class DuoController(
         actions.ringRadius = settings.getDuoRingRadius()
 
         val size = (actions.touchRadius * 2f).coerceAtLeast(MIN_TOUCH_DP * density).roundToInt()
+        @Suppress("DEPRECATION")
         val params = WindowManager.LayoutParams(
             size,
             size,

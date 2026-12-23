@@ -207,6 +207,7 @@ class SignalPlugin : BaseIslandPlugin() {
         return isNsa || isNrAdvanced
     }
 
+    @Suppress("DEPRECATION")
     private fun modeLabel(type: Int): String? {
         if (is5gOverride()) return "5G"
         return when (type) {

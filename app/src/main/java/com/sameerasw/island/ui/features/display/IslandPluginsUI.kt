@@ -178,7 +178,7 @@ fun IslandPluginsUI(
                 )
 
                 IconToggleItem(
-                    iconRes = R.drawable.rounded_calendar_today_24,
+                    iconRes = R.drawable.rounded_grid_view_24,
                     title = stringResource(R.string.island_brief_title),
                     modifier = Modifier.link("brief"),
                     isChecked = viewModel.isIslandBriefEnabled.value,

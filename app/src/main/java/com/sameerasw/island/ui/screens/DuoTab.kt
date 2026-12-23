@@ -197,7 +197,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     )
                 }
                 Reveal(combined && viewModel.isIslandBriefEnabled.value) {
-                    DuoToggle(options, IslandSettings.KEY_DUO_TAP_FOR_BRIEF, R.drawable.rounded_calendar_today_24, R.string.duo_tap_for_brief_title)
+                    DuoToggle(options, IslandSettings.KEY_DUO_TAP_FOR_BRIEF, R.drawable.rounded_grid_view_24, R.string.duo_tap_for_brief_title)
                 }
                 Reveal(!combined && viewModel.isIslandDismissible.value) {
                     DuoToggle(

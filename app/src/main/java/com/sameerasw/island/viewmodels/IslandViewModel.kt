@@ -21,6 +21,9 @@ import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.data.config.ConfigError
 import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.service.IslandNotificationListener
+import com.sameerasw.island.domain.model.NotificationCategory
+import com.sameerasw.island.data.NotificationCategoryStore
 import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.model.QueueOverflow
 import com.sameerasw.island.service.CameraGeometryResolver
@@ -154,6 +157,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
+    val islandNotifFilterMode = mutableStateOf(IslandSettings.ISLAND_NOTIF_FILTER_MODE_INCLUDE)
     val isIslandShowNotifications = mutableStateOf(true)
     val isIslandNotifHub = mutableStateOf(false)
     val islandNotifHubIcons = mutableIntStateOf(0)
@@ -365,6 +369,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandNotifShowTime.value = settings.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settings.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settings.isIslandNotifFilterAppsEnabled()
+        islandNotifFilterMode.value = settings.getIslandNotifFilterMode()
         isIslandShowNotifications.value = settings.isIslandShowNotificationsEnabled()
         isIslandNotifHub.value = settings.isIslandNotifHubEnabled()
         islandNotifHubIcons.intValue = settings.getIslandNotifHubIcons()
@@ -1223,6 +1228,22 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateIslandNotifFilterApp(packageName: String, enabled: Boolean) {
         settings.updateIslandNotifFilterAppSelection(packageName, enabled)
+    }
+
+    fun setIslandNotifFilterMode(mode: String) {
+        islandNotifFilterMode.value = mode
+        settings.setIslandNotifFilterMode(mode)
+    }
+
+    fun loadIslandNotifFilterCategories(): Map<String, Map<String, Boolean>> = settings.getIslandNotifFilterCategories()
+
+    fun saveIslandNotifFilterCategories(categories: Map<String, Map<String, Boolean>>) = settings.setIslandNotifFilterCategories(categories)
+
+    fun loadNotificationCategories(context: Context, packageNames: List<String>): Map<String, List<NotificationCategory>> {
+        val listed = IslandNotificationListener.instance?.categoriesOf(packageNames).orEmpty()
+        return packageNames.associateWith { name ->
+            (listed[name].orEmpty() + NotificationCategoryStore.of(context, name)).distinctBy { it.id }.sortedBy { it.name.lowercase() }
+        }.filterValues { it.isNotEmpty() }
     }
 
     fun setIslandTapToOpenExpanded(enabled: Boolean) {

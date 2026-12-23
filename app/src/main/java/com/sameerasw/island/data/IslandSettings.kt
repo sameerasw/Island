@@ -15,6 +15,7 @@ import com.sameerasw.island.data.config.ConfigReadResult
 import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.data.config.IslandConfigFile
 import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.domain.model.NotificationFilter
 import com.sameerasw.island.domain.model.NetworkType
 import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.model.IslandPriorityEntries
@@ -429,6 +430,10 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_FOLLOW_DND = "island_notif_follow_dnd"
         const val KEY_ISLAND_NOTIF_FILTER_APPS = "island_notif_filter_apps"
         const val KEY_ISLAND_NOTIF_FILTER_APPS_LIST = "island_notif_filter_apps_list"
+        const val KEY_ISLAND_NOTIF_FILTER_MODE = "island_notif_filter_mode"
+        const val ISLAND_NOTIF_FILTER_MODE_INCLUDE = "include"
+        const val ISLAND_NOTIF_FILTER_MODE_SKIP = "skip"
+        const val KEY_ISLAND_NOTIF_FILTER_CATEGORIES = "island_notif_filter_categories"
         const val KEY_ISLAND_NOTIF_EXPAND_APPS_LIST = "island_notif_expand_apps_list"
         const val KEY_ISLAND_NOTIF_SKIP_CHAT_PICTURE_APPS_LIST = "island_notif_skip_chat_picture_apps_list"
         const val KEY_ISLAND_SHOW_NOTIFICATIONS = "island_show_notifications"
@@ -1614,6 +1619,27 @@ class IslandSettings(
     fun saveIslandNotifFilterApps(apps: List<AppSelection>) = saveAppSelection(KEY_ISLAND_NOTIF_FILTER_APPS_LIST, apps)
     fun updateIslandNotifFilterAppSelection(packageName: String, enabled: Boolean) =
         updateAppSelection(KEY_ISLAND_NOTIF_FILTER_APPS_LIST, packageName, enabled)
+
+    fun getIslandNotifFilterMode(): String =
+        if (getString(KEY_ISLAND_NOTIF_FILTER_MODE) == ISLAND_NOTIF_FILTER_MODE_SKIP) ISLAND_NOTIF_FILTER_MODE_SKIP else ISLAND_NOTIF_FILTER_MODE_INCLUDE
+    fun setIslandNotifFilterMode(mode: String) = putString(KEY_ISLAND_NOTIF_FILTER_MODE, mode)
+
+    fun getIslandNotifFilterCategories(): Map<String, Map<String, Boolean>> =
+        getString(KEY_ISLAND_NOTIF_FILTER_CATEGORIES)
+            ?.let { runCatching { gson.fromJson<Map<String, Map<String, Boolean>>>(it, object : TypeToken<Map<String, Map<String, Boolean>>>() {}.type) }.getOrNull() }
+            .orEmpty()
+    fun setIslandNotifFilterCategories(categories: Map<String, Map<String, Boolean>>) =
+        putString(KEY_ISLAND_NOTIF_FILTER_CATEGORIES, categories.takeIf { it.isNotEmpty() }?.let(gson::toJson))
+
+    // Null when notifications aren't filtered
+    fun getIslandNotifFilter(): NotificationFilter? {
+        if (!isIslandNotifFilterAppsEnabled()) return null
+        return NotificationFilter(
+            skipSelected = getIslandNotifFilterMode() == ISLAND_NOTIF_FILTER_MODE_SKIP,
+            apps = loadIslandNotifFilterApps().filter { it.isEnabled }.mapTo(HashSet()) { it.packageName },
+            categories = getIslandNotifFilterCategories(),
+        )
+    }
 
     fun isIslandTapToOpenExpandedEnabled(): Boolean =
         getBoolean(KEY_ISLAND_TAP_TO_OPEN_EXPANDED, getBoolean(KEY_ISLAND_NOTIF_TAP_TO_OPEN, false))

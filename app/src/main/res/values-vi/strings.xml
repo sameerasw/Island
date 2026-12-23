@@ -207,7 +207,6 @@
     <string name="island_notif_skip_silent_desc">Bỏ qua các thông báo không phát ra âm thanh</string>
     <string name="island_notif_filter_apps_title">Lọc ứng dụng</string>
     <string name="island_notif_expand_apps_title">Luôn mở rộng cho</string>
-    <string name="island_notif_filter_apps_desc">Chỉ hiển thị thông báo từ các ứng dụng bạn chọn</string>
     <string name="island_notif_queue_desc">Hiển thị các bản xem trước thông báo so le</string>
     <string name="island_otp_enabled_title">Phát hiện mã OTP</string>
     <string name="island_otp_tap_to_copy_title">Nhấn để sao chép</string>
@@ -507,4 +506,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

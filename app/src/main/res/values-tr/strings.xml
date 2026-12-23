@@ -110,7 +110,6 @@
     <string name="island_notif_hub_desc">Durum çubuğu bildirim ikonlarını ada içine taşı</string>
     <string name="island_notif_filter_apps_title">Uygulamaları filtrele</string>
     <string name="island_notif_expand_apps_title">Her zaman genişletilecekler</string>
-    <string name="island_notif_filter_apps_desc">Sadece seçtiğin uygulamalardan gelen bildirimleri göster</string>
     <string name="island_notif_skip_silent_title">Sessiz bildirimleri atla</string>
     <string name="island_notif_show_time_title">Show time</string>
     <string name="island_time_ago_now">now</string>
@@ -487,4 +486,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

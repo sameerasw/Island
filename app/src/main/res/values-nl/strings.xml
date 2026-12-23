@@ -285,7 +285,6 @@
     <string name="island_time_chip_title">Toon in pil</string>
     <string name="island_notif_hub_title">Meldingen Hub</string>
     <string name="island_notif_hub_desc">Vervang de statusbalk meldingsiconen door het eiland</string>
-    <string name="island_notif_filter_apps_desc">Toon meldingen alleen van bepaalde apps</string>
     <string name="island_notif_skip_silent_title">Negeer stille meldingen</string>
     <string name="island_notif_skip_silent_desc">Negeer meldingen die geluidsloos zijn</string>
     <string name="island_notif_follow_dnd_title">Volg Niet Storen</string>
@@ -423,4 +422,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>

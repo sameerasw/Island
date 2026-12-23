@@ -441,7 +441,6 @@
     <string name="island_otp_copied">تم نسخ الرمز</string>
     <string name="island_otp_show_message">إظهار الرسالة</string>
     <string name="island_otp_clip_label">رمز لمرة واحدة</string>
-    <string name="island_notif_filter_apps_desc">إظهار الإشعارات من التطبيقات التي تختارها فقط</string>
     <string name="island_notif_skip_silent_desc">تجاهل الإشعارات التي تصل دون صوت</string>
     <string name="island_notif_follow_dnd_title">اتباع عدم الإزعاج</string>
     <string name="island_notif_follow_dnd_desc">إخفاء الإشعارات التي يكتمها وضع عدم الإزعاج</string>
@@ -654,4 +653,7 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_copied">تم نسخ الرابط إلى الحافظة</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
 </resources>
