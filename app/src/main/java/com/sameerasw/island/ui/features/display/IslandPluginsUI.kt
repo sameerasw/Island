@@ -160,7 +160,7 @@ fun IslandPluginsUI(
             ) {
                 IconToggleItem(
                     iconRes = R.drawable.ic_island_24,
-                    title = stringResource(R.string.island_enable_title),
+                    title = stringResource(R.string.island_title),
                     modifier = Modifier.link("enable"),
                     isChecked = viewModel.isIslandEnabled.value && viewModel.has(IslandPermission.ACCESSIBILITY),
                     onCheckedChange = { checked ->
@@ -176,9 +176,14 @@ fun IslandPluginsUI(
                         }
                     },
                 )
+            }
 
+            RoundedCardContainer(
+                spacing = 2.dp,
+                cornerRadius = 24.dp,
+            ) {
                 IconToggleItem(
-                    iconRes = R.drawable.rounded_calendar_today_24,
+                    iconRes = R.drawable.rounded_grid_view_24,
                     title = stringResource(R.string.island_brief_title),
                     modifier = Modifier.link("brief"),
                     isChecked = viewModel.isIslandBriefEnabled.value,
@@ -601,7 +606,10 @@ fun IslandPluginsUI(
     }
 
     if (showLiveUpdatesOptionsSheet) {
-        IslandLiveUpdatesOptionsBottomSheet(onDismissRequest = { showLiveUpdatesOptionsSheet = false })
+        IslandLiveUpdatesOptionsBottomSheet(
+            viewModel = viewModel,
+            onDismissRequest = { showLiveUpdatesOptionsSheet = false },
+        )
     }
 
     if (showSoundModeOptionsSheet) {

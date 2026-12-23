@@ -9,7 +9,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
     PLUGINS(R.string.tab_plugins, R.drawable.ic_island_24),
     NOTIFICATIONS(R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
     MEDIA(R.string.duo_show_media_title, R.drawable.rounded_motion_play_24),
-    BRIEF(R.string.island_brief_title, R.drawable.rounded_calendar_today_24),
+    BRIEF(R.string.island_brief_title, R.drawable.rounded_grid_view_24),
     PLACEMENT(R.string.island_section_placement, R.drawable.rounded_center_focus_strong_24),
     VISUALS(R.string.island_section_visuals, R.drawable.rounded_palette_24),
     TIMING(R.string.island_section_duration, R.drawable.rounded_timer_24),
@@ -82,6 +82,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
         private val exact = mapOf(
             NOTIFICATIONS to listOf(
                 "island_show_notifications", "island_suppress_system_heads_up", "island_hide_live_updates", "island_live_updates_expanded",
+                "island_live_updates_filter_apps", "island_live_updates_selected_apps",
             ),
             MEDIA to listOf("island_show_media", "island_attachments"),
             BRIEF to listOf("island_shade_theme"),
@@ -92,7 +93,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
             ),
             VISUALS to listOf(
                 "island_show_glow", "island_expanded_roundness", "island_expanded_padding", "island_expanded_top_padding",
-                "island_expanded_bottom_padding", "island_expanded_scale", "island_carousel_scale", "island_font_scale", "island_progressive_blur",
+                "island_expanded_bottom_padding", "island_expanded_scale", "island_carousel_scale", "island_font_scale", "island_progressive_blur", "island_motion_blur",
                 "island_animation_speed",
             ),
             TIMING to listOf("island_timeout_ms", "island_timeout_after_marquee", "island_expanded_timeout_ms", "island_peek_duration_ms"),

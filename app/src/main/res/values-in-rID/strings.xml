@@ -89,7 +89,7 @@
     <string name="island_section_interactions">Interaksi</string>
     <string name="island_section_gestures">Gestur</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_padding_around_title">Padding sekeliling</string>
     <string name="island_navigation_hide_while_driving_title">Sembunyikan saat mengemudi</string>
@@ -133,7 +133,6 @@
     <string name="island_camera_gap_toggle_title">Camera gap</string>
     <string name="island_starlink_status_color_title">Status colors</string>
     <string name="island_starlink_offline">Offline</string>
-    <string name="island_enable_title">Aktifkan Island</string>
     <string name="island_section_placement">Penempatan</string>
     <string name="island_section_visuals">Tampilan</string>
     <string name="island_section_behavior">Perilaku</string>
@@ -229,7 +228,7 @@
     <string name="island_show_when_unlocked">Terbuka</string>
     <string name="island_show_when_screen_on">Layar menyala</string>
     <string name="island_show_when_always">Selalu</string>
-    <string name="island_secondary_bubble_title">Bubble kedua</string>
+    <string name="island_secondary_bubble_title">Bubble sekunder</string>
     <string name="island_secondary_bubble_side_title">Penempatan bubble kedua</string>
     <string name="island_move_live_activities_title">Move live activities to %1$s</string>
     <string name="island_show_in_bubble_title">Tampilkan dalam bubble</string>
@@ -444,4 +443,8 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

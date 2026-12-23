@@ -196,6 +196,7 @@ class IslandWindowHost(
         targetBounds = null
     }
 
+    @Suppress("DEPRECATION")
     private fun baseParams(touchable: Boolean) = WindowManager.LayoutParams(
         1,
         1,

@@ -85,17 +85,21 @@ import com.sameerasw.island.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_MEDIA_FEATURE_ID
+import com.sameerasw.island.ui.features.display.ISLAND_NOTCH_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
+import com.sameerasw.island.ui.features.display.ISLAND_SECONDARY_BUBBLES_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_VISUALS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.IslandBehaviorSettingsUI
 import com.sameerasw.island.ui.features.display.IslandBriefSettingsUI
 import com.sameerasw.island.ui.features.display.IslandDurationSettingsUI
 import com.sameerasw.island.ui.features.display.IslandInteractionsSettingsUI
 import com.sameerasw.island.ui.features.display.IslandMediaSettingsUI
+import com.sameerasw.island.ui.features.display.IslandNotchSettingsUI
 import com.sameerasw.island.ui.features.display.IslandNotificationSettingsUI
 import com.sameerasw.island.ui.features.display.IslandPlacementSettingsUI
 import com.sameerasw.island.ui.features.display.IslandPluginsUI
+import com.sameerasw.island.ui.features.display.IslandSecondaryBubblesSettingsUI
 import com.sameerasw.island.ui.features.display.IslandVisualsSettingsUI
 import com.sameerasw.island.ui.links.LinkMenuHost
 import com.sameerasw.island.ui.links.LinkTarget
@@ -146,6 +150,8 @@ private fun titleOf(route: IslandRoute): Int = when (route) {
     IslandRoute.Permissions -> R.string.settings_section_permissions
     is IslandRoute.Page -> when (route.id) {
         ISLAND_PLACEMENT_FEATURE_ID -> R.string.island_section_placement
+        ISLAND_SECONDARY_BUBBLES_FEATURE_ID -> R.string.island_secondary_bubble_title
+        ISLAND_NOTCH_FEATURE_ID -> R.string.island_section_notch
         ISLAND_VISUALS_FEATURE_ID -> R.string.island_section_visuals
         ISLAND_DURATION_FEATURE_ID -> R.string.island_section_duration
         ISLAND_INTERACTIONS_FEATURE_ID -> R.string.island_section_interactions
@@ -512,6 +518,8 @@ private fun ScrollingPage(
 private fun PageContent(id: String, viewModel: IslandViewModel) {
     when (id) {
         ISLAND_PLACEMENT_FEATURE_ID -> IslandPlacementSettingsUI(viewModel)
+        ISLAND_SECONDARY_BUBBLES_FEATURE_ID -> IslandSecondaryBubblesSettingsUI(viewModel)
+        ISLAND_NOTCH_FEATURE_ID -> IslandNotchSettingsUI(viewModel)
         ISLAND_VISUALS_FEATURE_ID -> IslandVisualsSettingsUI(viewModel)
         ISLAND_DURATION_FEATURE_ID -> IslandDurationSettingsUI(viewModel)
         ISLAND_BEHAVIOR_FEATURE_ID -> IslandBehaviorSettingsUI(viewModel)

@@ -56,7 +56,6 @@
     <string name="island_hide_on_shade_title">Verberg wanneer de statusbalk is uitgeklapt</string>
     <string name="duo_action_horizontal_slide_title">Opzij vegen</string>
     <string name="island_title">Eiland</string>
-    <string name="island_enable_title">Zet Eiland aan</string>
     <string name="island_camera_position_title">Camera positie</string>
     <string name="island_camera_position_left">Links</string>
     <string name="island_camera_position_center">Midden</string>
@@ -111,7 +110,7 @@
     <string name="island_section_interactions">Interacties</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimenteel</string>
     <string name="island_show_when_title">Toon wanneer</string>
     <string name="island_show_when_unlocked">Ontgrendeld</string>
@@ -285,7 +284,6 @@
     <string name="island_time_chip_title">Toon in pil</string>
     <string name="island_notif_hub_title">Meldingen Hub</string>
     <string name="island_notif_hub_desc">Vervang de statusbalk meldingsiconen door het eiland</string>
-    <string name="island_notif_filter_apps_desc">Toon meldingen alleen van bepaalde apps</string>
     <string name="island_notif_skip_silent_title">Negeer stille meldingen</string>
     <string name="island_notif_skip_silent_desc">Negeer meldingen die geluidsloos zijn</string>
     <string name="island_notif_follow_dnd_title">Volg Niet Storen</string>
@@ -423,4 +421,9 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_secondary_bubble_title">Secondary bubbles</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

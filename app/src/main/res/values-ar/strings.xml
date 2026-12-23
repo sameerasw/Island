@@ -92,7 +92,7 @@
     <string name="island_section_interactions">التفاعلات</string>
     <string name="island_section_gestures">الإيماءات</string>
     <string name="island_section_expanded">الجزيرة الموسّعة</string>
-    <string name="island_section_landscape">الوضع الأفقي والنوتش</string>
+    <string name="island_section_landscape">الوضع الأفقي</string>
     <string name="island_section_experimental">تجريبي</string>
     <string name="island_padding_around_title">الحشو المحيط</string>
     <string name="island_navigation_hide_while_driving_title">الإخفاء أثناء القيادة</string>
@@ -182,7 +182,6 @@
     <string name="status_glance_calendar_event_in_time">خلال %1$s</string>
     <string name="status_glance_calendar_event_now">الآن</string>
     <string name="island_title">الجزيرة</string>
-    <string name="island_enable_title">تفعيل الجزيرة</string>
     <string name="island_section_placement">التثبيت</string>
     <string name="disable_interactions_in_full_screen_title">تعطيل التفاعلات في وضع ملء الشاشة</string>
     <string name="island_keep_on_landscape_title">الإبقاء في الوضع الأفقي</string>
@@ -190,7 +189,7 @@
     <string name="island_bond_edge_title">الالتصاق بالفتحة عند عدم النشاط</string>
     <string name="island_section_hiding">الإخفاء</string>
     <string name="island_hide_in_fullscreen_title">الإخفاء في وضع ملء الشاشة</string>
-    <string name="island_secondary_bubble_title">الفقاعة الثانوية</string>
+    <string name="island_secondary_bubble_title">الفقاعات الثانوية</string>
     <string name="island_balance_compact_title">موازنة الجزيرة المدمجة بصريًا</string>
     <string name="island_balance_split_unavailable">Unavailable while secondary bubbles are split</string>
     <string name="island_max_items_title">الحد الأقصى للعناصر المعروضة</string>
@@ -441,7 +440,6 @@
     <string name="island_otp_copied">تم نسخ الرمز</string>
     <string name="island_otp_show_message">إظهار الرسالة</string>
     <string name="island_otp_clip_label">رمز لمرة واحدة</string>
-    <string name="island_notif_filter_apps_desc">إظهار الإشعارات من التطبيقات التي تختارها فقط</string>
     <string name="island_notif_skip_silent_desc">تجاهل الإشعارات التي تصل دون صوت</string>
     <string name="island_notif_follow_dnd_title">اتباع عدم الإزعاج</string>
     <string name="island_notif_follow_dnd_desc">إخفاء الإشعارات التي يكتمها وضع عدم الإزعاج</string>
@@ -654,4 +652,8 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_copied">تم نسخ الرابط إلى الحافظة</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">النوتش</string>
 </resources>

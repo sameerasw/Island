@@ -52,7 +52,6 @@
     <string name="island_hide_on_shade_title">Nascondi quando la barra di stato é espansa</string>
     <string name="disable_interactions_in_full_screen_title">Disabilita interazione in modalità schermo intero</string>
     <string name="duo_action_horizontal_slide_title">Trascina in orizzontale</string>
-    <string name="island_enable_title">Abilita Island</string>
     <string name="island_section_placement">Posizionamento</string>
     <string name="island_section_visuals">Aspetto</string>
     <string name="island_section_duration">Durata</string>
@@ -371,4 +370,9 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_secondary_bubble_title">Secondary bubbles</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

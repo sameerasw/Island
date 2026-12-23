@@ -60,6 +60,8 @@ class ProgressPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
         IslandSettings.KEY_ISLAND_SECONDARY_BUBBLE,
         IslandSettings.KEY_ISLAND_NOTIF_KEEP_PROGRESS,
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
     )
 
     private var data: ProgressNotificationData? = null
@@ -102,7 +104,8 @@ class ProgressPlugin : BaseIslandPlugin() {
     private fun update(incoming: List<ProgressNotificationData>) {
         if (ctx == null) return
         val skipSilent = settings.isIslandNotifSkipSilentEnabled()
-        val next = if (skipSilent) incoming.filterNot { it.isSilent && it.isIndeterminate } else incoming
+        val allowed = settings.getIslandLiveUpdatesAllowedApps()
+        val next = incoming.filter { (allowed == null || it.packageName in allowed) && !(skipSilent && it.isSilent && it.isIndeterminate) }
         val keys = next.mapTo(HashSet()) { it.key }
         order.retainAll(keys)
         next.asReversed().forEach { if (it.key !in order) order.add(it.key) }

@@ -32,6 +32,14 @@ class IslandLinksTest {
     }
 
     @Test
+    fun oldPlacementLinksOpenTheNewPages() {
+        assertEquals(IslandLink.Setting(listOf("secondary_bubbles", "live_order")), web("placement", "live_order"))
+        assertEquals(IslandLink.Setting(listOf("notch", "always_bond")), app("placement", "always_bond"))
+        assertEquals(IslandLink.Setting(listOf("placement", "keep_on_landscape")), app("placement", "keep_on_landscape"))
+        assertEquals(IslandLink.Setting(listOf("placement")), app("placement"))
+    }
+
+    @Test
     fun readsConfigLinks() {
         assertEquals(IslandLink.Config("kney-duo-24"), app("config", "kney-duo-24"))
         assertEquals(IslandLink.Config("kney-duo-24"), web("config", "kney-duo-24"))

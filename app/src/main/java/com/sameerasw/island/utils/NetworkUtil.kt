@@ -15,6 +15,7 @@ object NetworkUtil {
             NetworkCapabilities.TRANSPORT_BLUETOOTH,
         )
 
+    @Suppress("DEPRECATION")
     fun underlyingWifi(manager: ConnectivityManager?): NetworkCapabilities? {
         manager ?: return null
         val active = manager.activeNetwork ?: return null

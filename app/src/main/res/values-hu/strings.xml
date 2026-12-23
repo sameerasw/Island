@@ -50,7 +50,6 @@
     <string name="action_get_started">Get Started</string>
     <string name="feat_flashlight_title">Zseblámpa</string>
     <string name="island_title">Sziget</string>
-    <string name="island_enable_title">Sziget bekapcsolása</string>
     <string name="island_section_placement">Elhelyezkedés</string>
     <string name="island_section_visuals">Megjelenés</string>
     <string name="island_section_duration">Timing</string>
@@ -58,7 +57,7 @@
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_call_options_title">Hívások</string>
     <string name="island_show_timers_title">Időzítők és stopperek</string>
@@ -350,4 +349,9 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_secondary_bubble_title">Secondary bubbles</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

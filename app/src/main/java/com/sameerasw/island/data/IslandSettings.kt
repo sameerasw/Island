@@ -15,6 +15,7 @@ import com.sameerasw.island.data.config.ConfigReadResult
 import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.data.config.IslandConfigFile
 import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.domain.model.NotificationFilter
 import com.sameerasw.island.domain.model.NetworkType
 import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.model.IslandPriorityEntries
@@ -253,6 +254,7 @@ class IslandSettings(
         const val KEY_ISLAND_BACKDROP_BLUR = "island_backdrop_blur"
         const val KEY_ISLAND_BACKDROP_BLUR_RADIUS = "island_backdrop_blur_radius"
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
+        const val KEY_ISLAND_MOTION_BLUR = "island_motion_blur"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
         const val KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS = "island_statusbar_ignore_notifications"
         const val KEY_ISLAND_SECONDARY_BUBBLE = "island_secondary_bubble"
@@ -416,6 +418,8 @@ class IslandSettings(
         const val ISLAND_NOTIF_PEEK_STYLE_EXPANDED = "expanded"
         const val KEY_ISLAND_NOTIF_KEEP_PROGRESS = "island_notif_keep_progress"
         const val KEY_ISLAND_LIVE_UPDATES_EXPANDED = "island_live_updates_expanded"
+        const val KEY_ISLAND_LIVE_UPDATES_FILTER_APPS = "island_live_updates_filter_apps"
+        const val KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS = "island_live_updates_selected_apps"
         const val KEY_ISLAND_NOTIF_QUEUE = "island_notif_queue"
         const val KEY_ISLAND_SECONDARY_BUBBLE_SIDE = "island_secondary_bubble_side"
         const val KEY_ISLAND_SECONDARY_BUBBLE_SPLIT = "island_secondary_bubble_split"
@@ -427,6 +431,10 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_FOLLOW_DND = "island_notif_follow_dnd"
         const val KEY_ISLAND_NOTIF_FILTER_APPS = "island_notif_filter_apps"
         const val KEY_ISLAND_NOTIF_FILTER_APPS_LIST = "island_notif_filter_apps_list"
+        const val KEY_ISLAND_NOTIF_FILTER_MODE = "island_notif_filter_mode"
+        const val ISLAND_NOTIF_FILTER_MODE_INCLUDE = "include"
+        const val ISLAND_NOTIF_FILTER_MODE_SKIP = "skip"
+        const val KEY_ISLAND_NOTIF_FILTER_CATEGORIES = "island_notif_filter_categories"
         const val KEY_ISLAND_NOTIF_EXPAND_APPS_LIST = "island_notif_expand_apps_list"
         const val KEY_ISLAND_NOTIF_SKIP_CHAT_PICTURE_APPS_LIST = "island_notif_skip_chat_picture_apps_list"
         const val KEY_ISLAND_SHOW_NOTIFICATIONS = "island_show_notifications"
@@ -1431,6 +1439,9 @@ class IslandSettings(
 
     fun setIslandProgressiveBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR, enabled)
 
+    fun isIslandMotionBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_MOTION_BLUR, false)
+    fun setIslandMotionBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MOTION_BLUR, enabled)
+
     fun setIslandTransparencyEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_TRANSPARENCY, enabled)
 
     fun isIslandBackdropBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_BACKDROP_BLUR, false)
@@ -1613,6 +1624,27 @@ class IslandSettings(
     fun updateIslandNotifFilterAppSelection(packageName: String, enabled: Boolean) =
         updateAppSelection(KEY_ISLAND_NOTIF_FILTER_APPS_LIST, packageName, enabled)
 
+    fun getIslandNotifFilterMode(): String =
+        if (getString(KEY_ISLAND_NOTIF_FILTER_MODE) == ISLAND_NOTIF_FILTER_MODE_SKIP) ISLAND_NOTIF_FILTER_MODE_SKIP else ISLAND_NOTIF_FILTER_MODE_INCLUDE
+    fun setIslandNotifFilterMode(mode: String) = putString(KEY_ISLAND_NOTIF_FILTER_MODE, mode)
+
+    fun getIslandNotifFilterCategories(): Map<String, Map<String, Boolean>> =
+        getString(KEY_ISLAND_NOTIF_FILTER_CATEGORIES)
+            ?.let { runCatching { gson.fromJson<Map<String, Map<String, Boolean>>>(it, object : TypeToken<Map<String, Map<String, Boolean>>>() {}.type) }.getOrNull() }
+            .orEmpty()
+    fun setIslandNotifFilterCategories(categories: Map<String, Map<String, Boolean>>) =
+        putString(KEY_ISLAND_NOTIF_FILTER_CATEGORIES, categories.takeIf { it.isNotEmpty() }?.let(gson::toJson))
+
+    // Null when notifications aren't filtered
+    fun getIslandNotifFilter(): NotificationFilter? {
+        if (!isIslandNotifFilterAppsEnabled()) return null
+        return NotificationFilter(
+            skipSelected = getIslandNotifFilterMode() == ISLAND_NOTIF_FILTER_MODE_SKIP,
+            apps = loadIslandNotifFilterApps().filter { it.isEnabled }.mapTo(HashSet()) { it.packageName },
+            categories = getIslandNotifFilterCategories(),
+        )
+    }
+
     fun isIslandTapToOpenExpandedEnabled(): Boolean =
         getBoolean(KEY_ISLAND_TAP_TO_OPEN_EXPANDED, getBoolean(KEY_ISLAND_NOTIF_TAP_TO_OPEN, false))
 
@@ -1642,6 +1674,21 @@ class IslandSettings(
 
     fun isIslandLiveUpdatesExpandedEnabled(): Boolean = getBoolean(KEY_ISLAND_LIVE_UPDATES_EXPANDED, false)
     fun setIslandLiveUpdatesExpandedEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_LIVE_UPDATES_EXPANDED, enabled)
+
+    fun isIslandLiveUpdatesFilterAppsEnabled(): Boolean = getBoolean(KEY_ISLAND_LIVE_UPDATES_FILTER_APPS, false)
+    fun setIslandLiveUpdatesFilterAppsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_LIVE_UPDATES_FILTER_APPS, enabled)
+    fun loadIslandLiveUpdatesSelectedApps() = loadAppSelection(KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS)
+    fun saveIslandLiveUpdatesSelectedApps(apps: List<AppSelection>) = saveAppSelection(KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS, apps)
+    fun updateIslandLiveUpdatesAppSelection(packageName: String, enabled: Boolean) =
+        updateAppSelection(KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS, packageName, enabled)
+
+    // Null when every app is allowed
+    fun getIslandLiveUpdatesAllowedApps(): Set<String>? =
+        if (isIslandLiveUpdatesFilterAppsEnabled()) {
+            loadIslandLiveUpdatesSelectedApps().filter { it.isEnabled }.mapTo(HashSet()) { it.packageName }
+        } else {
+            null
+        }
 
     fun getStatusGlanceCalendarTimeframe(): String = getString(KEY_STATUS_GLANCE_CALENDAR_TIMEFRAME, "today") ?: "today"
     fun setStatusGlanceCalendarTimeframe(timeframe: String) = putString(KEY_STATUS_GLANCE_CALENDAR_TIMEFRAME, timeframe)

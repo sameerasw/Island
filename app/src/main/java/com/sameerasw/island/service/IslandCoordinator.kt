@@ -403,6 +403,7 @@ class IslandCoordinator(
     fun onBridgeChanged() {
         updateState()
         mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
+        mainHandler.post { IslandNotificationListener.instance?.refreshEssentialsDuplicates() }
     }
 
     fun updateState() {
@@ -1044,6 +1045,7 @@ class IslandCoordinator(
             backdropBlur = transparent && settings.isIslandBackdropBlurEnabled(),
             backdropBlurRadius = settings.getIslandBackdropBlurRadius().coerceIn(5f, 120f).dp,
             transparencyIntensity = settings.getIslandTransparencyIntensity().coerceIn(0.25f, 5f),
+            motionBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !powerSaving && settings.isIslandMotionBlurEnabled(),
             progressiveBlur = transparent && !powerSaving && settings.isIslandProgressiveBlurEnabled(),
             maxExpandedHeight = if (isLandscape) ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp else Dp.Unspecified,
             outlineColor = if (settings.isIslandBorderOutlineEnabled()) {
@@ -1307,7 +1309,8 @@ class IslandCoordinator(
                 if (running) SystemBridge.current.suppressHeadsUp(settings.isIslandSuppressSystemHeadsUpEnabled())
             in CONFIG_KEYS -> if (running) applyConfig()
         }
-        if (baseKey == IslandSettings.KEY_ISLAND_HIDE_LIVE_UPDATES) LiveUpdateSnoozer.onSettingChanged()
+        if (baseKey in LIVE_UPDATE_HIDING_KEYS) LiveUpdateSnoozer.onSettingChanged()
+        if (baseKey in ESSENTIALS_CARD_KEYS) IslandNotificationListener.instance?.refreshEssentialsDuplicates()
         if (running) {
             if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
             plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
@@ -1329,6 +1332,16 @@ class IslandCoordinator(
         const val QUEUE_PREVIEW_KEY = "preview.queue.sample"
         const val QUEUE_PREVIEW_HOLD_MS = 5000L
         const val CALLS_ENTRY = "calls"
+        val ESSENTIALS_CARD_KEYS = setOf(
+            IslandSettings.KEY_ISLAND_SHOW_FLASHLIGHT,
+            IslandSettings.KEY_ISLAND_PROVIDERS,
+            IslandSettings.KEY_ISLAND_PROVIDERS_HIDDEN,
+        )
+        val LIVE_UPDATE_HIDING_KEYS = setOf(
+            IslandSettings.KEY_ISLAND_HIDE_LIVE_UPDATES,
+            IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
+            IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
+        )
         val LAUNCHER_ONLY_KEYS = setOf(
             IslandSettings.KEY_ISLAND_TIME_BATTERY_LAUNCHER_ONLY,
             IslandSettings.KEY_ISLAND_CALENDAR_LAUNCHER_ONLY,
@@ -1416,6 +1429,7 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_BACKDROP_BLUR,
             IslandSettings.KEY_ISLAND_BACKDROP_BLUR_RADIUS,
             IslandSettings.KEY_ISLAND_PROGRESSIVE_BLUR,
+            IslandSettings.KEY_ISLAND_MOTION_BLUR,
             IslandSettings.KEY_ISLAND_SHOW_GLOW,
             IslandSettings.KEY_ISLAND_GLOW_INTENSITY,
             IslandSettings.KEY_ISLAND_GLOW_SIZE,

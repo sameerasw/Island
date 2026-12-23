@@ -503,6 +503,7 @@ private fun IslandRootContent(
     var outgoing by remember { mutableStateOf<ContentKey?>(null) }
     val outgoingAlpha = remember { Animatable(0f) }
     val outgoingMotion = remember { Animatable(0f) }
+    val motionBlur = remember { IslandMotionBlur() }
     val morph = remember { IslandMorph() }
     val morphOrigin = remember { FloatArray(2) }
     val contentShiftPx = with(density) { 10.dp.toPx() }
@@ -552,6 +553,11 @@ private fun IslandRootContent(
         }
     }
 
+    LaunchedEffect(spec.motionBlur) { if (!spec.motionBlur) motionBlur.reset() }
+    LaunchedEffect(spec.motionBlur, target, stage) {
+        if (spec.motionBlur && !inspection) motionBlur.followResize(target, density) { surfaceSize }
+    }
+
     LaunchedEffect(key) {
         if (inspection) return@LaunchedEffect
         if (stage != IslandStage.Hidden) {
@@ -577,6 +583,7 @@ private fun IslandRootContent(
             previousStage = stage
             lastKey = key
             outgoing = null
+            motionBlur.content.snapTo(0f)
             launch { contentAlpha.animateTo(1f, motionTween(durationMillis = 180)) }
             launch { contentMotion.animateTo(0f, IslandMotion.contentSpring()) }
             delay(IslandMotion.COLLAPSE_MS + IslandMotion.wall(400L))
@@ -598,6 +605,8 @@ private fun IslandRootContent(
         if (morphing) {
             outgoingAlpha.snapTo(contentAlpha.value)
             outgoingMotion.snapTo(0f)
+            motionBlur.outgoing.snapTo(0f)
+            motionBlur.content.snapTo(0f)
             contentMotion.snapTo(0f)
             contentAlpha.snapTo(0f)
             outgoing = leaving
@@ -615,7 +624,10 @@ private fun IslandRootContent(
         if (handOver) {
             outgoingAlpha.snapTo(contentAlpha.value)
             outgoingMotion.snapTo(contentMotion.value)
+            motionBlur.outgoing.snapTo(motionBlur.content.value)
         }
+        val blurring = spec.motionBlur && handOver
+        motionBlur.content.snapTo(if (blurring) 1f else 0f)
         // Shrinking content mirrors the outgoing layer: it rises from below while fading in, once that layer is mostly gone.
         contentMotion.snapTo(if (growing) -1f else 1f)
         contentAlpha.snapTo(0f)
@@ -623,13 +635,15 @@ private fun IslandRootContent(
             outgoing = leaving
             launch {
                 launch { outgoingMotion.animateTo(if (growing) 1f else -1f, IslandMotion.collapseFloat()) }
-                outgoingAlpha.animateTo(0f, motionTween(durationMillis = if (key.stage == IslandStage.Hidden) 320 else 90))
+                if (blurring) launch { motionBlur.outgoing.animateTo(1f, IslandMotion.contentBlur()) }
+                outgoingAlpha.animateTo(0f, motionTween(durationMillis = if (key.stage == IslandStage.Hidden) 320 else if (blurring) 120 else 90))
                 if (outgoing == leaving) outgoing = null
             }
         }
         lastKey = key
         launch { contentMotion.animateTo(0f, if (growing) IslandMotion.contentSpring() else IslandMotion.collapseFloat()) }
-        contentAlpha.animateTo(1f, motionTween(durationMillis = if (growing) 200 else 160, delayMillis = if (handOver) 60 else 0))
+        if (blurring) launch { motionBlur.content.animateTo(0f, IslandMotion.contentBlur()) }
+        contentAlpha.animateTo(1f, motionTween(durationMillis = if (blurring) 250 else if (growing) 200 else 160, delayMillis = if (handOver) 60 else 0))
     }
     // Net upward lift of the expanded surface: scale outset, capped so it never rises above the screen, minus the user offset.
     val outsetPx = with(density) {
@@ -790,8 +804,8 @@ private fun IslandRootContent(
             } else {
                 defaultRoom * 2f - maxOf(fallbackCompact.width, compactBaseWidth.intValue) - gap
             }
-            val icons = data?.icons.orEmpty()
-            val overflow = data?.overflow ?: com.sameerasw.island.model.QueueOverflow.Number
+            val icons = data.icons
+            val overflow = data.overflow
             fun drawnPx(max: Int): Float = with(density) {
                 (stackOverlapWidth(icons.size, spec.compactHeight, overlapSlots(icons, max), overflow) +
                     overlapExtraWidth(icons, spec.compactHeight, max, overflow)).toPx()
@@ -1833,6 +1847,9 @@ private fun IslandRootContent(
                         else -> surfaceShape
                     }
                     clip = true
+                    // Bonded edges and liquid necks have to stay sharp to meet the surface
+                    val softened = spec.motionBlur && !layeredSurface && bond <= 0f && bubblesProgress() <= 0.03f
+                    renderEffect = if (softened) motionBlur.surfaceEffect(this) else null
                 }
                 .drawBehind {
                     val fill = maxOf(1f - detachedAmount(), collapse.value.coerceIn(0f, 1f))
@@ -2174,7 +2191,7 @@ private fun IslandRootContent(
                                 val commit = target != null && focused != null && (crossed || flung)
                                 val width = size.width.toFloat().coerceAtLeast(1f)
                                 scope.launch {
-                                    if (!commit || focused == null || target == null) {
+                                    if (!commit) {
                                         dismissOffset.animateTo(0f, IslandMotion.fling(), initialVelocity = v.x)
                                         carouselDrag = false
                                         return@launch
@@ -2213,7 +2230,7 @@ private fun IslandRootContent(
                                 val flung = v.y > 1500f
                                 val commit = focused?.dismissible == true && (crossed || flung)
                                 scope.launch {
-                                    if (!commit || focused == null) {
+                                    if (!commit) {
                                         dropOffset.animateTo(0f, IslandMotion.fling(), initialVelocity = v.y)
                                         return@launch
                                     }
@@ -2240,7 +2257,7 @@ private fun IslandRootContent(
                                 val dir = if ((if (flung) v.x else dismissOffset.value) > 0f) 1f else -1f
                                 val commit = focused?.dismissible == true && (crossed || flung)
                                 scope.launch {
-                                    if (!commit || focused == null) {
+                                    if (!commit) {
                                         dismissOffset.animateTo(0f, IslandMotion.fling(), initialVelocity = v.x)
                                         return@launch
                                     }
@@ -2314,7 +2331,7 @@ private fun IslandRootContent(
             }
             val queuedNext = pinnedReveal ?: item?.queue?.next?.takeIf { item.dismissible }
             val slideReveal = queuedNext != null && !spec.dismissDown
-            if (showDismissReveal && slideReveal && queuedNext != null) {
+            if (showDismissReveal && slideReveal) {
                 Box(
                     Modifier
                         .matchParentSize()
@@ -2390,6 +2407,7 @@ private fun IslandRootContent(
                                 dismissOffset.value + wiggle.value
                             }
                             val m = contentMotion.value - if (previewing) collapse.value.coerceIn(0f, 1f) else 0f
+                            renderEffect = if (spec.motionBlur) motionBlur.contentEffect(this) else null
                             // Only shrink (growing entry, drag preview); rising in from below keeps its size.
                             val scale = 1f + contentScaleFor(key.stage, spec.bondFlatExpanded) * m.coerceAtMost(0f)
                             scaleX = scale
@@ -2430,6 +2448,11 @@ private fun IslandRootContent(
                             scaleY = scale
                             translationY = contentShiftPx * m + edgeCorrection(layerKey.stage)
                             transformOrigin = TransformOrigin(contentOriginX, 0f)
+                            renderEffect = when {
+                                !spec.motionBlur -> null
+                                pending -> motionBlur.contentEffect(this)
+                                else -> motionBlur.outgoingEffect(this)
+                            }
                         }
                 }
                 val layerItem = if (current) item else layerKey.itemKey?.let { state.items[it] ?: lastItems[it] }

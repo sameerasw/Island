@@ -50,7 +50,6 @@
     <string name="action_get_started">開始使用</string>
     <string name="feat_flashlight_title">手电筒</string>
     <string name="island_title">灵动岛</string>
-    <string name="island_enable_title">启用灵动岛</string>
     <string name="island_camera_position_title">摄像头位置</string>
     <string name="island_camera_position_left">左侧</string>
     <string name="island_camera_position_center">中间</string>
@@ -71,7 +70,7 @@
     <string name="island_section_interactions">交互手势</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_section_duration">显示时间</string>
     <string name="duo_action_horizontal_slide_title">左右滑</string>
@@ -416,4 +415,8 @@
     <string name="action_copy_link">Copy link</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
+    <string name="island_notif_filter_mode_include">Only selected</string>
+    <string name="island_notif_filter_mode_skip">Skip selected</string>
+    <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">刘海</string>
 </resources>
