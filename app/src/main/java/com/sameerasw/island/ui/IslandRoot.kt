@@ -147,6 +147,7 @@ import com.sameerasw.island.model.OutlineEffect
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import com.sameerasw.island.model.SideBubble
 import com.sameerasw.island.state.CompactCellWidths
+import com.sameerasw.island.state.CompactSideLimits
 import com.sameerasw.island.model.StackIcon
 import com.sameerasw.island.model.IslandStage
 import com.sameerasw.island.state.IslandUiState
@@ -711,7 +712,6 @@ private fun IslandRootContent(
     val hasCompactCells = state.arrangement.before.isNotEmpty() || state.arrangement.after.isNotEmpty()
     val bubbleOnlyLayout = !hasCompactCells && spec.cameraPresence <= 0f
     val bubbleRight = spec.growDirection > 0 || (spec.growDirection == 0 && spec.bubbleOnRight)
-    val splitSides = spec.splitBubbles && spec.growDirection == 0 && state.splitBubble != null && state.sideBubble != null
 
     @Composable
     fun rememberBubbleSlot(
@@ -782,11 +782,13 @@ private fun IslandRootContent(
         val bubbleMaxIcons = data?.maxIcons?.let { chosen ->
             val gap = with(density) { spec.contentGap.toPx() }
             val needLeft = need
-            val sideRoom = with(density) { spec.lineWidth.toPx() - cameraSlotPx } / 2f
+            val limit = if (right) CompactSideLimits.right.intValue else CompactSideLimits.left.intValue
+            val defaultRoom = with(density) { spec.lineWidth.toPx() - cameraSlotPx } / 2f
+            val sideRoom = if (limit == Int.MAX_VALUE) defaultRoom else minOf(defaultRoom, limit.toFloat())
             val room = if (needLeft >= 0) {
                 sideRoom - needLeft - gap
             } else {
-                sideRoom * 2f - maxOf(fallbackCompact.width, compactBaseWidth.intValue) - gap
+                defaultRoom * 2f - maxOf(fallbackCompact.width, compactBaseWidth.intValue) - gap
             }
             val icons = data?.icons.orEmpty()
             val overflow = data?.overflow ?: com.sameerasw.island.model.QueueOverflow.Number
@@ -893,16 +895,13 @@ private fun IslandRootContent(
         motionSpring(Spring.DampingRatioNoBouncy, 300f),
         label = "unbalancedShift",
     )
-    fun unsplitShiftPx(): Float {
+    fun restingShiftPx(): Float {
         if (spec.balanceCompact && spec.growDirection == 0 && slotProgress(splitSlot) > 0.001f) {
             val balance = slots.sumOf { ((bubbleGapPx + it.widthLive()) * slotProgress(it) * (1f - 2f * it.side()) / 2f).toDouble() }
             return balance.toFloat() * splitBlend
         }
         return maxOf(slotProgress(mainSlot), unbalancedShift) * slackAnim.value / 2f * balanceSign()
     }
-    fun pairedProgress(): Float =
-        if (spec.splitBubbles && spec.growDirection == 0) minOf(slotProgress(mainSlot), slotProgress(splitSlot)) else 0f
-    fun restingShiftPx(): Float = unsplitShiftPx() * (1f - pairedProgress())
     val lineShift = remember { Animatable(0f) }
     val shiftHold = remember { FloatArray(1) }
     fun widthProgress(): Float = ((squash.value - 0.2f) / 0.8f).coerceIn(0f, 1f)
@@ -915,7 +914,7 @@ private fun IslandRootContent(
         shiftHold[0] = (lineShift.value * (1f - collapse.value.coerceIn(0f, 1f)) + restingShiftPx()) * centering()
         val shift = shiftHold[0].roundToInt()
         if (currentState.stage != IslandStage.Compact || spec.growDirection != 0 || cameraSlotPx == 0) return shift
-        val limit = ((width - cameraSlotPx) / 2 - CompactCellWidths.nearSide).coerceAtLeast(0)
+        val limit = ((width - cameraSlotPx) / 2 - CompactCellWidths.nearSide.intValue).coerceAtLeast(0)
         return shift.coerceIn(-limit, limit)
     }
     val liveSurfaceHeight = remember { mutableIntStateOf(0) }
@@ -1097,14 +1096,18 @@ private fun IslandRootContent(
     LaunchedEffect(
         target, windowWidth, stage, queueShown, pillSize, lineInsetActive, mainSlot.shown, hasCompactCells,
         bubbleOnlyLayout, condensedLineActive, queueWidthPx, mainSlot.widthPx, slackTarget, bubbleRight, spec.balanceCompact, attachmentShown, attachmentSize,
-        splitSlot.shown, splitSlot.widthPx, splitSides,
+        splitSlot.shown, splitSlot.widthPx, feedbackTakeover,
     ) {
         if (target == IntSize.Zero || windowWidth == 0) return@LaunchedEffect
         val g = if (stage == IslandStage.Expanded) outsetPx.roundToInt() else 0
         val shift = when {
             spec.growDirection != 0 || condensedLineActive -> 0
             lineInsetActive -> (queueWidthPx + bubbleGapPx) / 2
-            splitSides -> 0
+            splitSlot.shown && hasCompactCells && spec.balanceCompact -> if (feedbackTakeover) 0 else {
+                val balance = slots.filter { it.shown }.sumOf { (bubbleGapPx + it.widthPx) * if (it.right) -1 else 1 } / 2
+                val limit = ((target.width - cameraSlotPx) / 2 - CompactCellWidths.nearSide.intValue).coerceAtLeast(0)
+                balance.coerceIn(-limit, limit)
+            }
             (mainSlot.shown || (!spec.balanceCompact && stage == IslandStage.Compact)) && hasCompactCells -> if (bubbleRight && spec.balanceCompact) -slackTarget / 2 else slackTarget / 2
             else -> 0
         }
