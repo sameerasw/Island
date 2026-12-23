@@ -86,6 +86,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandTransparency = mutableStateOf(true)
     val islandTransparencyIntensity = mutableFloatStateOf(1f)
     val isIslandProgressiveBlur = mutableStateOf(true)
+    val isIslandMotionBlur = mutableStateOf(false)
     val isIslandBackdropBlur = mutableStateOf(false)
     val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
@@ -301,6 +302,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandTransparency.value = settings.isIslandTransparencyEnabled()
         islandTransparencyIntensity.floatValue = settings.getIslandTransparencyIntensity()
         isIslandProgressiveBlur.value = settings.isIslandProgressiveBlurEnabled()
+        isIslandMotionBlur.value = settings.isIslandMotionBlurEnabled()
         isIslandBackdropBlur.value = settings.isIslandBackdropBlurEnabled()
         islandBackdropBlurRadius.floatValue = settings.getIslandBackdropBlurRadius()
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
@@ -927,6 +929,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandBackdropBlurRadius(value: Float) {
         islandBackdropBlurRadius.floatValue = value
         settings.setIslandBackdropBlurRadius(value)
+    }
+
+    fun setIslandMotionBlur(enabled: Boolean) {
+        isIslandMotionBlur.value = enabled
+        settings.setIslandMotionBlurEnabled(enabled)
     }
 
     fun setIslandProgressiveBlur(enabled: Boolean) {

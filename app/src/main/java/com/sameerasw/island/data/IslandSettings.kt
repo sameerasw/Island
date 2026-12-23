@@ -254,6 +254,7 @@ class IslandSettings(
         const val KEY_ISLAND_BACKDROP_BLUR = "island_backdrop_blur"
         const val KEY_ISLAND_BACKDROP_BLUR_RADIUS = "island_backdrop_blur_radius"
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
+        const val KEY_ISLAND_MOTION_BLUR = "island_motion_blur"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
         const val KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS = "island_statusbar_ignore_notifications"
         const val KEY_ISLAND_SECONDARY_BUBBLE = "island_secondary_bubble"
@@ -1437,6 +1438,9 @@ class IslandSettings(
     fun isIslandProgressiveBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_PROGRESSIVE_BLUR, !DeviceUtils.isLowEndDevice(context))
 
     fun setIslandProgressiveBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR, enabled)
+
+    fun isIslandMotionBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_MOTION_BLUR, false)
+    fun setIslandMotionBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MOTION_BLUR, enabled)
 
     fun setIslandTransparencyEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_TRANSPARENCY, enabled)
 

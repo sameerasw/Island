@@ -93,7 +93,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
             ),
             VISUALS to listOf(
                 "island_show_glow", "island_expanded_roundness", "island_expanded_padding", "island_expanded_top_padding",
-                "island_expanded_bottom_padding", "island_expanded_scale", "island_carousel_scale", "island_font_scale", "island_progressive_blur",
+                "island_expanded_bottom_padding", "island_expanded_scale", "island_carousel_scale", "island_font_scale", "island_progressive_blur", "island_motion_blur",
                 "island_animation_speed",
             ),
             TIMING to listOf("island_timeout_ms", "island_timeout_after_marquee", "island_expanded_timeout_ms", "island_peek_duration_ms"),

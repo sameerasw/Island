@@ -56,6 +56,7 @@ object IslandConfigFile {
     private val islandOnly = setOf(
         IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
         IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
+        IslandSettings.KEY_ISLAND_MOTION_BLUR,
     )
 
     fun isPortable(key: String): Boolean = key !in deviceState

@@ -48,6 +48,12 @@ class ImportGroupTest {
     }
 
     @Test
+    fun essentialsImportKeepsMotionBlur() {
+        assertEquals(emptySet<String>(), IslandConfigFile.changes(fromEssentials, setOf("island_motion_blur"), groups = null).removed)
+        assertEquals(setOf(ImportGroup.VISUALS), ImportGroup.of("island_motion_blur"))
+    }
+
+    @Test
     fun importingDuoShowsItsTab() {
         assertTrue("show_duo" in IslandConfigFile.changes(fromEssentials, emptySet(), groups = null).values)
         assertTrue("show_duo" in IslandConfigFile.changes(fromEssentials, emptySet(), setOf(ImportGroup.DUO)).values)

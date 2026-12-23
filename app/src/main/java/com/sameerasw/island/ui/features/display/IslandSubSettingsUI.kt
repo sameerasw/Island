@@ -852,6 +852,19 @@ fun IslandVisualsSettingsUI(
                 valueFormatter = { "${(it * 100).toInt()}%" },
             )
 
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_blur_on_24,
+                    title = stringResource(R.string.label_motion_blur),
+                    modifier = Modifier.link("motion_blur"),
+                    isChecked = viewModel.isIslandMotionBlur.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandMotionBlur(checked)
+                    },
+                )
+            }
+
             IconToggleItem(
                 iconRes = R.drawable.rounded_tonality_24,
                 title = stringResource(R.string.island_shadow_title),
