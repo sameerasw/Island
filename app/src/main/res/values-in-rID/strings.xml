@@ -89,7 +89,7 @@
     <string name="island_section_interactions">Interaksi</string>
     <string name="island_section_gestures">Gestur</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_padding_around_title">Padding sekeliling</string>
     <string name="island_navigation_hide_while_driving_title">Sembunyikan saat mengemudi</string>
@@ -228,7 +228,7 @@
     <string name="island_show_when_unlocked">Terbuka</string>
     <string name="island_show_when_screen_on">Layar menyala</string>
     <string name="island_show_when_always">Selalu</string>
-    <string name="island_secondary_bubble_title">Bubble kedua</string>
+    <string name="island_secondary_bubble_title">Bubble sekunder</string>
     <string name="island_secondary_bubble_side_title">Penempatan bubble kedua</string>
     <string name="island_move_live_activities_title">Move live activities to %1$s</string>
     <string name="island_show_in_bubble_title">Tampilkan dalam bubble</string>
@@ -446,4 +446,5 @@
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>
     <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

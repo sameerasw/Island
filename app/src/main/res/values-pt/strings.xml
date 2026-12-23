@@ -91,7 +91,7 @@
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Ilha expandida</string>
-    <string name="island_section_landscape">Paisagem e notch</string>
+    <string name="island_section_landscape">Paisagem</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_call_options_title">chamadas telefônicas</string>
     <string name="island_section_notifications">notificações </string>
@@ -158,7 +158,7 @@
     <string name="island_time_day_suffix_title">Show date suffix</string>
     <string name="island_time_tap_opens_clock_title">Tap to open clock</string>
     <string name="island_keep_on_landscape_title">manter no modo paisagem</string>
-    <string name="island_secondary_bubble_title">bolha segundaria</string>
+    <string name="island_secondary_bubble_title">Bolhas secundárias</string>
     <string name="island_balance_compact_title">visual balanceado para um ilha compacto</string>
     <string name="island_balance_split_unavailable">Unavailable while secondary bubbles are split</string>
     <string name="island_neural_expressive_title">Neural Expressive expanded animations</string>
@@ -430,4 +430,5 @@
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>
     <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

@@ -161,7 +161,7 @@
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_always_gestures_title">Các cử chỉ luôn khả dụng</string>
     <string name="island_always_gestures_desc">Giữ cho vùng thao tác cử chỉ vẫn khả dụng ngay cả khi island đang ẩn đi </string>
@@ -508,4 +508,5 @@
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>
     <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">Tai thỏ</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="island_section_interactions">Interaksi</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_landscape">Landscape</string>
     <string name="island_section_experimental">Experimental</string>
     <string name="island_padding_around_title">Padding around</string>
     <string name="island_navigation_hide_while_driving_title">Hide while driving</string>
@@ -336,4 +336,6 @@
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>
     <string name="action_show_categories">Show categories</string>
+    <string name="island_secondary_bubble_title">Secondary bubbles</string>
+    <string name="island_section_notch">Notch</string>
 </resources>

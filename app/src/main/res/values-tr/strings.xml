@@ -77,7 +77,7 @@
     <string name="island_section_interactions">Etkileşimler</string>
     <string name="island_section_gestures">Etkileşimler</string>
     <string name="island_section_expanded">Genişletilmiş ada</string>
-    <string name="island_section_landscape">Yatay mod ve çentik</string>
+    <string name="island_section_landscape">Yatay mod</string>
     <string name="island_section_experimental">Deneysel</string>
     <string name="island_calendar_compact_time_title">Kompakt zamanı</string>
     <string name="island_calendar_hide_now_title">\"Şimdi\" gizle</string>
@@ -183,7 +183,7 @@
     <string name="duo_section_what_to_show">Ne gösterilecek</string>
     <string name="duo_section_actions">Eylemler</string>
     <string name="island_gesture_visuals_hint">Ada üzerindeki ses seviyesi, parlaklık ve ses modu değişikliklerini görmek için Zaman ve pil özelliğini açın.</string>
-    <string name="island_secondary_bubble_title">İkincil baloncuk</string>
+    <string name="island_secondary_bubble_title">İkincil baloncuklar</string>
     <string name="island_navigation_hide_while_driving_title">Sürüşte gizle</string>
     <string name="island_action_show">Show</string>
     <string name="island_gesture_hints_title">Dokunma ipuçlarını göster</string>
@@ -488,4 +488,5 @@
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>
     <string name="action_show_categories">Show categories</string>
+    <string name="island_section_notch">Çentik</string>
 </resources>

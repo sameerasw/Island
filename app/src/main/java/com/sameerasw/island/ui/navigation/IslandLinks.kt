@@ -6,8 +6,10 @@ import com.sameerasw.island.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_MEDIA_FEATURE_ID
+import com.sameerasw.island.ui.features.display.ISLAND_NOTCH_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
+import com.sameerasw.island.ui.features.display.ISLAND_SECONDARY_BUBBLES_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_VISUALS_FEATURE_ID
 
 // Shared links use these names, so they can't change
@@ -18,6 +20,8 @@ enum class LinkPlace(val slug: String, val tab: IslandTab, val route: IslandRout
     MEDIA("media", IslandTab.PLUGINS, IslandRoute.Page(ISLAND_MEDIA_FEATURE_ID)),
     PAGES("pages", IslandTab.BEHAVIOR),
     PLACEMENT("placement", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_PLACEMENT_FEATURE_ID)),
+    SECONDARY_BUBBLES("secondary_bubbles", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_SECONDARY_BUBBLES_FEATURE_ID)),
+    NOTCH("notch", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_NOTCH_FEATURE_ID)),
     VISUALS("visuals", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_VISUALS_FEATURE_ID)),
     DURATION("duration", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_DURATION_FEATURE_ID)),
     BEHAVIOR("behavior", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_BEHAVIOR_FEATURE_ID)),
@@ -58,6 +62,12 @@ object IslandLinks {
     private val segment = Regex("[A-Za-z0-9_.-]{1,$MAX_SEGMENT}")
     private val unsafe = Regex("[^A-Za-z0-9_.-]")
 
+    // Settings that left the Placement page, so links shared before that still open them
+    private val movedFromPlacement =
+        listOf("secondary_bubble", "secondary_bubble_side", "secondary_bubbles_count", "move_live_activities", "live_order")
+            .associateWith { LinkPlace.SECONDARY_BUBBLES.slug } +
+            listOf("bond_edge", "bond_scale", "always_bond", "bond_keep_gap").associateWith { LinkPlace.NOTCH.slug }
+
     fun segmentOf(key: String): String = key.replace(unsafe, "-").take(MAX_SEGMENT)
 
     fun url(path: List<String>): String = (listOf("https:/", WEB_HOST) + webPrefix + path).joinToString("/")
@@ -72,6 +82,7 @@ object IslandLinks {
         if (path.isEmpty()) return IslandLink.App
         if (path[0] == CONFIG) return path.getOrNull(1)?.takeIf { path.size == 2 && ConfigGallery.isValidId(it) }?.let(IslandLink::Config)
         if (LinkPlace.from(path[0]) == null || path.size > MAX_DEPTH || !path.all(segment::matches)) return null
-        return IslandLink.Setting(path)
+        val moved = path.getOrNull(1)?.takeIf { path[0] == LinkPlace.PLACEMENT.slug }?.let(movedFromPlacement::get)
+        return IslandLink.Setting(if (moved != null) listOf(moved) + path.drop(1) else path)
     }
 }
