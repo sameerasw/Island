@@ -53,6 +53,11 @@ object IslandConfigFile {
     // Usually turned off in Essentials once this app takes over
     private val switches = setOf(IslandSettings.KEY_ISLAND_ENABLED, IslandSettings.KEY_DUO_ENABLED)
 
+    private val islandOnly = setOf(
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
+    )
+
     fun isPortable(key: String): Boolean = key !in deviceState
 
     fun acceptsFromEssentials(key: String): Boolean {
@@ -102,7 +107,7 @@ object IslandConfigFile {
         } else {
             current.filterTo(HashSet()) { key ->
                 // Settings Essentials doesn't have can't be missing from its file
-                key !in values && key !in switches && chosen(key) && if (config.fromEssentials) acceptsFromEssentials(key) else isPortable(key)
+                key !in values && key !in switches && chosen(key) && if (config.fromEssentials) key !in islandOnly && acceptsFromEssentials(key) else isPortable(key)
             }
         }
         val showDuo = (config.fromEssentials || !config.replacesAll) && ImportGroup.DUO in config.groups && (groups == null || ImportGroup.DUO in groups)

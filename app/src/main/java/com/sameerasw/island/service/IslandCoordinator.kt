@@ -1307,7 +1307,7 @@ class IslandCoordinator(
                 if (running) SystemBridge.current.suppressHeadsUp(settings.isIslandSuppressSystemHeadsUpEnabled())
             in CONFIG_KEYS -> if (running) applyConfig()
         }
-        if (baseKey == IslandSettings.KEY_ISLAND_HIDE_LIVE_UPDATES) LiveUpdateSnoozer.onSettingChanged()
+        if (baseKey in LIVE_UPDATE_HIDING_KEYS) LiveUpdateSnoozer.onSettingChanged()
         if (running) {
             if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
             plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
@@ -1329,6 +1329,11 @@ class IslandCoordinator(
         const val QUEUE_PREVIEW_KEY = "preview.queue.sample"
         const val QUEUE_PREVIEW_HOLD_MS = 5000L
         const val CALLS_ENTRY = "calls"
+        val LIVE_UPDATE_HIDING_KEYS = setOf(
+            IslandSettings.KEY_ISLAND_HIDE_LIVE_UPDATES,
+            IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
+            IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
+        )
         val LAUNCHER_ONLY_KEYS = setOf(
             IslandSettings.KEY_ISLAND_TIME_BATTERY_LAUNCHER_ONLY,
             IslandSettings.KEY_ISLAND_CALENDAR_LAUNCHER_ONLY,

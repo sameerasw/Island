@@ -107,6 +107,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandShowTimers = mutableStateOf(true)
     val isIslandTimersShowScreenRecorder = mutableStateOf(true)
     val isIslandTimersFilterApps = mutableStateOf(false)
+    val isIslandLiveUpdatesFilterApps = mutableStateOf(false)
     val isIslandShowNetwork = mutableStateOf(true)
     val isIslandShowSoundMode = mutableStateOf(true)
     val isIslandSoundModeKeepIcon = mutableStateOf(true)
@@ -320,6 +321,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandShowTimers.value = settings.isIslandShowTimersEnabled()
         isIslandTimersShowScreenRecorder.value = settings.isIslandTimersShowScreenRecorderEnabled()
         isIslandTimersFilterApps.value = settings.isIslandTimersFilterAppsEnabled()
+        isIslandLiveUpdatesFilterApps.value = settings.isIslandLiveUpdatesFilterAppsEnabled()
         isIslandShowNetwork.value = settings.isIslandShowNetworkEnabled()
         isIslandShowSoundMode.value = settings.isIslandShowSoundModeEnabled()
         isIslandSoundModeKeepIcon.value = settings.isIslandSoundModeKeepIconEnabled()
@@ -765,6 +767,21 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateIslandTimersAppEnabled(context: Context, packageName: String, enabled: Boolean) {
         settings.updateIslandTimersAppSelection(packageName, enabled)
+    }
+
+    fun setIslandLiveUpdatesFilterApps(enabled: Boolean) {
+        isIslandLiveUpdatesFilterApps.value = enabled
+        settings.setIslandLiveUpdatesFilterAppsEnabled(enabled)
+    }
+
+    fun loadIslandLiveUpdatesSelectedApps(): List<AppSelection> = settings.loadIslandLiveUpdatesSelectedApps()
+
+    fun saveIslandLiveUpdatesSelectedApps(apps: List<AppSelection>) {
+        settings.saveIslandLiveUpdatesSelectedApps(apps)
+    }
+
+    fun updateIslandLiveUpdatesApp(packageName: String, enabled: Boolean) {
+        settings.updateIslandLiveUpdatesAppSelection(packageName, enabled)
     }
 
     fun setIslandShowCalls(enabled: Boolean) {

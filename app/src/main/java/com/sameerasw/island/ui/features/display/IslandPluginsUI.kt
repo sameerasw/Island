@@ -601,7 +601,10 @@ fun IslandPluginsUI(
     }
 
     if (showLiveUpdatesOptionsSheet) {
-        IslandLiveUpdatesOptionsBottomSheet(onDismissRequest = { showLiveUpdatesOptionsSheet = false })
+        IslandLiveUpdatesOptionsBottomSheet(
+            viewModel = viewModel,
+            onDismissRequest = { showLiveUpdatesOptionsSheet = false },
+        )
     }
 
     if (showSoundModeOptionsSheet) {

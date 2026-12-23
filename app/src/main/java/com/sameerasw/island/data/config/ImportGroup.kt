@@ -82,6 +82,7 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
         private val exact = mapOf(
             NOTIFICATIONS to listOf(
                 "island_show_notifications", "island_suppress_system_heads_up", "island_hide_live_updates", "island_live_updates_expanded",
+                "island_live_updates_filter_apps", "island_live_updates_selected_apps",
             ),
             MEDIA to listOf("island_show_media", "island_attachments"),
             BRIEF to listOf("island_shade_theme"),

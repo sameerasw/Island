@@ -68,6 +68,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_FOLLOW_DND,
         IslandSettings.KEY_ISLAND_NOTIF_FILTER_APPS,
         IslandSettings.KEY_ISLAND_NOTIF_FILTER_APPS_LIST,
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_FILTER_APPS,
+        IslandSettings.KEY_ISLAND_LIVE_UPDATES_SELECTED_APPS,
         IslandSettings.KEY_ISLAND_SHOW_NOTIFICATIONS,
         IslandSettings.KEY_ISLAND_NOTIF_HUB,
         IslandSettings.KEY_ISLAND_NOTIF_HUB_ICONS,

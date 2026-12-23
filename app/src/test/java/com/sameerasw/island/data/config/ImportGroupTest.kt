@@ -40,6 +40,14 @@ class ImportGroupTest {
     }
 
     @Test
+    fun essentialsImportKeepsTheLiveUpdatesFilter() {
+        val filter = setOf("island_live_updates_filter_apps", "island_live_updates_selected_apps")
+        assertEquals(emptySet<String>(), IslandConfigFile.changes(fromEssentials, filter, groups = null).removed)
+        assertEquals(filter, IslandConfigFile.changes(fromEssentials.copy(fromEssentials = false), filter, groups = null).removed)
+        filter.forEach { assertEquals(setOf(ImportGroup.NOTIFICATIONS), ImportGroup.of(it)) }
+    }
+
+    @Test
     fun importingDuoShowsItsTab() {
         assertTrue("show_duo" in IslandConfigFile.changes(fromEssentials, emptySet(), groups = null).values)
         assertTrue("show_duo" in IslandConfigFile.changes(fromEssentials, emptySet(), setOf(ImportGroup.DUO)).values)
