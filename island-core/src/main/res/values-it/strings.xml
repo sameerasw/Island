@@ -29,7 +29,7 @@
     <string name="feat_qs_tiles_title">Riquadri del pannello rapido</string>
     <string name="perm_accessibility_title">Servizio di accessibilità</string>
     <string name="perm_write_settings_title">Modifica le impostazioni di sistema</string>
-    <string name="perm_action_granted">Granted</string>
+    <string name="perm_action_granted">Concesso</string>
     <string name="label_auto">Automatico</string>
     <string name="action_search">Ricerca</string>
     <string name="action_stop">Fermare</string>
@@ -37,11 +37,11 @@
     <string name="action_back">Indietro</string>
     <string name="label_settings">Impostazioni</string>
     <string name="action_preview">Anteprima</string>
-    <string name="location_reached_pause">Pause</string>
-    <string name="location_reached_resume">Resume</string>
+    <string name="location_reached_pause">Pausa</string>
+    <string name="location_reached_resume">Riprendi</string>
     <string name="action_cancel">Annulla</string>
     <string name="action_save">Salva</string>
-    <string name="label_clear_all">Clear all</string>
+    <string name="label_clear_all">Cancella tutto</string>
     <string name="error_loading_apps">Errore durante il caricamento delle app: %1$s</string>
     <string name="action_invert_selection">Inverti la selezione</string>
     <string name="toggle_show_system_apps">Mostra le app di sistema</string>
@@ -363,7 +363,7 @@
     <string name="duo_action_swipe_down_title">Trascina in basso</string>
     <string name="setup_essentials_title">Connect to Essentials</string>
     <string name="setup_essentials_text">Essentials is on this phone. Once connected, Island can hide status bar icons, run your custom actions and bring over your settings.</string>
-    <string name="setup_continue">Continue</string>
+    <string name="setup_continue">Continua</string>
     <string name="duo_adaptive_contrast_title">Contrasto adattivo</string>
     <string name="config_gallery_browse">Browse the Gallery</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>

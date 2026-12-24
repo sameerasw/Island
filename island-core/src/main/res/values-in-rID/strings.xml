@@ -36,7 +36,7 @@
     <string name="action_stop">Stop</string>
     <string name="label_search">Cari</string>
     <string name="action_back">Back</string>
-    <string name="label_settings">Settings</string>
+    <string name="label_settings">Pengaturan</string>
     <string name="action_preview">Preview</string>
     <string name="location_reached_pause">Pause</string>
     <string name="location_reached_resume">Resume</string>
@@ -130,7 +130,7 @@
     <string name="island_brief_square_hint">Tiles will be squared when there are at least 2 available</string>
     <string name="island_notif_peek_on_landscape_title">Garis sekilas pada mode lanskap </string>
     <string name="island_timers_stack_info">Some clock apps send all running timers as a single notification.\n\nOff: each timer is its own live activity.\n\nOn: the timers share one live activity. The compact view shows the countdown with the lowest time left, and the expanded card lists them all.\n\nButtons come from the clock app. With several timers running, Google Clock only offers one that resets all of them, so it affects every timer wherever you tap it.</string>
-    <string name="island_camera_gap_toggle_title">Camera gap</string>
+    <string name="island_camera_gap_toggle_title">Jarak antar kamera</string>
     <string name="island_starlink_status_color_title">Status colors</string>
     <string name="island_starlink_offline">Offline</string>
     <string name="island_section_placement">Penempatan</string>
@@ -370,7 +370,7 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="app_color_variant_soft">Soft</string>
     <string name="haptic_mode_disabled">Disabled</string>
     <string name="haptic_mode_enabled">Enabled</string>
-    <string name="haptic_mode_stronger">Stronger</string>
+    <string name="haptic_mode_stronger">Lebih kuat</string>
     <string name="label_app_language">Bahasa</string>
     <string name="label_default_tab">Tab bawaan</string>
     <string name="label_haptics_title">Haptics</string>

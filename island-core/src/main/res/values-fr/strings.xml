@@ -29,7 +29,7 @@
     <string name="feat_qs_tiles_title">Blocs des Réglages rapides</string>
     <string name="perm_accessibility_title">Service d\'accessibilité</string>
     <string name="perm_write_settings_title">Modifier les paramètres système</string>
-    <string name="perm_action_granted">Granted</string>
+    <string name="perm_action_granted">Accordée</string>
     <string name="label_auto">Auto</string>
     <string name="action_search">Rechercher</string>
     <string name="action_stop">Arrêter</string>
@@ -38,10 +38,10 @@
     <string name="label_settings">Paramètres</string>
     <string name="action_preview">Prévisualiser</string>
     <string name="location_reached_pause">Pause</string>
-    <string name="location_reached_resume">Resume</string>
+    <string name="location_reached_resume">Reprendre</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_save">Enregistrer</string>
-    <string name="label_clear_all">Clear all</string>
+    <string name="label_clear_all">Tout effacer</string>
     <string name="error_loading_apps">Erreur lors du chargement des applis : %1$s</string>
     <string name="action_invert_selection">Inverser la sélection</string>
     <string name="toggle_show_system_apps">Afficher les applis système</string>

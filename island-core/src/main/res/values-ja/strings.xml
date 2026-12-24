@@ -37,11 +37,11 @@
     <string name="action_back">戻る</string>
     <string name="label_settings">設定</string>
     <string name="action_preview">プレビュー</string>
-    <string name="location_reached_pause">Pause</string>
+    <string name="location_reached_pause">一時停止</string>
     <string name="location_reached_resume">Resume</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_save">保存</string>
-    <string name="label_clear_all">Clear all</string>
+    <string name="label_clear_all">すべてクリア</string>
     <string name="error_loading_apps">アプリ読み込みエラー：%1$s</string>
     <string name="action_invert_selection">選択を反転</string>
     <string name="toggle_show_system_apps">システムアプリを表示</string>

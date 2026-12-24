@@ -37,11 +37,11 @@
     <string name="action_back">Terug</string>
     <string name="label_settings">Instellingen</string>
     <string name="action_preview">Voorbeeld</string>
-    <string name="location_reached_pause">Pause</string>
-    <string name="location_reached_resume">Resume</string>
+    <string name="location_reached_pause">Pauzeer</string>
+    <string name="location_reached_resume">Hervat</string>
     <string name="action_cancel">Annuleren</string>
     <string name="action_save">Opslaan</string>
-    <string name="label_clear_all">Clear all</string>
+    <string name="label_clear_all">Alles wissen</string>
     <string name="error_loading_apps">Fout bij laden van apps: %1$s</string>
     <string name="action_invert_selection">Selectie omdraaien</string>
     <string name="toggle_show_system_apps">Systeemapps tonen</string>
