@@ -6,6 +6,7 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.data.IslandSettings
 
 object LiveUpdateSnoozer {
@@ -17,6 +18,7 @@ object LiveUpdateSnoozer {
 
     private val mine = HashMap<String, StatusBarNotification>()
     private val misses = HashMap<String, Int>()
+    private val hider get() = IslandHost.current.extras.liveUpdateHider
     private var islandVisible = false
     private var healed = false
     private val handler = Handler(Looper.getMainLooper())
@@ -56,10 +58,10 @@ object LiveUpdateSnoozer {
     }
 
     @Synchronized
-    fun isSnoozedByUs(key: String): Boolean = key in mine
+    fun isSnoozedByUs(key: String): Boolean = key in mine || hider?.isReposting(key) == true
 
     @Synchronized
-    fun snoozedNotifications(): List<StatusBarNotification> = mine.values.toList()
+    fun snoozedNotifications(): List<StatusBarNotification> = mine.values.toList() + hider?.repostingNotifications().orEmpty()
 
     @Synchronized
     fun onIslandVisibility(visible: Boolean) {
@@ -74,7 +76,10 @@ object LiveUpdateSnoozer {
 
     @Synchronized
     fun release() {
-        IslandNotificationListener.instance?.let { unsnoozeAll(it) }
+        IslandNotificationListener.instance?.let {
+            unsnoozeAll(it)
+            hider?.restore(it)
+        }
         mine.clear()
         misses.clear()
         handler.removeCallbacks(poll)
@@ -85,6 +90,12 @@ object LiveUpdateSnoozer {
         val enabled = IslandSettings(listener).isIslandHideLiveUpdatesEnabled()
         if (!enabled || !islandVisible) {
             unsnoozeAll(listener)
+            hider?.restore(listener)
+            return
+        }
+        hider?.takeIf { it.isAvailable(listener) }?.let {
+            unsnoozeAll(listener)
+            it.hide(listener)
             return
         }
         mine.filterValues(listener::isFilteredLiveUpdate).keys.forEach { key ->

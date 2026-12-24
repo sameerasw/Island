@@ -515,7 +515,7 @@ private fun ScrollingPage(
 }
 
 @Composable
-private fun PageContent(id: String, viewModel: IslandViewModel) {
+internal fun PageContent(id: String, viewModel: IslandViewModel) {
     when (id) {
         ISLAND_PLACEMENT_FEATURE_ID -> IslandPlacementSettingsUI(viewModel)
         ISLAND_SECONDARY_BUBBLES_FEATURE_ID -> IslandSecondaryBubblesSettingsUI(viewModel)

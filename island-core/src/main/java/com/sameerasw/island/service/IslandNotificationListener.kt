@@ -200,6 +200,8 @@ open class IslandNotificationListener : NotificationListenerService() {
 
         fun getProgressNotifications(): List<ProgressNotificationData> = latestProgress
 
+        fun getLatestArtwork(): Bitmap? = latestArt?.second
+
         fun getCachedBitmap(hash: Long): Bitmap? = latestArt?.takeIf { it.first == hash }?.second
     }
 
@@ -256,23 +258,28 @@ open class IslandNotificationListener : NotificationListenerService() {
         notifyProgressListeners(emptyList())
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification) = onPosted(sbn, null)
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        handlePosted(sbn, null)
+    }
 
     override fun onNotificationPosted(
         sbn: StatusBarNotification,
         rankingMap: RankingMap,
-    ) = onPosted(sbn, rankingMap)
+    ) {
+        handlePosted(sbn, rankingMap)
+    }
 
-    private fun onPosted(
+    // Tells whether it was an unchanged repost, or null when it was ignored
+    protected fun handlePosted(
         sbn: StatusBarNotification,
         rankingMap: RankingMap?,
-    ) {
-        if (sbn.packageName == packageName || !hasReadableExtras(sbn)) return
+    ): Boolean? {
+        if (sbn.packageName == packageName || !hasReadableExtras(sbn)) return null
 
         LiveUpdateSnoozer.onPosted(this, sbn)
         if (isEssentialsDuplicate(sbn)) {
             dropDuplicate(sbn.key)
-            return
+            return null
         }
         val isRepost = NotificationRepostFilter.isUnchangedRepost(sbn)
         if (!isRepost && !isMediaNotification(sbn)) categoryOf(sbn, rankingMap)
@@ -308,6 +315,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         } else if (!isRepost && isHubEnabled()) {
             runOffMain { hubAlertOf(sbn, rankingMap)?.takeIf { isStillActive(sbn.key) }?.let { alert -> alertHandler.post { notifyAlertPosted(alert) } } }
         }
+        return isRepost
     }
 
     override fun onNotificationRemoved(
@@ -338,18 +346,27 @@ open class IslandNotificationListener : NotificationListenerService() {
         return token?.let { MediaController(this, it) }
     }
 
-    private fun cacheArtwork(sbn: StatusBarNotification) {
+    protected open fun cacheArtwork(sbn: StatusBarNotification) {
         runOffMain {
             val metadata = sessionOf(sbn)?.metadata ?: return@runOffMain
             val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
             val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
             if (title.isNullOrBlank()) return@runOffMain
             val bitmap = extractBitmap(metadata, sbn) ?: return@runOffMain
-            latestArt = abs("${title}_$artist".hashCode().toLong()) to bitmap
+            keepArtwork(abs("${title}_$artist".hashCode().toLong()), bitmap)
         }
     }
 
-    fun likeSong(controller: MediaController) {
+    protected fun keepArtwork(hash: Long, bitmap: Bitmap?) {
+        latestArt = bitmap?.let { hash to it }
+    }
+
+    // Its own notifications, except the ones that stand in for another app's
+    protected open fun isOwn(sbn: StatusBarNotification): Boolean = sbn.packageName == packageName
+
+    protected open fun isLiveUpdate(sbn: StatusBarNotification): Boolean = LiveUpdateSnoozer.isLiveUpdate(sbn)
+
+    open fun likeSong(controller: MediaController) {
         try {
             if (isLikedState(controller)) return
             val custom = controller.playbackState?.customActions.orEmpty().firstOrNull { action ->
@@ -371,14 +388,14 @@ open class IslandNotificationListener : NotificationListenerService() {
         }
     }
 
-    private fun isNavigationNotification(sbn: StatusBarNotification): Boolean {
+    protected open fun isNavigationNotification(sbn: StatusBarNotification): Boolean {
         val notification = sbn.notification
         if (notification.channelId?.contains("navigation", ignoreCase = true) == true) return true
         return notification.flags and Notification.FLAG_ONGOING_EVENT != 0 &&
             notification.category?.contains("navigation", ignoreCase = true) == true
     }
 
-    private fun isMediaNotification(sbn: StatusBarNotification): Boolean {
+    protected fun isMediaNotification(sbn: StatusBarNotification): Boolean {
         val category = sbn.notification.category
         if (category == Notification.CATEGORY_TRANSPORT) return true
 
@@ -443,7 +460,7 @@ open class IslandNotificationListener : NotificationListenerService() {
             .joinToString("\n")
     }
 
-    private fun extractBitmap(
+    protected fun extractBitmap(
         metadata: MediaMetadata?,
         sbn: StatusBarNotification?,
     ): Bitmap? {
@@ -492,7 +509,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         return bitmap
     }
 
-    private fun isLikedState(activeSession: MediaController): Boolean {
+    protected fun isLikedState(activeSession: MediaController): Boolean {
         try {
             if (MediaSessionSource.hasFilledLikeIcon(this, activeSession)) return true
 
@@ -609,7 +626,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         var bitmap: Bitmap? = null
         var iconIsGlyph = false
         // Live updates carry their own status bar glyph; prefer it over the large or app icon, like the system chip does.
-        if (LiveUpdateSnoozer.isLiveUpdate(sbn)) {
+        if (isLiveUpdate(sbn)) {
             try {
                 notif.smallIcon?.loadDrawable(this)?.let {
                     bitmap = AppUtil.drawableToBitmap(it)
@@ -648,7 +665,7 @@ open class IslandNotificationListener : NotificationListenerService() {
             title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
             text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
             iconIsGlyph = iconIsGlyph,
-            isSilent = !LiveUpdateSnoozer.isLiveUpdate(sbn) && isSilentNotification(sbn),
+            isSilent = !isLiveUpdate(sbn) && isSilentNotification(sbn),
             shortText = extras.getCharSequence("android.shortCriticalText")?.toString()?.trim()?.takeIf { it.isNotEmpty() },
             appName = try {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
@@ -709,7 +726,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         progressHandler.postDelayed(progressRefreshRunnable, PROGRESS_REFRESH_DEBOUNCE_MS)
     }
 
-    private fun hasReadableExtras(sbn: StatusBarNotification): Boolean =
+    protected fun hasReadableExtras(sbn: StatusBarNotification): Boolean =
         try {
             sbn.notification.extras?.size()
             true
@@ -718,7 +735,7 @@ open class IslandNotificationListener : NotificationListenerService() {
             false
         }
 
-    private fun safeActiveNotifications(): Array<StatusBarNotification>? =
+    protected fun safeActiveNotifications(): Array<StatusBarNotification>? =
         try {
             activeNotifications
         } catch (_: SecurityException) {
@@ -728,7 +745,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     fun refreshProgressNow() = scheduleProgressRefresh()
 
     private fun isEssentialsDuplicate(sbn: StatusBarNotification): Boolean =
-        EssentialsDuplicates.matches(
+        sbn.packageName != packageName && EssentialsDuplicates.matches(
             sbn.packageName,
             sbn.notification?.channelId,
             showsFlashlight = settings::isIslandShowFlashlightEnabled,
@@ -762,7 +779,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     fun extractProgressNotifications(): List<ProgressNotificationData> {
         val active = (safeActiveNotifications() ?: return emptyList()).toList() + LiveUpdateSnoozer.snoozedNotifications()
         return active.mapNotNull { sbn ->
-            if (sbn.packageName == packageName || isEssentialsDuplicate(sbn) || isMediaNotification(sbn)) return@mapNotNull null
+            if (isOwn(sbn) || isEssentialsDuplicate(sbn) || isMediaNotification(sbn)) return@mapNotNull null
             if (islandShowsNavigation && sbn.isOngoing && isNavigationNotification(sbn)) return@mapNotNull null
             extractProgressNotification(sbn)
         }.distinctBy { it.key }.sortedByDescending { it.postTime }
@@ -962,7 +979,7 @@ open class IslandNotificationListener : NotificationListenerService() {
 
     // Left out of the island by the app filter, and not shown by the timer, call or navigation items either
     fun isFilteredLiveUpdate(sbn: StatusBarNotification): Boolean =
-        hasProgress(sbn) && !isLiveUpdateAllowed(sbn) && !isShownByDedicatedFeature(sbn) && !ChronometerRepository.isCandidate(sbn)
+        sbn.packageName != packageName && hasProgress(sbn) && !isLiveUpdateAllowed(sbn) && !isShownByDedicatedFeature(sbn) && !ChronometerRepository.isCandidate(sbn)
 
     fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>) -> Unit) {
         runOffMain {

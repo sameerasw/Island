@@ -210,7 +210,7 @@ fun IslandBriefSettingsUI(
         }
 
         SettingsHeading(R.string.island_brief_sections_title)
-        BriefSectionEditor(Modifier)
+        BriefSectionEditor(Modifier.link("brief_section_order"))
 
         SettingsHeading(R.string.island_brief_availability_title)
         IslandVisibilityOptions(

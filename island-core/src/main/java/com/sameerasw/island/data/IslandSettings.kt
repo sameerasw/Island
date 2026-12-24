@@ -712,12 +712,12 @@ class IslandSettings(
         setCameraHidden(if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
             KEY_ISLAND_HIDE_LANDSCAPE else KEY_ISLAND_HIDE_PORTRAIT, hidden)
 
-    fun isDuoEnabled(): Boolean = getBoolean(KEY_SHOW_DUO, false) && getBoolean(KEY_DUO_ENABLED, false)
+    fun isDuoEnabled(): Boolean = isDuoAvailable() && getBoolean(KEY_DUO_ENABLED, false)
     fun setDuoEnabled(enabled: Boolean) {
-        if (enabled) putBoolean(KEY_SHOW_DUO, true)
+        if (enabled && !IslandHost.current.isEssentials) putBoolean(KEY_SHOW_DUO, true)
         putBoolean(KEY_DUO_ENABLED, enabled)
     }
-    fun isDuoAvailable(): Boolean = getBoolean(KEY_SHOW_DUO, false)
+    fun isDuoAvailable(): Boolean = IslandHost.current.isEssentials || getBoolean(KEY_SHOW_DUO, false)
     fun isDuoIslandCombinedSetting(): Boolean = getBoolean(KEY_DUO_ISLAND_COMBINED, false)
     fun isDuoHideOnShadeEnabled(): Boolean = getBoolean(KEY_DUO_HIDE_ON_SHADE, false)
     fun isDuoShowWhenIslandDismissedEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED, false)

@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.model.IslandPriorityEntries
@@ -87,7 +88,7 @@ fun IslandPluginsUI(
     var providerOptionsFor by remember { mutableStateOf<Pair<String, String>?>(null) }
     val providerEntries = remember(providerVersion) { ProviderPriorities.entries(context, prioritySettings) }
     val savedOrder = remember(savedRaw, providerEntries) {
-        IslandPriorityEntries.normalize(savedRaw, providerEntries) - ESSENTIALS_ONLY_ENTRIES
+        IslandPriorityEntries.normalize(savedRaw, providerEntries) - missingEntries
     }
     var entryOptionsFor by remember { mutableStateOf<String?>(null) }
     var workingOrder by remember { mutableStateOf(savedOrder) }
@@ -111,6 +112,10 @@ fun IslandPluginsUI(
             "device_state" -> viewModel.setIslandShowDeviceState(enabled)
             "starlink" -> viewModel.setIslandShowStarlink(enabled)
             "devices" -> viewModel.setIslandShowDevices(enabled)
+            in extraEntries -> {
+                prioritySettings.putBoolean(extraEntries.getValue(id).settingKey, enabled)
+                providerVersion++
+            }
             else -> if (IslandPriorityEntries.isProvider(id)) {
                 ProviderTrustStore(prioritySettings).setHiddenFromIsland(IslandPriorityEntries.providerPackage(id), !enabled)
                 providerVersion++
@@ -488,6 +493,21 @@ fun IslandPluginsUI(
                             },
                             onSettingsClick = { showDevicesBatterySheet = true },
                         )
+                        in extraEntries -> {
+                            val entry = extraEntries.getValue(entryId)
+                            IconToggleItem(
+                                dragHandle = handle,
+                                modifier = link,
+                                iconRes = entry.icon,
+                                title = stringResource(entry.title),
+                                isChecked = remember(providerVersion) { prioritySettings.getBoolean(entry.settingKey, true) },
+                                onCheckedChange = { checked ->
+                                    HapticUtil.performVirtualKeyHaptic(view)
+                                    setEntryEnabled(entryId, checked)
+                                },
+                                onSettingsClick = { entryOptionsFor = entryId },
+                            )
+                        }
                         else -> if (IslandPriorityEntries.isProvider(entryId)) {
                             val packageName = IslandPriorityEntries.providerPackage(entryId)
                             val provider = remember(packageName, providerVersion) { ProviderDiscovery.find(context, packageName) }
@@ -589,13 +609,13 @@ fun IslandPluginsUI(
                     (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
                     (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
                     prioritySettings.setIslandHiddenEntries(hidden)
-                    prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) - ESSENTIALS_ONLY_ENTRIES })
+                    prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) - missingEntries })
                     savedRaw = order
                     savedHidden = hidden
                     reorderMode = false
                 },
                 onReset = {
-                    val default = IslandPriorityEntries.defaultOrder(providerEntries) - ESSENTIALS_ONLY_ENTRIES
+                    val default = IslandPriorityEntries.defaultOrder(providerEntries) - missingEntries
                     val hidden = IslandSettings.DEFAULT_ISLAND_HIDDEN_ENTRIES
                     workingOrder = default.filter { it !in hidden } + IslandPriorityEntries.HIDE_LINE + default.filter { it in hidden }
                 },
@@ -703,6 +723,9 @@ private fun IslandPresenceDot(presence: IslandPresence?) {
     }
 }
 
-private val ESSENTIALS_ONLY_ENTRIES = setOf("conscious_gate", "caffeinate", "travel")
+// Only Essentials has these
+private val missingEntries by lazy { setOf("conscious_gate", "caffeinate", "travel") - extraEntries.keys }
+
+private val extraEntries by lazy { IslandHost.current.extras.entries.associateBy { it.id } }
 
 internal class PendingPermission(val permissions: List<IslandPermission>, val onGranted: () -> Unit)

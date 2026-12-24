@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.model.IslandChips
@@ -173,6 +174,12 @@ fun IslandEntryOptionsBottomSheet(
                         title = stringResource(R.string.island_device_state_keep_until_dismiss_title),
                         defaultValue = true,
                     )
+                }
+            }
+            val options = remember(entryId) { IslandHost.current.extras.entries.firstOrNull { it.id == entryId }?.options.orEmpty() }
+            if (options.isNotEmpty()) {
+                RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+                    options.forEach { IslandPrefToggle(settingKey = it.settingKey, iconRes = it.icon, title = stringResource(it.title)) }
                 }
             }
             IslandVisibilityOptions(entryId = entryId)

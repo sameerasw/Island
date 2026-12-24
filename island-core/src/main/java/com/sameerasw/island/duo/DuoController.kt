@@ -85,6 +85,14 @@ class DuoController(
         if (base == null || base.startsWith("duo_") || base in RELATED_KEYS) update()
     }
 
+    // Another app is showing Duo
+    var isYielding = false
+        set(value) {
+            if (field == value) return
+            field = value
+            update()
+        }
+
     fun update() {
         handler.removeCallbacks(apply)
         handler.post(apply)
@@ -204,7 +212,7 @@ class DuoController(
     private fun colorOf(hex: String): Int? = runCatching { Color.parseColor(hex) }.getOrNull()
 
     private fun applyState() {
-        val enabled = settings.isDuoEnabled()
+        val enabled = settings.isDuoEnabled() && !isYielding
         val report = enabled to settings.isDuoAvailable()
         if (report != reported) {
             reported = report

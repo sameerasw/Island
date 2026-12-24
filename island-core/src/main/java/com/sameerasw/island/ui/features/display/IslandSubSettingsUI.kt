@@ -1688,6 +1688,7 @@ fun IslandNotificationSettingsUI(
                     viewModel.setIslandOtpEnabled(checked)
                 },
             )
+            if (otpEnabled) IslandHost.current.extras.Settings(SettingsSlot.OTP)
             AnimatedVisibility(
                 visible = otpEnabled,
                 enter = fadeIn() + expandVertically(),

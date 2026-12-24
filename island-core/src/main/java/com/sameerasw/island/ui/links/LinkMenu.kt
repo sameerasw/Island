@@ -25,11 +25,11 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.round
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenu
 import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenuItem
-import com.sameerasw.island.ui.navigation.IslandLinks
 
 // Shows the copy link menu for the rows inside, once per window
 @Composable
@@ -73,7 +73,7 @@ fun CopyLinkMenuItem(path: List<String>, onCopied: () -> Unit) {
 }
 
 private fun copyLink(context: Context, path: List<String>) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("island_link", IslandLinks.url(path)))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("island_link", IslandHost.current.extras.linkUrl(path)))
     // Android 13+ shows its own clipboard confirmation
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show()
