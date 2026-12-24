@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.core.cards
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -35,13 +37,13 @@ fun FeatureCard(
             HapticUtil.performVirtualKeyHaptic(view)
             onClick()
         },
-        modifier = modifier,
+        modifier = modifier.translatable(title, description),
         verticalAlignment = Alignment.CenterVertically,
         leadingContent = { PastelIcon(iconRes, contentDescription = null) },
         supportingContent = description?.let {
             {
                 Text(
-                    text = it,
+                    text = translated(it),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -53,7 +55,7 @@ fun FeatureCard(
         contentPadding = PaddingValues(16.dp),
         content = {
             Text(
-                text = title,
+                text = translated(title),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

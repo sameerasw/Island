@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.core.cards
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -63,7 +65,7 @@ fun ConfigPickerItem(
             }
         },
         enabled = isEnabled,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.translatable(title, description, selectedValue, infoText).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         leadingContent =
             if (iconRes != null && iconRes != 0) {
@@ -82,7 +84,7 @@ fun ConfigPickerItem(
             if (description != null) {
                 {
                     Text(
-                        text = description,
+                        text = translated(description),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -122,7 +124,7 @@ fun ConfigPickerItem(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Text(
-                        text = selectedValue,
+                        text = translated(selectedValue),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
@@ -147,7 +149,7 @@ fun ConfigPickerItem(
             cardListItemColors(),
         content = {
             Text(
-                text = title,
+                text = translated(title),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )

@@ -25,6 +25,7 @@ interface IslandExtras {
     val duoCanShowWithScreenOff: Boolean get() = false
     val entries: List<ExtraEntry> get() = emptyList()
     val liveUpdateHider: LiveUpdateHider? get() = null
+    val translator: Translator? get() = null
 
     fun plugins(): List<IslandPlugin> = emptyList()
 
@@ -56,6 +57,20 @@ interface LiveUpdateHider {
     fun restore(listener: IslandNotificationListener)
     fun isReposting(key: String): Boolean
     fun repostingNotifications(): List<StatusBarNotification>
+}
+
+// Lets people translate the settings pages. Texts are string resource IDs or the shown text
+interface Translator {
+    val isActive: Boolean
+
+    @Composable
+    fun translated(source: Any, text: String, formatArgs: List<Any>): String
+
+    @Composable
+    fun MenuItems(texts: List<Any>, onSelect: (String) -> Unit)
+
+    @Composable
+    fun Sheet(key: String, onDismiss: () -> Unit)
 }
 
 interface PhoneCalls {

@@ -71,7 +71,7 @@ private fun Modifier.linkMenu(path: List<String>): Modifier = composed {
                 try {
                     withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
                 } catch (_: PointerEventTimeoutCancellationException) {
-                    HapticUtil.performVirtualKeyHaptic(view)
+                    if (!menu.isOpen) HapticUtil.performVirtualKeyHaptic(view)
                     menu.position = origin + down.position
                     menu.path = path
                     do {

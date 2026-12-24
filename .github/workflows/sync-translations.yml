@@ -1,0 +1,66 @@
+name: Sync Translations
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  sync:
+    name: Copy translations from Essentials
+    if: github.repository == 'sameerasw/Island'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: translations-essentials
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout Island
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Checkout Essentials
+        uses: actions/checkout@v4
+        with:
+          repository: sameerasw/essentials
+          ref: develop
+          path: essentials
+          persist-credentials: false
+          sparse-checkout: |
+            app/src/main/res
+
+      - name: Copy and validate
+        shell: bash
+        run: |
+          python3 scripts/sync_translations.py --essentials essentials | tee sync.txt
+          python3 scripts/validate_strings.py
+          { echo '```'; cat sync.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet -- island-core/src/main/res; then
+            echo "Already in sync"
+            exit 0
+          fi
+          SOURCE=$(git -C essentials rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add island-core/src/main/res
+          git commit -m "Sync translations from Essentials"
+          git push --force origin "$BRANCH"
+
+          { echo "Community translations from sameerasw/essentials@$SOURCE. The strings are already validated."; echo; echo '```'; cat sync.txt; echo '```'; } > body.md
+          URL=$(gh pr list --head "$BRANCH" --base develop --state open --json url -q '.[0].url')
+          if [ -n "$URL" ]; then
+            gh pr edit "$URL" --body-file body.md
+          else
+            gh pr create --base develop --head "$BRANCH" --title "Sync translations from Essentials" --body-file body.md
+          fi

@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.core.cards
 
+import com.sameerasw.island.ui.components.TranslatableText
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +63,7 @@ fun PermissionCard(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp),
             )
-            Text(
+            TranslatableText(
                 text = stringResource(permission.title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
@@ -77,7 +77,7 @@ fun PermissionCard(
                 )
             }
         }
-        Text(
+        TranslatableText(
             text = stringResource(permission.reason),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -90,7 +90,7 @@ fun PermissionCard(
                     if (runtime != null && !blocked) launcher.launch(runtime) else permission.openSettings(context)
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.island_provider_allow)) }
+            ) { TranslatableText(text = stringResource(R.string.island_provider_allow)) }
         }
     }
 }

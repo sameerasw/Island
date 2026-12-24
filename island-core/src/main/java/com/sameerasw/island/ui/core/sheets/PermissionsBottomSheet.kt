@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.core.sheets
 
+import com.sameerasw.island.ui.components.TranslatableText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,7 +58,7 @@ fun PermissionsBottomSheet(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
+            TranslatableText(
                 text = stringResource(R.string.settings_section_permissions),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(start = 8.dp),
@@ -74,7 +74,7 @@ fun PermissionsBottomSheet(
                     onDismissRequest()
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.mode_confirm_decline)) }
+            ) { TranslatableText(text = stringResource(R.string.mode_confirm_decline)) }
         }
     }
 }

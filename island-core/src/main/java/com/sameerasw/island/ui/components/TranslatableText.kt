@@ -1,5 +1,8 @@
 package com.sameerasw.island.ui.components
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
+import com.sameerasw.island.ui.links.LocalTranslator
 import androidx.annotation.StringRes
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -38,9 +41,10 @@ fun TranslatableText(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
-    TranslatableText(
-        text = if (formatArgs.isEmpty()) stringResource(stringResId) else stringResource(stringResId, *formatArgs.toTypedArray()),
-        modifier = modifier,
+    val text = if (formatArgs.isEmpty()) stringResource(stringResId) else stringResource(stringResId, *formatArgs.toTypedArray())
+    Text(
+        text = LocalTranslator.current?.translated(stringResId, text, formatArgs) ?: text,
+        modifier = modifier.translatable(stringResId),
         color = color,
         fontSize = fontSize,
         fontStyle = fontStyle,
@@ -80,8 +84,8 @@ fun TranslatableText(
     style: TextStyle = LocalTextStyle.current,
 ) {
     Text(
-        text = text,
-        modifier = modifier,
+        text = translated(text),
+        modifier = modifier.translatable(text),
         color = color,
         fontSize = fontSize,
         fontStyle = fontStyle,

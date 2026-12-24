@@ -35,6 +35,8 @@ import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenuItem
 @Composable
 fun LinkMenuHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val menu = remember { LinkMenuState() }
+    val translator = IslandHost.current.extras.translator?.takeIf { it.isActive }
+    var translating by remember { mutableStateOf<String?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier
@@ -48,14 +50,27 @@ fun LinkMenuHost(modifier: Modifier = Modifier, content: @Composable BoxScope.()
                 }
             },
     ) {
-        CompositionLocalProvider(LocalLinkMenu provides menu) { content() }
+        CompositionLocalProvider(LocalLinkMenu provides menu, LocalTranslator provides translator) { content() }
         Box(Modifier.offset { (menu.position - origin).round() }) {
-            var shown by remember { mutableStateOf<List<String>?>(null) }
-            if (menu.path != null) shown = menu.path
-            SegmentedDropdownMenu(expanded = menu.path != null, onDismissRequest = { menu.path = null }) {
-                CopyLinkMenuItem(shown.orEmpty()) { menu.path = null }
+            var path by remember { mutableStateOf<List<String>?>(null) }
+            var texts by remember { mutableStateOf<List<Any>>(emptyList()) }
+            if (menu.isOpen) {
+                path = menu.path
+                texts = menu.texts
+            }
+            CompositionLocalProvider(LocalTranslator provides null) {
+                SegmentedDropdownMenu(expanded = menu.isOpen, onDismissRequest = menu::close) {
+                    if (texts.isNotEmpty()) {
+                        translator?.MenuItems(texts) {
+                            menu.close()
+                            translating = it
+                        }
+                    }
+                    path?.let { CopyLinkMenuItem(it, menu::close) }
+                }
             }
         }
+        translating?.let { key -> translator?.Sheet(key) { translating = null } }
     }
 }
 

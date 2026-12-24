@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display
 
+import com.sameerasw.island.ui.components.TranslatableText
 import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
@@ -15,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,7 +54,7 @@ fun ExpandedDarkThemeNotice(modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            TranslatableText(
                 text = stringResource(R.string.island_expanded_dark_theme_warning),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
@@ -69,7 +69,7 @@ fun ExpandedDarkThemeNotice(modifier: Modifier = Modifier) {
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
                 ) {
-                    Text(stringResource(R.string.island_expanded_dark_theme_action))
+                    TranslatableText(text = stringResource(R.string.island_expanded_dark_theme_action))
                 }
                 TextButton(
                     onClick = {
@@ -77,7 +77,7 @@ fun ExpandedDarkThemeNotice(modifier: Modifier = Modifier) {
                         dismissed = true
                     },
                 ) {
-                    Text(stringResource(R.string.action_dismiss), color = MaterialTheme.colorScheme.onErrorContainer)
+                    TranslatableText(text = stringResource(R.string.action_dismiss), color = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
         }

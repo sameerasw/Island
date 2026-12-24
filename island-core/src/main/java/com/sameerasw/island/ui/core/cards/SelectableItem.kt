@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.core.cards
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,7 @@ fun SelectableItem(
     val view = LocalView.current
     Row(
         modifier = modifier
+            .translatable(title)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
             .selectable(selected = isSelected, role = Role.RadioButton) {
@@ -49,6 +52,6 @@ fun SelectableItem(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp),
         )
-        Text(text = title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(text = translated(title), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }

@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.core.pickers
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,7 +94,7 @@ private fun <T> SegmentedPickerContent(
         items.forEachIndexed { index, item ->
             val label = labelProvider(item)
 
-            Box(modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.weight(1f).translatable(label)) {
                 ToggleButton(
                     checked = selectedItem == item,
                     onCheckedChange = {
@@ -123,7 +125,7 @@ private fun <T> SegmentedPickerContent(
                             }
                             val customStyle = textStyleProvider?.invoke(item) ?: TextStyle.Default
                             Text(
-                                label,
+                                translated(label),
                                 fontSize = 14.sp,
                                 style = customStyle,
                                 modifier = Modifier.appMarquee(),
