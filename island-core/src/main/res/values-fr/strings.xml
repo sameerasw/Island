@@ -5,7 +5,7 @@
     <string name="setup_notification_access_title">Notification access</string>
     <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
     <string name="setup_welcome_title">Welcome to Island</string>
-    <string name="setup_welcome_text">Turn the space around your camera into a place for music, calls, timers, messages and more.</string>
+    <string name="setup_welcome_text">Turn that boring camera hole in your phone into something useful, something essential.</string>
     <string name="setup_calendar_reason">Lets Island show your upcoming events.</string>
     <string name="setup_bluetooth_reason">Lets Island show connected devices and their battery levels.</string>
     <string name="setup_local_network_reason">Lets Island show the status of a Starlink dish on your network.</string>
@@ -29,7 +29,7 @@
     <string name="feat_qs_tiles_title">Blocs des Réglages rapides</string>
     <string name="perm_accessibility_title">Service d\'accessibilité</string>
     <string name="perm_write_settings_title">Modifier les paramètres système</string>
-    <string name="perm_action_granted">Granted</string>
+    <string name="perm_action_granted">Accordée</string>
     <string name="label_auto">Auto</string>
     <string name="action_search">Rechercher</string>
     <string name="action_stop">Arrêter</string>
@@ -38,10 +38,10 @@
     <string name="label_settings">Paramètres</string>
     <string name="action_preview">Prévisualiser</string>
     <string name="location_reached_pause">Pause</string>
-    <string name="location_reached_resume">Resume</string>
+    <string name="location_reached_resume">Reprendre</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_save">Enregistrer</string>
-    <string name="label_clear_all">Clear all</string>
+    <string name="label_clear_all">Tout effacer</string>
     <string name="error_loading_apps">Erreur lors du chargement des applis : %1$s</string>
     <string name="action_invert_selection">Inverser la sélection</string>
     <string name="toggle_show_system_apps">Afficher les applis système</string>
@@ -380,4 +380,5 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_secondary_bubble_title">Secondary bubbles</string>
     <string name="island_section_notch">Notch</string>
+    <string name="action_done">OK</string>
 </resources>

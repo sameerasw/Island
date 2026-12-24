@@ -1,5 +1,8 @@
 package com.sameerasw.island.ui.screens
 
+import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import android.os.Build
+import com.sameerasw.island.ui.core.pickers.LanguagePicker
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,8 +92,8 @@ fun OnboardingScreen(
 
     val onPrimary: () -> Unit = {
         when {
-            permission != null -> permission.openSettings(context)
-            step == SetupStep.WELCOME -> next()
+            permission != null && !granted -> permission.openSettings(context)
+            granted || step == SetupStep.WELCOME -> next()
             connected -> scope.launch {
                 val json = withContext(Dispatchers.IO) { SystemBridge.current.exportConfig() }
                 if (json == null) {
@@ -104,10 +107,7 @@ fun OnboardingScreen(
     }
 
     LaunchedEffect(step, granted) {
-        if (granted) {
-            if (step == SetupStep.ACCESSIBILITY) viewModel.enableIsland()
-            next()
-        }
+        if (granted && step == SetupStep.ACCESSIBILITY) viewModel.enableIsland()
     }
     BackHandler(enabled = step != SetupStep.WELCOME) { step = SetupStep.WELCOME }
 
@@ -141,13 +141,14 @@ fun OnboardingScreen(
                         stringResource(
                             when {
                                 step == SetupStep.WELCOME -> R.string.action_get_started
+                                granted -> R.string.action_done
                                 step == SetupStep.ESSENTIALS && connected -> R.string.bridge_import_title
                                 else -> R.string.island_provider_allow
                             },
                         ),
                     )
                 }
-                if (step != SetupStep.WELCOME) {
+                if (step != SetupStep.WELCOME && !granted) {
                     TextButton(
                         onClick = {
                             HapticUtil.performUIHaptic(view)
@@ -199,6 +200,9 @@ fun OnboardingScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = if (shown.permission == null) TextAlign.Center else TextAlign.Start,
                 )
+                if (shown == SetupStep.WELCOME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    RoundedCardContainer { LanguagePicker() }
+                }
             }
         }
     }

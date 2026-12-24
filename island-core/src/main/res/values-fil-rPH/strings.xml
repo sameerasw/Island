@@ -5,7 +5,7 @@
     <string name="setup_notification_access_title">Notification access</string>
     <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
     <string name="setup_welcome_title">Welcome to Island</string>
-    <string name="setup_welcome_text">Turn the space around your camera into a place for music, calls, timers, messages and more.</string>
+    <string name="setup_welcome_text">Turn that boring camera hole in your phone into something useful, something essential.</string>
     <string name="setup_calendar_reason">Lets Island show your upcoming events.</string>
     <string name="setup_bluetooth_reason">Lets Island show connected devices and their battery levels.</string>
     <string name="setup_local_network_reason">Lets Island show the status of a Starlink dish on your network.</string>
@@ -27,7 +27,7 @@
     <string name="sound_mode_silent">Silent</string>
     <string name="icon_vpn">VPN</string>
     <string name="feat_flashlight_title">Flashlight</string>
-    <string name="feat_qs_tiles_title">Quick settings tiles</string>
+    <string name="feat_qs_tiles_title">Mga tile para sa mabilisang setting </string>
     <string name="perm_accessibility_title">Accessibility Service</string>
     <string name="perm_write_settings_title">Modify System Settings</string>
     <string name="perm_action_granted">Granted</string>
@@ -266,20 +266,20 @@
     <string name="label_app_language">Language</string>
     <string name="label_default_tab">Default tab</string>
     <string name="label_haptics_title">Mga Haptic</string>
-    <string name="label_marquee_speed">Text scroll speed</string>
-    <string name="label_motion_blur">Motion blur</string>
+    <string name="label_marquee_speed">Bilis ng pag-scroll ng teksto </string>
+    <string name="label_motion_blur">Malabo na paggalaw </string>
     <string name="label_motion_blur_amount">Amount</string>
-    <string name="label_ripple_animation">Ripple animation</string>
+    <string name="label_ripple_animation">Animasyon ng ripple </string>
     <string name="label_seasonal_effects">Mga seasonal effect</string>
-    <string name="label_toolbar">Customize toolbar</string>
-    <string name="label_ui_design">UI design</string>
-    <string name="label_use_blur">Use blur</string>
+    <string name="label_toolbar">I-customize ang toolbar </string>
+    <string name="label_ui_design">Disenyo ng UI </string>
+    <string name="label_use_blur">Gamitin ang blur </string>
     <string name="setting_app_color_title">Kulay ng App</string>
     <string name="setting_pitch_black_theme_title">Pitch black theme</string>
-    <string name="setting_swipe_tabs_title">Swipe between tabs</string>
-    <string name="setting_use_system_font_title">Use system font</string>
+    <string name="setting_swipe_tabs_title">Mag-swipe sa pagitan ng mga tab </string>
+    <string name="setting_use_system_font_title">Gamitin ang font ng sistema </string>
     <string name="settings_section_customizations">Customizations</string>
-    <string name="toolbar_show_tab_names">Show tab names</string>
+    <string name="toolbar_show_tab_names">Ipakita ang mga pangalan ng tab </string>
     <string name="ui_design_experimental_info">Custom UI styles are experimental and might not be perfect</string>
     <string name="ui_design_expressive">Material Expressive</string>
     <string name="ui_design_one_ui">OneUI inspired</string>
@@ -341,4 +341,5 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_secondary_bubble_title">Secondary bubbles</string>
     <string name="island_section_notch">Notch</string>
+    <string name="action_done">Done</string>
 </resources>
