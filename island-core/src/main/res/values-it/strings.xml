@@ -64,7 +64,7 @@
     <string name="island_call_options_title">Chiamate</string>
     <string name="island_show_timers_title">Timer e cronometri</string>
     <string name="status_glance_show_calendar_title">Eventi calendario</string>
-    <string name="duo_action_horizontal_slide_sound_mode">Modalità suono</string>
+    <string name="duo_action_horizontal_slide_sound_mode">Modalità suoneria </string>
     <string name="island_show_network_title">Rete</string>
     <string name="duo_action_horizontal_slide_track">Cambia traccia</string>
     <string name="duo_action_horizontal_slide_track_desc">Disponibile solo quando c\'è qualcosa in riproduzione</string>
@@ -376,4 +376,5 @@
     <string name="island_secondary_bubble_title">Secondary bubbles</string>
     <string name="island_section_notch">Notch</string>
     <string name="action_done">Fatto</string>
+    <string name="duo_media_skip_apps_title">Seleziona le app da saltare</string>
 </resources>

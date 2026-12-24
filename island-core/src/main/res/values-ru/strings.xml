@@ -336,7 +336,7 @@
     <string name="app_airsync">AirSync</string>
     <string name="app_overcast">Overcast</string>
     <string name="island_notif_skip_chat_pictures_title">Skip chat pictures for</string>
-    <string name="island_always_gestures_portrait_only_title">Only when portrait</string>
+    <string name="island_always_gestures_portrait_only_title">только в портрете</string>
     <string name="island_live_order_title">Ordering</string>
     <string name="island_live_order_recent">Recent</string>
     <string name="island_live_order_priority">Priority</string>
@@ -504,4 +504,6 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_section_notch">Чёлка</string>
     <string name="action_done">Готово</string>
+    <string name="island_notif_condensed_info_title">стиль выглядывания </string>
+    <string name="island_notif_peek_style_full">обычный</string>
 </resources>
