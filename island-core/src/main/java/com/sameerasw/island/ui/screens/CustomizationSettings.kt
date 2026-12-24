@@ -1,6 +1,5 @@
 package com.sameerasw.island.ui.screens
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,6 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.AppColorPicker
-import com.sameerasw.island.ui.core.pickers.LanguagePicker
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.links.LinkOpener
@@ -144,7 +142,6 @@ fun CustomizationSettings() {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguagePicker(Modifier.link("language"))
         }
     }
 

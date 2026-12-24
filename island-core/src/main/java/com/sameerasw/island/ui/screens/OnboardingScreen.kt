@@ -1,5 +1,8 @@
 package com.sameerasw.island.ui.screens
 
+import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import android.os.Build
+import com.sameerasw.island.ui.core.pickers.LanguagePicker
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -197,6 +200,9 @@ fun OnboardingScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = if (shown.permission == null) TextAlign.Center else TextAlign.Start,
                 )
+                if (shown == SetupStep.WELCOME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    RoundedCardContainer { LanguagePicker() }
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.screens
 
+import com.sameerasw.island.ui.core.pickers.LanguagePicker
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -99,6 +100,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                     iconRes = R.drawable.rounded_widgets_24,
                     onClick = { choosingTile = true },
                 )
+                CompositionLocalProvider(LocalPastelIcons provides true) { LanguagePicker(Modifier.link("language")) }
             }
         }
         CompositionLocalProvider(LocalPastelIcons provides true) {
