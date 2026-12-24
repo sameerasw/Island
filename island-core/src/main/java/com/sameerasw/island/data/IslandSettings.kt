@@ -712,7 +712,7 @@ class IslandSettings(
         setCameraHidden(if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
             KEY_ISLAND_HIDE_LANDSCAPE else KEY_ISLAND_HIDE_PORTRAIT, hidden)
 
-    fun isDuoEnabled(): Boolean = isDuoAvailable() && getBoolean(KEY_DUO_ENABLED, false)
+    fun isDuoEnabled(): Boolean = IslandHost.current.hasOverlay && isDuoAvailable() && getBoolean(KEY_DUO_ENABLED, false)
     fun setDuoEnabled(enabled: Boolean) {
         if (enabled && !IslandHost.current.isEssentials) putBoolean(KEY_SHOW_DUO, true)
         putBoolean(KEY_DUO_ENABLED, enabled)
@@ -825,7 +825,7 @@ class IslandSettings(
     }
 
     // Island
-    fun isIslandEnabled(): Boolean = getBoolean(KEY_ISLAND_ENABLED, false)
+    fun isIslandEnabled(): Boolean = IslandHost.current.hasOverlay && getBoolean(KEY_ISLAND_ENABLED, false)
     fun setIslandEnabled(enabled: Boolean) {
         putBoolean(KEY_ISLAND_ENABLED, enabled)
         if (isIslandSuppressSystemHeadsUpEnabled()) SystemBridge.current.suppressHeadsUp(enabled)

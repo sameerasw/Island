@@ -15,6 +15,8 @@ class IslandHost(
     val duoTile: Class<out TileService>,
     val preferencesName: String = IslandSettings.PREFS_NAME,
     val isEssentials: Boolean = false,
+    // False when the island and Duo are left out of the host
+    val hasOverlay: Boolean = true,
     val extras: IslandExtras = NoExtras,
 ) {
     companion object {
