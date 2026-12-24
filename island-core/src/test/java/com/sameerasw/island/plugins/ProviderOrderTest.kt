@@ -29,7 +29,7 @@ class ProviderOrderTest {
 
     @Test
     fun onlyGooglePlayAppsAreSuggested() {
-        assertTrue(KnownProviders.all.all { it.installUrl == "https://play.google.com/store/apps/details?id=${it.packageName}" })
+        assertTrue(KnownProviders.onPlay.all { it.installUrl == "https://play.google.com/store/apps/details?id=${it.packageName}" })
     }
 
     @Test

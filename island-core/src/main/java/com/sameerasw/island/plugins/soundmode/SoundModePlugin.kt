@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.ActiveMode
 import com.sameerasw.island.bridge.SystemBridge
@@ -23,6 +24,7 @@ import com.sameerasw.island.plugins.BaseIslandPlugin
 import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.ui.components.islandAccent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -45,6 +47,7 @@ class SoundModePlugin : BaseIslandPlugin() {
     private var zenType = AutomaticZenRule.TYPE_UNKNOWN
     private var zenIconRes: Int? = null
     private var activeMode: ActiveMode? = null
+    private var modeChanges: Job? = null
     private var registered = false
     private var announcing = false
     private var announcingRinger = false
@@ -83,9 +86,12 @@ class SoundModePlugin : BaseIslandPlugin() {
         }
         readZen(announceChange = false)
         reloadModes()
+        modeChanges = ctx?.scope?.launch { IslandHost.current.extras.modeChanges.collect { reloadModes() } }
     }
 
     override fun onStop() {
+        modeChanges?.cancel()
+        modeChanges = null
         activeMode = null
         ctx?.mainHandler?.removeCallbacks(endAnnounce)
         announcing = false

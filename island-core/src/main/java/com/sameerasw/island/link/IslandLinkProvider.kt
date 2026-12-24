@@ -11,13 +11,10 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.content.edit
-import androidx.core.graphics.drawable.toBitmap
-import com.sameerasw.island.R
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.IslandSettings
-import com.sameerasw.island.domain.model.ActiveNotificationAlert
 import com.sameerasw.island.remote.RemoteProviderOptions
-import com.sameerasw.island.service.IslandNotificationListener
+import com.sameerasw.island.service.IslandPreviewRequests
 import com.sameerasw.island.state.IslandItemsState
 import com.sameerasw.island.ui.IslandBackdropBlurSupport
 import com.sameerasw.island.utils.HapticUtil
@@ -54,7 +51,7 @@ class IslandLinkProvider : ContentProvider() {
             IslandLink.READ_STATE -> LiveState.capture()
             IslandLink.EXPORT_ESSENTIALS -> Bundle().apply { putString(IslandLink.JSON, SystemBridge.current.exportConfig()) }
             IslandLink.CONNECT_ESSENTIALS -> onMain { SystemBridge.current.connect() }
-            IslandLink.PREVIEW -> onMain(::preview)
+            IslandLink.PREVIEW -> onMain { context?.let(IslandPreviewRequests::showNotification) }
             IslandLink.SET_OPTION -> onMain {
                 RemoteProviderOptions.change(
                     data.getString(IslandLink.PACKAGE).orEmpty(),
@@ -107,22 +104,6 @@ class IslandLinkProvider : ContentProvider() {
         OwnAppForeground.setOtherProcessVisible(alive)
     }
 
-    private fun preview() {
-        val app = context ?: return
-        IslandNotificationListener.notifyAlertPosted(
-            ActiveNotificationAlert(
-                key = "preview_${System.currentTimeMillis()}",
-                packageName = app.packageName,
-                title = app.getString(R.string.setup_preview_title),
-                text = app.getString(R.string.setup_preview_text),
-                icon = null,
-                contentIntent = null,
-                appName = app.getString(R.string.app_name),
-                appIcon = app.packageManager.getApplicationIcon(app.packageName).toBitmap(PREVIEW_ICON_PX, PREVIEW_ICON_PX),
-            ),
-        )
-    }
-
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
 
     override fun getType(uri: Uri): String? = null
@@ -135,7 +116,6 @@ class IslandLinkProvider : ContentProvider() {
 
     companion object {
         private const val HAPTICS_PREFIX = "app_haptics_"
-        private const val PREVIEW_ICON_PX = 96
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
         fun publishState(context: Context) {

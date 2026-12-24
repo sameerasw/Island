@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 
 data class KnownProvider(
@@ -25,9 +26,11 @@ data class KnownProvider(
     }
 }
 
-// Google Play apps only, others show up once they are installed
 object KnownProviders {
-    val all: List<KnownProvider> =
+    val all: List<KnownProvider> get() = onPlay + IslandHost.current.extras.knownProviders
+
+    // Google Play apps only, others show up once they are installed
+    internal val onPlay: List<KnownProvider> =
         listOf(
             KnownProvider(
                 packageName = OvercastLink.PACKAGE,

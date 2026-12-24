@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.IslandSettings
@@ -160,7 +161,7 @@ class IslandCoordinator(
         latestItems.toMap().forEach { (id, items) -> publishItems(id, items) }
     }
 
-    private val plugins: List<IslandPlugin> = listOf(
+    private val plugins: List<IslandPlugin> = listOf<IslandPlugin>(
         CallPlugin(),
         TimeBatteryPlugin(),
         NotificationsPlugin(),
@@ -180,7 +181,7 @@ class IslandCoordinator(
         DevicesPlugin(),
         BriefPlugin(),
         RemoteProvidersPlugin(),
-    )
+    ) + IslandHost.current.extras.plugins()
 
     private var scope: CoroutineScope? = null
     private var geometry: CameraGeometry? = null
@@ -196,7 +197,16 @@ class IslandCoordinator(
     private var foregroundPackage: String? = null
     private var textInputActive = false
 
-    private val isWindowSuppressed get() = (isFullscreenApp && !settings.isIslandKeepInFullscreenEnabled()) ||
+    // Another app is showing the island
+    @Volatile
+    var isYielding = false
+        set(value) {
+            if (field == value) return
+            field = value
+            updateState()
+        }
+
+    private val isWindowSuppressed get() = isYielding || (isFullscreenApp && !settings.isIslandKeepInFullscreenEnabled()) ||
         if (settings.isFoldableDevice()) {
             settings.isIslandHiddenInCurrentOrientation()
         } else {
@@ -404,6 +414,10 @@ class IslandCoordinator(
         updateState()
         mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
         mainHandler.post { IslandNotificationListener.instance?.refreshEssentialsDuplicates() }
+    }
+
+    fun refreshPlugin(id: String) {
+        mainHandler.post { plugins.filter { it.id == id }.forEach { it.refresh() } }
     }
 
     fun updateState() {

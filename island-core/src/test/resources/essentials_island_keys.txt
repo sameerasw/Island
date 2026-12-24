@@ -316,6 +316,8 @@ duo_hide_on_shade
 duo_hide_portrait
 duo_hide_time_on_launcher
 duo_hide_when_locked
+duo_hide_when_screen_off
+duo_hide_when_screen_off_only_idle
 duo_island_combined
 duo_island_combined_mode
 duo_keep_in_fullscreen

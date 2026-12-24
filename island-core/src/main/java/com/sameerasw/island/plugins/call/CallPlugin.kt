@@ -6,6 +6,8 @@ import android.os.Build
 import android.telecom.TelecomManager
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
+import com.sameerasw.island.PhoneCalls
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.IslandSettings
@@ -69,7 +71,7 @@ class CallPlugin : BaseIslandPlugin() {
                 restartTicker()
                 render()
                 if (startedRinging) {
-                    if (enabled()) popUp() else releaseHeadsUpForCall()
+                    if (enabled(next)) popUp() else releaseHeadsUpForCall()
                 }
             }
         }
@@ -104,7 +106,14 @@ class CallPlugin : BaseIslandPlugin() {
 
     override fun refresh() = render()
 
-    private fun enabled(): Boolean = settings.isIslandShowCallsEnabled()
+    private val phone get() = IslandHost.current.extras.phoneCalls
+
+    // Calls from an app's notification need no phone permission
+    private fun enabled(snap: CallSnapshot? = call): Boolean {
+        if (!settings.isIslandShowCallsEnabled()) return false
+        val phoneOnly = snap?.fromTelephony == true && snap.appName == null && snap.answerIntent == null && snap.endIntent == null
+        return !phoneOnly || phone?.permitted == true
+    }
 
     private fun restartTicker() {
         ticker?.cancel()
@@ -116,7 +125,7 @@ class CallPlugin : BaseIslandPlugin() {
                     1000L - System.currentTimeMillis() % 1000L,
                     startedAt?.let { IslandStillness.msToMinuteChange(System.currentTimeMillis() - it, false) } ?: IslandStillness.msToNextMinute(),
                 )
-                activeNotificationKeys()?.let(CallStateRepository::reconcile)
+                CallStateRepository.reconcile(context, activeNotificationKeys())
                 if (call?.phase == CallPhase.Active) render()
             }
         }
@@ -138,11 +147,12 @@ class CallPlugin : BaseIslandPlugin() {
             return
         }
         val ringing = snap.phase == CallPhase.Ringing
-        val caller = snap.name ?: context.getString(R.string.island_call_incoming)
+        val caller = snap.name ?: snap.number ?: context.getString(R.string.island_call_incoming)
         val incomingLabel = snap.appName?.let { context.getString(R.string.island_call_incoming_app, it) }
             ?: context.getString(R.string.island_call_incoming)
         val status = if (ringing) snap.text ?: incomingLabel else elapsed(snap.startedAt)
-        val subtitle = snap.text?.takeIf { !ringing && it.isNotEmpty() }
+        val subtitle = listOfNotNull(snap.number?.takeIf { snap.name != null && snap.name != it }, snap.text?.takeIf { !ringing })
+            .joinToString(" · ").takeIf { it.isNotEmpty() }
         val appIcon = snap.appIcon?.takeIf { !isDefaultDialer(snap.packageName) }
         val photo = snap.photo ?: appIcon
         val badge = appIcon ?: photo
@@ -187,7 +197,39 @@ class CallPlugin : BaseIslandPlugin() {
     }
 
     private fun buttonsFor(snap: CallSnapshot, ringing: Boolean): List<CallButtonSpec> =
-        (snap.allActions.ifEmpty { legacyActions(snap, ringing) }).take(MAX_NOTIFICATION_BUTTONS).map(::notificationButton)
+        phone?.takeIf { usesPhone(snap) }?.let { phoneButtons(snap, ringing, it) }
+            ?: snap.allActions.ifEmpty { legacyActions(snap, ringing) }.take(MAX_NOTIFICATION_BUTTONS).map(::notificationButton)
+
+    private fun usesPhone(snap: CallSnapshot): Boolean {
+        if (!snap.fromTelephony) return false
+        val hasOwn = snap.allActions.isNotEmpty() || snap.answerIntent != null || snap.endIntent != null
+        return !hasOwn || snap.packageName == null || isDefaultDialer(snap.packageName)
+    }
+
+    private fun phoneButtons(snap: CallSnapshot, ringing: Boolean, phone: PhoneCalls): List<CallButtonSpec> {
+        val end = CallButtonSpec(
+            key = "end",
+            icon = R.drawable.rounded_call_end_24,
+            label = snap.endLabel ?: context.getString(if (ringing) R.string.island_call_decline else R.string.island_call_end),
+            style = CallButtonStyle.End,
+            onClick = {
+                guarded(Unit) { phone.end() }
+                null
+            },
+        )
+        if (!ringing) return snap.extraActions.take(MAX_NOTIFICATION_BUTTONS - 1).map(::notificationButton) + end
+        val answer = CallButtonSpec(
+            key = "answer",
+            icon = R.drawable.rounded_call_24,
+            label = snap.answerLabel ?: context.getString(R.string.island_call_answer),
+            style = CallButtonStyle.Answer,
+            onClick = {
+                guarded(Unit) { phone.answer() }
+                null
+            },
+        )
+        return listOf(end, answer)
+    }
 
     private fun isDefaultDialer(packageName: String?): Boolean =
         packageName != null && packageName == guarded<String?>(null) { context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }
@@ -259,6 +301,7 @@ class CallPlugin : BaseIslandPlugin() {
 
     private fun openCall(snap: CallSnapshot) {
         if (sendPendingIntent(context, snap.contentIntent)) return
+        if (phone?.showInCallScreen() == true) return
         val pkg = snap.packageName
             ?: guarded<String?>(null) { context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }
             ?: return

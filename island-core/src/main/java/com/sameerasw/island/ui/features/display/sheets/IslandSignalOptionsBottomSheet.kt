@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
+import com.sameerasw.island.SettingsSlot
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
@@ -114,6 +116,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 }
             }
 
+            if (enabled) IslandHost.current.extras.Settings(SettingsSlot.SIGNAL)
             IslandVisibilityOptions("network")
         }
     }

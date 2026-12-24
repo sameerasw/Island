@@ -1,6 +1,7 @@
 package com.sameerasw.island.plugins.brief
 
 import androidx.compose.ui.layout.Placeable
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.model.IslandLiveCard
 import com.sameerasw.island.remote.LiveWideCards
 import com.sameerasw.island.state.IslandStillness
@@ -745,7 +746,7 @@ private fun BriefOverview(
                                 } else {
                                     scope.collapse()
                                     runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                        context.startActivity(IslandHost.current.extras.batteryDetails(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                     }
                                 }
                             },

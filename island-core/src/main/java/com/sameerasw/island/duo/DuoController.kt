@@ -16,6 +16,7 @@ import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
@@ -155,6 +156,8 @@ class DuoController(
 
     fun onConfigurationChanged() = update()
 
+    fun cameraCenterX(): Float? = view?.cameraCenterX?.takeIf { it > 0f }
+
     private fun applyLock() {
         view?.let {
             it.isScreenOff = screenOff
@@ -284,6 +287,9 @@ class DuoController(
             SystemBridge.current.supports(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST)
 
         isScreenOff = screenOff
+        val screenOffAllowed = IslandHost.current.extras.duoCanShowWithScreenOff
+        hideWhenScreenOff = !screenOffAllowed || settings.isDuoHideWhenScreenOffEnabled()
+        hideWhenScreenOffOnlyIdle = screenOffAllowed && settings.isDuoHideWhenScreenOffOnlyIdleEnabled()
         isFullscreen = hidesInFullscreen()
         isYieldingToIsland = yieldsToIsland()
         isShadeHidden = hidesForShade()

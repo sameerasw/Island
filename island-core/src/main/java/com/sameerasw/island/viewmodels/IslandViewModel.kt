@@ -21,12 +21,14 @@ import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.data.config.ConfigError
 import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.service.IslandNotificationListener
 import com.sameerasw.island.domain.model.NotificationCategory
 import com.sameerasw.island.data.NotificationCategoryStore
 import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.model.QueueOverflow
 import com.sameerasw.island.service.CameraGeometryResolver
+import com.sameerasw.island.service.IslandPreviewRequests
 import com.sameerasw.island.utils.DuoBatteryLevels
 import com.sameerasw.island.utils.IslandPermission
 import kotlinx.coroutines.Dispatchers
@@ -469,7 +471,9 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
 
     fun importJson(json: String, groups: Set<ImportGroup>?): ConfigError? = settings.importJson(json, groups).also { if (it == null) reload() }
 
-    fun triggerIslandPreview() = IslandLink.preview()
+    fun triggerIslandPreview() {
+        if (AppProcess.isSettingsApp) IslandLink.preview() else IslandPreviewRequests.showNotification(getApplication())
+    }
 
     fun refreshIslandCameraPlacement() {
         isFoldableCameraDevice.value = settings.isFoldableDevice()

@@ -34,7 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
+import com.sameerasw.island.SettingsSlot
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
@@ -290,6 +292,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
         IslandSettingsSection(R.string.duo_section_behavior) {
             DuoToggle(options, IslandSettings.KEY_DUO_HIDE_ON_SHADE, R.drawable.rounded_pinch_24, R.string.island_hide_on_shade_title)
             DuoToggle(options, IslandSettings.KEY_DUO_HIDE_WHEN_LOCKED, R.drawable.rounded_mobile_lock_portrait_24, R.string.duo_hide_when_locked_title)
+            IslandHost.current.extras.Settings(SettingsSlot.DUO_BEHAVIOR)
             DuoToggle(options, IslandSettings.KEY_DUO_KEEP_IN_FULLSCREEN, R.drawable.rounded_fullscreen_portrait_24, R.string.keep_in_full_screen_title)
             Reveal(options.flag(IslandSettings.KEY_DUO_KEEP_IN_FULLSCREEN)) {
                 DuoToggle(

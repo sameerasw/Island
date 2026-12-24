@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
+import com.sameerasw.island.SettingsSlot
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -50,6 +52,7 @@ fun IslandDevicesBatteryBottomSheet(
             )
 
             IslandDeviceAlertOptions()
+            IslandHost.current.extras.Settings(SettingsSlot.DEVICES)
             IslandVisibilityOptions("devices")
         }
     }

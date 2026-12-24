@@ -39,7 +39,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
+import com.sameerasw.island.SettingsSlot
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
@@ -1349,6 +1351,7 @@ fun IslandBehaviorSettingsUI(
                     },
                 )
             }
+            IslandHost.current.extras.Settings(SettingsSlot.STATUS_BAR)
         }
     }
 }

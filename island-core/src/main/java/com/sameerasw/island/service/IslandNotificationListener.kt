@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class IslandNotificationListener : NotificationListenerService() {
+open class IslandNotificationListener : NotificationListenerService() {
     interface ProgressNotificationListener {
         fun onProgressNotificationUpdated(data: ProgressNotificationData?)
 

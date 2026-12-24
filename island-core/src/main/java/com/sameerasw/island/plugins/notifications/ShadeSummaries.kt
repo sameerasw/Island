@@ -1,24 +1,72 @@
 package com.sameerasw.island.plugins.notifications
 
+import android.content.Context
+import android.os.PowerManager
+import android.os.SystemClock
 import androidx.compose.runtime.mutableStateMapOf
 import com.sameerasw.island.R
+import com.sameerasw.island.SummaryWriter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 data class SummaryChip(val icon: Int, val label: Int, val count: Int, val urgent: Boolean = false)
 
 data class ShadeSummary(val text: String, val chips: List<SummaryChip>, val stale: Boolean, val ai: Boolean = false)
 
 object ShadeSummaries {
-    val summaries = mutableStateMapOf<String, ShadeSummary>()
+    private const val SETTLE_MS = 30_000L
+    private const val BUSY_SETTLE_MS = 60_000L
+    private const val GROUP_INTERVAL_MS = 5 * 60_000L
 
-    fun update(key: String, packageName: String, lines: List<Pair<String, String>>) {
-        summaries[key] = counted(packageName, lines)
+    private class Group {
+        var signature = 0
+        var changes = 0
+        var lastRun = 0L
+        var job: Job? = null
+    }
+
+    val summaries = mutableStateMapOf<String, ShadeSummary>()
+    private val groups = HashMap<String, Group>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    // Counts show at once. A written summary waits for the group to settle, to spare the battery
+    fun update(context: Context, key: String, packageName: String, appName: String, lines: List<Pair<String, String>>, writer: SummaryWriter?) {
+        if (writer == null) {
+            groups.remove(key)?.job?.cancel()
+            summaries[key] = counted(packageName, lines)
+            return
+        }
+        val group = groups.getOrPut(key) { Group() }
+        val signature = lines.hashCode()
+        if (signature == group.signature) return
+        group.signature = signature
+        group.changes++
+        summaries[key] = (summaries[key] ?: counted(packageName, lines)).copy(stale = true)
+        val settle = if (group.changes > 1) BUSY_SETTLE_MS else SETTLE_MS
+        val app = context.applicationContext
+        group.job?.cancel()
+        group.job = scope.launch {
+            val cooldown = if (group.lastRun == 0L) 0L else group.lastRun + GROUP_INTERVAL_MS - SystemClock.elapsedRealtime()
+            delay(maxOf(settle, cooldown))
+            val saving = app.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+            val written = if (saving) null else writer.write(app, appName, lines)
+            group.changes = 0
+            group.lastRun = SystemClock.elapsedRealtime()
+            val counted = counted(packageName, lines)
+            summaries[key] = if (written == null) counted else counted.copy(text = written, ai = true)
+        }
     }
 
     fun retain(keys: Set<String>) {
+        (groups.keys - keys).forEach { groups.remove(it)?.job?.cancel() }
         (summaries.keys - keys).forEach { summaries.remove(it) }
     }
 
-    fun clear() = summaries.clear()
+    fun clear() = retain(emptySet())
 
     private val PULL = Regex("pull request|\\bPR\\b|\\bPR #", RegexOption.IGNORE_CASE)
     private val ISSUE = Regex("\\bissue", RegexOption.IGNORE_CASE)

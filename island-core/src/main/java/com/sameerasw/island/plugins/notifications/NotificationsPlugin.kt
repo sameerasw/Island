@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.domain.model.ActiveNotificationAlert
@@ -891,12 +892,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
             ShadeSummaries.clear()
             return
         }
+        val writer = IslandHost.current.extras.summaryWriter.takeIf { settings.isIslandNotifSummariesEnabled() }
         val grouped = alerts.filter { !it.ongoing && !it.isConversation && !it.isSilent && otpCodeOf(it) == null }
             .groupBy { it.packageName }
             .filterValues { it.size >= SHADE_COLLAPSE_COUNT }
         grouped.forEach { (pkg, members) ->
             val lines = members.sortedByDescending { it.timestamp }.map { senderAndMessage(context, it) }
-            ShadeSummaries.update("${ShadeSection.Normal}:$pkg", pkg, lines)
+            ShadeSummaries.update(context, "${ShadeSection.Normal}:$pkg", pkg, appNameFor(context, members.first()), lines, writer)
         }
         ShadeSummaries.retain(grouped.keys.mapTo(HashSet()) { "${ShadeSection.Normal}:$it" })
     }

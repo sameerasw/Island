@@ -29,7 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
+import com.sameerasw.island.SettingsSlot
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
@@ -256,6 +258,7 @@ fun IslandInteractionsSettingsUI(
                     },
                 )
             }
+            IslandHost.current.extras.Settings(SettingsSlot.SLIDE)
         }
 
         RoundedCardContainer(
