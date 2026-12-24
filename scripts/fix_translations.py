@@ -15,7 +15,7 @@ import re
 import glob
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "res")
+RES_DIR = os.path.join(REPO_ROOT, "island-core", "src", "main", "res")
 
 SERVICE_TITLE_TRANSLATIONS = {
     "ach": "Wot i %1$s",

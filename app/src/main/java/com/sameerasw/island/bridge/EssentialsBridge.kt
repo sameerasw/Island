@@ -25,16 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-enum class BridgeState { UNAVAILABLE, NOT_APPROVED, CONNECTING, CONNECTED }
-
-data class BridgeStatus(
-    val state: BridgeState = BridgeState.UNAVAILABLE,
-    val features: Set<String> = emptySet(),
-    val longPressLabel: String? = null,
-    // Null when Essentials is too old for Duo actions
-    val duoActions: Map<String, String>? = null,
-)
-
 object EssentialsBridge : SystemBridge {
     private const val TAG = "EssentialsBridge"
     private const val REBIND_DELAY_MS = 5_000L
@@ -46,7 +36,7 @@ object EssentialsBridge : SystemBridge {
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "essentials-bridge").apply { isDaemon = true } }
 
     private val _status = MutableStateFlow(BridgeStatus())
-    val status = _status.asStateFlow()
+    override val status = _status.asStateFlow()
 
     @Volatile
     private var api: IIslandBridge? = null
@@ -140,11 +130,11 @@ object EssentialsBridge : SystemBridge {
     }
 
     // Essentials keeps one connection, and that is the pill's
-    fun showStatus(status: BridgeStatus) {
+    override fun showStatus(status: BridgeStatus) {
         _status.value = status
     }
 
-    fun connect() {
+    override fun connect() {
         if (AppProcess.isSettingsApp) {
             IslandLink.connectEssentials()
             return
@@ -169,14 +159,14 @@ object EssentialsBridge : SystemBridge {
         }
     }
 
-    fun approvalIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_APPROVE)
+    override fun approvalIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_APPROVE)
 
-    fun longPressSettingsIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_LONG_PRESS_SETTINGS)
+    override fun longPressSettingsIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_LONG_PRESS_SETTINGS)
 
-    fun duoSettingsIntent(gesture: String): Intent? =
+    override fun duoSettingsIntent(gesture: String): Intent? =
         hostIntent(IslandBridgeContract.ACTION_DUO_SETTINGS)?.putExtra(IslandBridgeContract.EXTRA_GESTURE, gesture)
 
-    fun exportConfig(): String? = if (AppProcess.isSettingsApp) IslandLink.exportEssentials() else call(null) { it.exportIslandConfig() }
+    override fun exportConfig(): String? = if (AppProcess.isSettingsApp) IslandLink.exportEssentials() else call(null) { it.exportIslandConfig() }
 
     fun reportState(running: Boolean, dismissible: Boolean, dismissed: Boolean) {
         val next = IslandReport(running, dismissible, dismissed)

@@ -23,6 +23,8 @@ import glob
 import argparse
 import xml.etree.ElementTree as ET
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # ANSI Colors
 RED = "\033[91m"
 GREEN = "\033[92m"
@@ -276,7 +278,7 @@ def validate_file(file_path, base_strings, auto_fix=False):
     return issues_found, file_modified
 
 def check_or_update_locales_config(res_dir, auto_fix=False):
-    config_file = os.path.join(res_dir, "xml", "locales_config.xml")
+    config_file = os.path.join(REPO_ROOT, "app", "src", "main", "res", "xml", "locales_config.xml")
     if not os.path.exists(config_file):
         return
 
@@ -322,7 +324,7 @@ def main():
     parser = argparse.ArgumentParser(description="Validate Android translation strings.xml files.")
     parser.add_argument('--fix', action='store_true', help="Auto-fix simple escaping issues (unescaped ' and %%)")
     parser.add_argument('--strict', action='store_true', help="Treat placeholder warnings as errors")
-    parser.add_argument('--path', type=str, default='app/src/main/res', help="Path to res directory")
+    parser.add_argument('--path', type=str, default='island-core/src/main/res', help="Path to res directory")
     args = parser.parse_args()
 
     res_dir = os.path.abspath(args.path)

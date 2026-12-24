@@ -26,7 +26,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.sameerasw.island"
+    namespace = "com.sameerasw.island.app"
     compileSdk = 37
     compileSdkMinor = 1
 
@@ -98,8 +98,6 @@ android {
         versionName = "0.6"
 
         buildConfigField("boolean", "DEV_BUILD", "false")
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -146,41 +144,21 @@ android {
 }
 
 dependencies {
+    implementation(project(":island-core"))
     implementation(project(":island-sdk"))
     implementation(project(":island-bridge"))
 
-    implementation(libs.androidx.car.app)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.navigationevent)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.material3.adaptive)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
 
-    implementation(libs.androidx.graphics.shapes)
-    implementation(libs.androidx.palette)
-    implementation(libs.material.kolor)
-    implementation(libs.reorderable)
-    implementation(libs.gson)
-    implementation(libs.hiddenapibypass)
-
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -19,6 +19,8 @@ cd Island
 
 If your Essentials clone or fork is somewhere else, set `essentials.dir=/path/to/essentials` in `local.properties`, or pass `-PessentialsDir=/path/to/essentials`.
 
+The island itself lives in `island-core`, a library. `app` is the standalone app around it.
+
 Requires JDK 21 and the latest stable Android Studio.
 
 ## Contributing
