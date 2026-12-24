@@ -21,6 +21,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Island"
 include(":app")
+include(":island-core")
 
 val localProps = Properties().apply {
     val file = file("local.properties")

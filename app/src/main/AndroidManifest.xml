@@ -30,7 +30,7 @@
     </queries>
 
     <application
-        android:name=".IslandApp"
+        android:name="com.sameerasw.island.IslandApp"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
@@ -42,7 +42,7 @@
         android:theme="@style/Theme.Island">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.sameerasw.island.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:process=":app"
@@ -71,12 +71,12 @@
         </activity>
 
         <provider
-            android:name=".link.IslandLinkProvider"
+            android:name="com.sameerasw.island.link.IslandLinkProvider"
             android:authorities="${applicationId}.link"
             android:exported="false" />
 
         <service
-            android:name=".service.IslandAccessibilityService"
+            android:name="com.sameerasw.island.service.IslandAccessibilityService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -89,7 +89,7 @@
         </service>
 
         <service
-            android:name=".service.IslandNotificationListener"
+            android:name="com.sameerasw.island.service.IslandNotificationListener"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -99,7 +99,7 @@
         </service>
 
         <service
-            android:name=".tiles.IslandTileService"
+            android:name="com.sameerasw.island.tiles.IslandTileService"
             android:exported="true"
             android:icon="@drawable/ic_island_24"
             android:label="@string/island_title"
@@ -110,7 +110,7 @@
         </service>
 
         <service
-            android:name=".tiles.DuoTileService"
+            android:name="com.sameerasw.island.tiles.DuoTileService"
             android:exported="true"
             android:icon="@drawable/rounded_duo_24"
             android:label="@string/duo_title"
