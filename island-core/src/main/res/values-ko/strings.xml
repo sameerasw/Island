@@ -5,7 +5,7 @@
     <string name="setup_notification_access_title">Notification access</string>
     <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
     <string name="setup_welcome_title">Welcome to Island</string>
-    <string name="setup_welcome_text">Turn the space around your camera into a place for music, calls, timers, messages and more.</string>
+    <string name="setup_welcome_text">Turn that boring camera hole in your phone into something useful, something essential.</string>
     <string name="setup_calendar_reason">Lets Island show your upcoming events.</string>
     <string name="setup_bluetooth_reason">Lets Island show connected devices and their battery levels.</string>
     <string name="setup_local_network_reason">Lets Island show the status of a Starlink dish on your network.</string>
@@ -346,4 +346,5 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_secondary_bubble_title">Secondary bubbles</string>
     <string name="island_section_notch">Notch</string>
+    <string name="action_done">완료</string>
 </resources>
