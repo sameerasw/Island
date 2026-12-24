@@ -1,5 +1,8 @@
 package com.sameerasw.island.ui.components.sliders
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
+import com.sameerasw.island.ui.links.LocalTranslator
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -76,6 +79,7 @@ fun ConfigSliderItem(
     val finalIconRes = icon ?: iconRes
     val finalDescription = subtitle ?: description
 
+    val isTranslating = LocalTranslator.current != null
     var showValueEntry by remember { mutableStateOf(false) }
 
     val decimals = allowDecimals
@@ -92,7 +96,7 @@ fun ConfigSliderItem(
                 ).combinedClickable(
                     onClick = {},
                     onLongClick =
-                        if (enabled || linkRow.path != null) {
+                        if (!isTranslating && (enabled || linkRow.path != null)) {
                             {
                                 HapticUtil.performVirtualKeyHaptic(view)
                                 showValueEntry = true
@@ -104,7 +108,7 @@ fun ConfigSliderItem(
     ) {
         Box {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.translatable(title, finalDescription).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (finalIconRes != 0) {
@@ -112,7 +116,7 @@ fun ConfigSliderItem(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     val formattedValue = if (showValue) valueFormatter(value) else ""
-                    val titleText = if (formattedValue.isNotBlank()) "$title: $formattedValue" else title
+                    val titleText = if (formattedValue.isNotBlank()) "${translated(title)}: $formattedValue" else translated(title)
                     Text(
                         text = titleText,
                         style = MaterialTheme.typography.bodyMedium,
@@ -127,7 +131,7 @@ fun ConfigSliderItem(
                     )
                     if (finalDescription != null) {
                         Text(
-                            text = finalDescription,
+                            text = translated(finalDescription),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         )

@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.core.cards
 
+import com.sameerasw.island.ui.links.translated
+import com.sameerasw.island.ui.links.translatable
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -120,7 +122,7 @@ fun IconToggleItem(
         onClick = onClick.takeIf { enabled },
     )
     CompositionLocalProvider(LocalLinkRow provides linkRow) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.translatable(title, finalDescription, infoText).fillMaxWidth()) {
         if (showToggle) {
             if (onClick != null) {
                 ListItem(
@@ -141,7 +143,7 @@ fun IconToggleItem(
                         if (finalDescription != null) {
                             {
                                 Text(
-                                    text = finalDescription,
+                                    text = translated(finalDescription),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -233,7 +235,7 @@ fun IconToggleItem(
                         if (finalDescription != null) {
                             {
                                 Text(
-                                    text = finalDescription,
+                                    text = translated(finalDescription),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -333,7 +335,7 @@ fun IconToggleItem(
                     if (finalDescription != null) {
                         {
                             Text(
-                                text = finalDescription,
+                                text = translated(finalDescription),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -376,7 +378,7 @@ private fun ItemTitle(title: String, usesEssentials: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = title,
+            text = translated(title),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f, fill = false),

@@ -21,7 +21,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -277,7 +276,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            Text(
+            TranslatableText(
                 text = stringResource(R.string.island_brief_square_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -463,7 +462,7 @@ private fun HideLine() {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
-        Text(
+        TranslatableText(
             text = stringResource(R.string.island_reorder_hide_line),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -22,7 +22,14 @@ class LinkRow(val onSettings: (() -> Unit)? = null, val onClick: (() -> Unit)? =
 
 internal class LinkMenuState {
     var path by mutableStateOf<List<String>?>(null)
+    var texts by mutableStateOf<List<Any>>(emptyList())
     var position by mutableStateOf(Offset.Zero)
+    val isOpen get() = path != null || texts.isNotEmpty()
+
+    fun close() {
+        path = null
+        texts = emptyList()
+    }
 }
 
 // The link that is being followed
