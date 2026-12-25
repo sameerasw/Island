@@ -301,6 +301,7 @@
     <string name="duo_island_combine_mode_single">Single</string>
     <string name="duo_island_combine_mode_title">Combined mode</string>
     <string name="duo_match_island_colors_title">Island の色と一致させる</string>
+    <string name="duo_match_outline_colors_title">アウトラインに色を合わせる</string>
     <string name="duo_material_you_title">Material You の色を使用する</string>
     <string name="duo_network_options_title">ネットワークのオプション</string>
     <string name="duo_outline_color_title">アウトラインの色</string>

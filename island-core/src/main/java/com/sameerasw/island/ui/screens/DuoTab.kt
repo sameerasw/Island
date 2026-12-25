@@ -502,6 +502,12 @@ private fun OutlineOptions(options: DuoOptions) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        Reveal(options.level(IslandSettings.KEY_DUO_OUTLINE_COLOR_MODE) { getDuoOutlineColorMode().toFloat() }.toInt() != IslandSettings.DUO_OUTLINE_AUTO) {
+            DuoToggle(
+                options, IslandSettings.KEY_DUO_MATCH_OUTLINE_COLORS, R.drawable.rounded_palette_24, R.string.duo_match_outline_colors_title,
+                default = true,
+            )
+        }
         DuoSlider(
             options, IslandSettings.KEY_DUO_OUTLINE_THICKNESS, R.drawable.rounded_line_weight_24, R.string.duo_outline_thickness_title, 0.5f..6f, 0.5f,
             IslandSettings::getDuoOutlineThickness, IslandSettings::setDuoOutlineThickness, ::inDp,

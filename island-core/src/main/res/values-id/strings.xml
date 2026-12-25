@@ -299,6 +299,7 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="duo_island_combine_mode_single">Single</string>
     <string name="duo_island_combine_mode_title">Combined mode</string>
     <string name="duo_match_island_colors_title">Samakan dengan warna island</string>
+    <string name="duo_match_outline_colors_title">Samakan dengan warna garis luar</string>
     <string name="duo_material_you_title">Gunakan warna Material You</string>
     <string name="duo_network_options_title">Network options</string>
     <string name="duo_outline_color_title">Outline color</string>

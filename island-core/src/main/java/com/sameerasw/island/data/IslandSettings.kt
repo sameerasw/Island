@@ -111,6 +111,7 @@ class IslandSettings(
         const val KEY_DUO_USE_MATERIAL_YOU = "duo_use_material_you"
         const val KEY_DUO_MATCH_ISLAND_COLORS = "duo_match_island_colors"
         const val KEY_DUO_ADAPTIVE_CONTRAST = "duo_adaptive_contrast"
+        const val KEY_DUO_MATCH_OUTLINE_COLORS = "duo_match_outline_colors"
         const val KEY_DUO_CUSTOM_COLOR = "duo_custom_color"
         const val KEY_DUO_SLIDE_MODE = "duo_slide_mode"
         const val KEY_DUO_SLIDE_TRACK = "duo_slide_track"
@@ -787,6 +788,7 @@ class IslandSettings(
     fun setDuoOutlineOpacity(value: Float) = putFloat(KEY_DUO_OUTLINE_OPACITY, value)
     fun isDuoUseMaterialYouEnabled(): Boolean = getBoolean(KEY_DUO_USE_MATERIAL_YOU, true)
     fun isDuoMatchIslandColorsEnabled(): Boolean = getBoolean(KEY_DUO_MATCH_ISLAND_COLORS, false)
+    fun isDuoMatchOutlineColorsEnabled(): Boolean = getBoolean(KEY_DUO_MATCH_OUTLINE_COLORS, true)
     fun isDuoAdaptiveContrastEnabled(): Boolean = getBoolean(KEY_DUO_ADAPTIVE_CONTRAST, false)
     fun getDuoCustomColor(): String = getString(KEY_DUO_CUSTOM_COLOR, "#FFFFFF") ?: "#FFFFFF"
     fun setDuoCustomColor(colorHex: String) = putString(KEY_DUO_CUSTOM_COLOR, colorHex)

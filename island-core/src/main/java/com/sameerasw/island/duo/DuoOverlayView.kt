@@ -188,11 +188,21 @@ class DuoOverlayView(context: Context) : View(context) {
         }
 
     var isDarkTheme: Boolean = true
-        get() = if (hasOwnBackdrop()) field else backdropLight?.not() ?: field
+        get() = outlineTheme() ?: if (hasOwnBackdrop()) field else backdropLight?.not() ?: field
         set(value) {
             val previous = isDarkTheme
             field = value
             if (previous != isDarkTheme) applyTheme()
+        }
+
+    var isMatchingOutlineColors: Boolean = true
+
+    // A fixed outline stays behind the ring, so the colors follow it instead of the system theme
+    private fun outlineTheme(): Boolean? =
+        if (!isMatchingOutlineColors || !hasElementStroke) null else when (outlineColorMode) {
+            IslandSettings.DUO_OUTLINE_DARK -> true
+            IslandSettings.DUO_OUTLINE_LIGHT -> false
+            else -> null
         }
 
     private var backdropLight: Boolean? = null
@@ -216,7 +226,7 @@ class DuoOverlayView(context: Context) : View(context) {
     private fun hasOwnBackdrop(): Boolean =
         islandOutlineColor != null || (isOutlineEnabled && outlineThicknessPx > 0f && outlineOpacity > 0f)
 
-    private fun applyTheme() {
+    fun applyTheme() {
         mediaAppIcon?.let {
             if (isMediaPlaying) {
                 mediaPaletteColors = extractMediaColors(it)
