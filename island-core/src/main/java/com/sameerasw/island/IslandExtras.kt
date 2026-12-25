@@ -14,7 +14,7 @@ import com.sameerasw.island.ui.navigation.IslandLinks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-enum class SettingsSlot { BRIEF, SLIDE, STATUS_BAR, DEVICES, SIGNAL, OTP, DUO_BEHAVIOR }
+enum class SettingsSlot { BRIEF, SLIDE, STATUS_BAR, DEVICES, SIGNAL, OTP, DUO_BEHAVIOR, NOTIFICATIONS }
 
 // What the standalone app leaves out, for permissions or Play rules, and another host can add
 interface IslandExtras {

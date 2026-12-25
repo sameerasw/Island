@@ -233,7 +233,7 @@ object ChronometerRepository {
         if (recorder && clock != null) {
             // The custom view's Chronometer is the real counter; `when` is reset on every pause/resume repost.
             val elapsed = (SystemClock.elapsedRealtime() - clock.base).coerceAtLeast(0L)
-            running = !hasResumeButton(custom)
+            running = custom?.let { hasResumeButton(it) } != true
             countDown = false
             base = now - elapsed
             frozen = when {
