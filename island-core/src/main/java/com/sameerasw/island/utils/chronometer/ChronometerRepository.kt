@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.TextView
 import com.sameerasw.island.R
 import com.sameerasw.island.utils.AppIconUtil
@@ -101,6 +102,7 @@ object ChronometerRepository {
     private const val EXTRA_COUNT_DOWN = "android.chronometerCountDown"
     private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
     private const val RINGING_SLACK_MS = 1_000L
+    private const val EXTRA_SAMSUNG_CHRONOMETER = "android.ongoingActivityNoti.chronometerRemoteView"
 
     
     private const val EXTRA_METRICS = "android.metrics"
@@ -175,12 +177,25 @@ object ChronometerRepository {
         sbn.packageName == DESKCLOCK_PACKAGE &&
             (sbn.notification.bigContentView != null || sbn.notification.contentView != null)
 
+    @Suppress("DEPRECATION")
+    private fun samsungChronometer(n: Notification): RemoteViews? =
+        n.extras.getParcelable(EXTRA_SAMSUNG_CHRONOMETER) as? RemoteViews
+
+    private fun hasPauseIcon(context: Context, packageName: String, actions: Array<Notification.Action>?): Boolean =
+        actions.orEmpty().any { action ->
+            runCatching {
+                val icon = action.getIcon() ?: return@runCatching false
+                context.packageManager.getResourcesForApplication(packageName).getResourceEntryName(icon.resId).contains("pause")
+            }.getOrDefault(false)
+        }
+
     fun isCandidate(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
         if (isRecorderSession(sbn) || isMotoScreenRecorder(sbn)) return true
         if (CallNotificationParser.isCall(sbn) || n.category == Notification.CATEGORY_TRANSPORT) return false
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
         if (isDeskClockCustom(sbn) && !hasProgress(n.extras)) return true
+        if (sbn.isOngoing && samsungChronometer(n) != null && !hasProgress(n.extras)) return true
         val chronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || timeMetric(n.extras) != null
         
         return (chronometer && sbn.isOngoing && !hasProgress(n.extras)) || synchronized(this) { tracked.containsKey(sbn.key) }
@@ -208,9 +223,10 @@ object ChronometerRepository {
         val countDown: Boolean
         val base: Long
         val frozen: Long
-        val custom = if (recorder || deskClock || n.actions.isNullOrEmpty()) inflateCustom(context, n) else null
-        val clock = custom?.let { findChronometer(it) }
-        if (deskClock && clock == null) {
+        val samsung = samsungChronometer(n)
+        val custom = if (samsung == null && (recorder || deskClock || n.actions.isNullOrEmpty())) inflateCustom(context, n) else null
+        val clock = (samsung?.let { inflate(context, it) } ?: custom)?.let { findChronometer(it) }
+        if ((deskClock || samsung != null) && clock == null) {
             remove(sbn.key)
             return
         }
@@ -225,9 +241,13 @@ object ChronometerRepository {
                 previous?.running == true -> previous.displayMillis(now)
                 else -> elapsed
             }
-        } else if (deskClock && clock != null) {
+        } else if ((deskClock || samsung != null) && clock != null) {
             val delta = clock.base - SystemClock.elapsedRealtime()
-            running = !(hasResumeAction(n.actions) || hasResumeButton(custom))
+            running = if (samsung != null) {
+                hasPauseIcon(context, sbn.packageName, n.actions)
+            } else {
+                !(hasResumeAction(n.actions) || custom?.let { hasResumeButton(it) } == true)
+            }
             countDown = clock.isCountDown
             base = now + delta
             frozen = when {
@@ -316,7 +336,10 @@ object ChronometerRepository {
     // Apps like Recorder put their buttons only in a custom RemoteViews layout; inflate it and reuse its click handlers.
     @Suppress("DEPRECATION")
     private fun inflateCustom(context: Context, n: Notification): View? {
-        val remote = n.bigContentView ?: n.contentView ?: return null
+        return inflate(context, n.bigContentView ?: n.contentView ?: return null)
+    }
+
+    private fun inflate(context: Context, remote: RemoteViews): View? {
         if (Looper.myLooper() != Looper.getMainLooper()) return null
         return runCatching { remote.apply(context, FrameLayout(context)) }.getOrNull()
     }
