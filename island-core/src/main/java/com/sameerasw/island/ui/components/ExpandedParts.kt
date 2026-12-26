@@ -91,16 +91,17 @@ fun IslandExpandedScope.CameraRow(
                     )
                 }
             }
+            val cornerInset = cornerCameraInset(horizontalPadding)
             when {
                 spec.growDirection > 0 -> {
-                    Spacer(Modifier.width(spec.cameraSlotWidth))
+                    Spacer(Modifier.width(cornerInset))
                     startRow()
                     endRow(Modifier)
                 }
                 spec.growDirection < 0 -> {
                     startRow()
                     endRow(Modifier)
-                    Spacer(Modifier.width(spec.cameraSlotWidth))
+                    Spacer(Modifier.width(cornerInset))
                 }
                 else -> {
                     startRow()
@@ -120,6 +121,9 @@ fun IslandExpandedScope.CameraRow(
         }
     }
 }
+
+// A corner camera sits at the card edge, so the side padding already covers part of its slot
+fun IslandExpandedScope.cornerCameraInset(sidePadding: Dp): Dp = (spec.cameraSlotWidth - sidePadding).coerceAtLeast(0.dp)
 
 val IslandExpandedScope.cameraClearance: Dp
     get() = spec.expandedOutset + spec.expandedTopPadding + spec.compactHeight + 8.dp

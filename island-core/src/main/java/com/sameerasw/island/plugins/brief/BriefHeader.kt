@@ -42,6 +42,7 @@ import com.sameerasw.island.plugins.signal.SignalIndicator
 import com.sameerasw.island.plugins.signal.SignalStatus
 import com.sameerasw.island.plugins.soundmode.SoundStatus
 import com.sameerasw.island.plugins.timebattery.BatteryStatus
+import com.sameerasw.island.ui.components.cornerCameraInset
 import com.sameerasw.island.ui.IslandMorph
 import com.sameerasw.island.ui.IslandTextStyles
 import com.sameerasw.island.ui.components.BatteryGlyph
@@ -98,8 +99,7 @@ internal fun BriefHeader(
     val modeName = sound?.modeName
     val systemAsChips = alarm == null && modeName == null
     val horizontalPadding = spec.expandedPadding + spec.expandedCorner * 0.35f
-    // A corner camera sits flush with the card edge, so the side padding already covers part of its slot
-    val cornerInset = (spec.cameraSlotWidth - horizontalPadding).coerceAtLeast(0.dp)
+    val cornerInset = scope.cornerCameraInset(horizontalPadding)
 
     Row(
         Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),

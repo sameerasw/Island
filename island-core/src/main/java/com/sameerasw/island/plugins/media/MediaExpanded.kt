@@ -85,6 +85,7 @@ import com.sameerasw.island.ui.IslandHaptics
 import com.sameerasw.island.ui.IslandMotion
 import com.sameerasw.island.ui.IslandTextStyles
 import com.sameerasw.island.ui.components.IslandSeekBar
+import com.sameerasw.island.ui.components.cornerCameraInset
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -461,7 +462,7 @@ fun MediaExpanded(
                     ) {
                         Spacer(Modifier.weight(1f))
                         MediaOutputChip(accent = accent, onClick = openOutput, modifier = Modifier.widthIn(max = 130.dp))
-                        if (spec.growDirection < 0) Spacer(Modifier.width(spec.cameraSlotWidth))
+                        if (spec.growDirection < 0) Spacer(Modifier.width(scope.cornerCameraInset(14.dp)))
                     }
                     appIcon?.let { icon ->
                         Box(
@@ -472,7 +473,7 @@ fun MediaExpanded(
                                     scope.openApp()
                                 }
                                 .padding(
-                                    start = 14.dp + if (spec.growDirection > 0) spec.cameraSlotWidth else 0.dp,
+                                    start = 14.dp + if (spec.growDirection > 0) scope.cornerCameraInset(14.dp) else 0.dp,
                                     top = spec.expandedTopPadding,
                                     end = 36.dp,
                                     bottom = 28.dp,
