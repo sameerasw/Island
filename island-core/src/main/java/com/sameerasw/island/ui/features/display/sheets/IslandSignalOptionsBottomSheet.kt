@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display.sheets
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,8 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
     var activity by remember { mutableStateOf(settings.isIslandNetworkActivityEnabled()) }
     var vpn by remember { mutableStateOf(settings.isIslandNetworkVpnEnabled()) }
     var enabled by remember { mutableStateOf(settings.isIslandShowSignalEnabled()) }
+    var showMode by remember { mutableStateOf(settings.isIslandSignalShowModeEnabled()) }
+    val canReadMode = IslandHost.current.isEssentials || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     var lowOnly by remember { mutableStateOf(settings.isIslandSignalLowOnlyEnabled()) }
     var wifi by remember { mutableStateOf(settings.isIslandSignalWifiEnabled()) }
 
@@ -90,6 +93,19 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                         settings.setIslandShowSignalEnabled(it)
                     },
                 )
+                if (enabled && canReadMode) {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_signal_cellular_alt_24,
+                        title = stringResource(R.string.island_signal_show_mode_title),
+                        modifier = Modifier.link("signal_show_mode"),
+                        isChecked = showMode,
+                        onCheckedChange = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            showMode = it
+                            settings.setIslandSignalShowModeEnabled(it)
+                        },
+                    )
+                }
                 IconToggleItem(
                     iconRes = R.drawable.rounded_android_wifi_3_bar_24,
                     title = stringResource(R.string.island_signal_wifi_title),

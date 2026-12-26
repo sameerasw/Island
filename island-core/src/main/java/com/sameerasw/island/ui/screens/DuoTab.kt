@@ -37,9 +37,12 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.SettingsSlot
+import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.gestures.GestureActionType
+import com.sameerasw.island.gestures.GestureActions
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
@@ -52,6 +55,7 @@ import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.island.ui.features.display.IslandSettingsSection
 import com.sameerasw.island.ui.features.display.PendingPermission
+import com.sameerasw.island.ui.features.display.actions.GestureActionSheet
 import com.sameerasw.island.ui.features.display.actions.HorizontalSlideModeSheet
 import com.sameerasw.island.ui.features.display.actions.horizontalSlideDescription
 import com.sameerasw.island.ui.features.display.sheets.BatteryColorOptions
@@ -146,6 +150,10 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
     // Essentials only answers apps that ask for a result
     val actionSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     var sheet by remember { mutableStateOf<DuoSheet?>(null) }
+    var picking by remember { mutableStateOf<String?>(null) }
+    var localActions by remember {
+        mutableStateOf(IslandBridgeContract.DUO_GESTURES.associateWith { GestureActions.get(settings, it) })
+    }
     var pendingPermission by remember { mutableStateOf<PendingPermission?>(null) }
 
     fun withPermission(permission: IslandPermission?, action: () -> Unit) {
@@ -308,7 +316,14 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
         val slideTrack = options.flag(IslandSettings.KEY_DUO_SLIDE_TRACK)
         IslandSettingsSection(R.string.duo_section_actions) {
             val tapTaken = combined && options.flag(IslandSettings.KEY_DUO_TAP_FOR_BRIEF) && viewModel.isIslandBriefEnabled.value
-            bridge.duoActions?.let { labels ->
+            val connected = bridge.state == BridgeState.CONNECTED
+            val context = LocalContext.current
+            val actionLabels = if (connected) {
+                bridge.duoActions
+            } else {
+                localActions.mapNotNull { (gesture, action) -> action?.let { gesture to it.label(context) } }.toMap()
+            }
+            actionLabels?.let { labels ->
                 DUO_GESTURE_ROWS.forEach { (gesture, titleRes, iconRes) ->
                     val brief = tapTaken && gesture == IslandBridgeContract.DUO_TAP
                     IconToggleItem(
@@ -316,12 +331,16 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                         title = stringResource(titleRes),
                         modifier = Modifier.link("${gesture}_action"),
                         description = if (brief) stringResource(R.string.island_brief_title) else labels[gesture] ?: stringResource(R.string.duo_action_none),
-                        usesEssentials = true,
+                        usesEssentials = connected,
                         enabled = !brief,
                         showToggle = false,
                         onClick = {
                             HapticUtil.performVirtualKeyHaptic(view)
-                            SystemBridge.current.duoSettingsIntent(gesture)?.let { runCatching { actionSettings.launch(it) } }
+                            if (connected) {
+                                SystemBridge.current.duoSettingsIntent(gesture)?.let { runCatching { actionSettings.launch(it) } }
+                            } else {
+                                picking = gesture
+                            }
                         },
                     )
                 }
@@ -346,6 +365,20 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                 )
             }
         }
+    }
+
+    picking?.let { gesture ->
+        GestureActionSheet(
+            titleRes = DUO_GESTURE_ROWS.first { it.first == gesture }.second,
+            selected = localActions[gesture],
+            onSelected = { action ->
+                withPermission(IslandPermission.DO_NOT_DISTURB.takeIf { action?.type == GestureActionType.SOUND_MODE }) {
+                    GestureActions.set(settings, gesture, action)
+                    localActions = localActions + (gesture to action)
+                }
+            },
+            onDismissRequest = { picking = null },
+        )
     }
 
     when (sheet) {

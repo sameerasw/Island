@@ -99,7 +99,6 @@ import com.sameerasw.island.plugins.soundmode.IslandSoundState
 import com.sameerasw.island.plugins.soundmode.SoundModePlugin
 import com.sameerasw.island.plugins.soundmode.SoundStatus
 import com.sameerasw.island.ui.IslandHaptics
-import com.sameerasw.island.ui.components.TranslatableText
 import kotlinx.coroutines.launch
 import android.os.Build
 import com.sameerasw.island.utils.BluetoothBatteryUtils
@@ -772,18 +771,11 @@ private fun BriefOverview(
                 }
             }
             val calendarBlock: @Composable () -> Unit = {
-                    if (calendarEnabled) {
+                    val list = events
+                    if (calendarEnabled && !list.isNullOrEmpty()) {
                         Spacer(Modifier.height(12.dp))
-                        val list = events
                         Box(Modifier.fillMaxWidth().padding(horizontal = blockPadding)) {
-                            when {
-                                list == null -> Unit
-                                list.isEmpty() -> TranslatableText(
-                                    stringResId = R.string.island_brief_no_events,
-                                    style = IslandTextStyles.body,
-                                )
-                                else -> BriefEventList(list, now, accent, timeSettings, onEventClick)
-                            }
+                            BriefEventList(list, now, accent, timeSettings, onEventClick)
                         }
                     }
                 }
@@ -815,11 +807,7 @@ private fun BriefOverview(
                             BriefSections.LIVE -> if (liveCards.isNotEmpty()) add { LiveWideCards(liveCards) }
                             BriefSections.CALENDAR -> if (calendarEnabled) {
                                     val list = events
-                                    when {
-                                        list == null -> Unit
-                                        list.isEmpty() -> add { TranslatableText(R.string.island_brief_no_events, style = IslandTextStyles.body) }
-                                        else -> add { BriefEventList(list, now, accent, timeSettings, onEventClick) }
-                                    }
+                                    if (!list.isNullOrEmpty()) add { BriefEventList(list, now, accent, timeSettings, onEventClick) }
                                 }
                             }
                         }

@@ -31,6 +31,7 @@ import com.sameerasw.island.ui.components.BatteryGlyph
 import com.sameerasw.island.ui.components.BatteryRing
 import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.ui.components.islandAccent
+import com.sameerasw.island.utils.BluetoothBatteryUtils
 import com.sameerasw.island.utils.BluetoothDeviceIcons
 import com.sameerasw.island.utils.BluetoothDeviceOrder
 import kotlinx.coroutines.Dispatchers
@@ -262,6 +263,7 @@ class DevicesPlugin : BaseIslandPlugin() {
     private fun batteryOf(device: BluetoothDevice): Int =
         levels[device.address]
             ?: SystemBridge.current.bluetoothBatteries().firstOrNull { it.address == device.address }?.level
+            ?: BluetoothBatteryUtils.levelOf(device)
             ?: -1
 
     @SuppressLint("MissingPermission")

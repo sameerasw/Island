@@ -55,6 +55,7 @@ class SignalPlugin : BaseIslandPlugin() {
     private var displayInfoCallback: Any? = null
     private var level = 0
     private var overrideType = 0
+    private var displayType = 0
     private var airplane = false
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -118,6 +119,7 @@ class SignalPlugin : BaseIslandPlugin() {
                 val displayCb = object : TelephonyCallback(), TelephonyCallback.DisplayInfoListener {
                     override fun onDisplayInfoChanged(telephonyDisplayInfo: TelephonyDisplayInfo) {
                         overrideType = telephonyDisplayInfo.overrideNetworkType
+                        displayType = telephonyDisplayInfo.networkType
                         render()
                     }
                 }
@@ -138,6 +140,7 @@ class SignalPlugin : BaseIslandPlugin() {
                 override fun onDisplayInfoChanged(telephonyDisplayInfo: TelephonyDisplayInfo) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         overrideType = telephonyDisplayInfo.overrideNetworkType
+                        displayType = telephonyDisplayInfo.networkType
                         c.mainHandler.post { render() }
                     }
                 }
@@ -178,12 +181,15 @@ class SignalPlugin : BaseIslandPlugin() {
         telephonyCallback = null
         displayInfoCallback = null
         overrideType = 0
+        displayType = 0
     }
 
     private fun readAirplane(): Boolean =
         Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
 
-    private fun rawDataType(): Int = try {
+    private fun rawDataType(): Int = readDataType().takeIf { it != TelephonyManager.NETWORK_TYPE_UNKNOWN } ?: displayType
+
+    private fun readDataType(): Int = try {
         val manager = telephony
         if (manager == null) {
             TelephonyManager.NETWORK_TYPE_UNKNOWN

@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioManager
 import android.provider.Settings
 import android.view.KeyEvent
-import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.plugins.media.IslandMediaState
 import com.sameerasw.island.utils.LinearBrightness
@@ -47,7 +46,7 @@ class CompactGestureController(
     override val longPressOpensBrief get() = settings.isIslandBriefEnabled() && !likeWhilePlaying
 
     override val hasLongPress get() =
-        settings.isIslandBriefEnabled() || likeWhilePlaying || SystemBridge.current.longPressLabel != null
+        settings.isIslandBriefEnabled() || likeWhilePlaying || GestureActions.isAssigned(settings, GestureActions.ISLAND_LONG_PRESS)
 
     override val slideMode: SlideMode
         get() {
@@ -66,7 +65,7 @@ class CompactGestureController(
             IslandMediaState.like?.invoke()
             return
         }
-        if (settings.isIslandBriefEnabled()) openBrief() else SystemBridge.current.runLongPressAction()
+        if (settings.isIslandBriefEnabled()) openBrief() else GestureActions.run(context, settings, GestureActions.ISLAND_LONG_PRESS)
     }
 
     override fun slideStep(forward: Boolean) {
