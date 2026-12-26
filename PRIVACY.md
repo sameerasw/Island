@@ -10,7 +10,7 @@ All of this is processed on your phone.
 
 | Access | Used for |
 | --- | --- |
-| Accessibility service | Drawing the island above the status bar, and knowing which app is open, when an app is fullscreen and when the notification shade, volume panel or a chat bubble is open. If you fit Island around your status bar icons, it reads the status bar to find where its icons and clock are. It can open the notification shade when you use an island control for it. It does not read what you type or tap, and it does not take screenshots. |
+| Accessibility service | Drawing the island above the status bar, and knowing which app is open, when an app is fullscreen and when the notification shade, volume panel or a chat bubble is open. If you fit Island around your status bar icons, it reads the status bar to find where its icons and clock are. It can open the notification shade when you use an island control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap, and it does not see what is in a screenshot. |
 | Notification access | Showing messages, one-time codes, media, calls, timers, progress and navigation, running the actions you tap on them, and dismissing or snoozing them when you or your settings ask it to. |
 | Calendar (optional) | Showing your upcoming events. |
 | Nearby devices (optional) | Showing connected Bluetooth devices and their battery levels. |

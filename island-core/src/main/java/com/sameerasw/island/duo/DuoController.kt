@@ -21,6 +21,7 @@ import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.gestures.CompactGestureController
+import com.sameerasw.island.gestures.GestureActions
 import com.sameerasw.island.service.SharedOverlayWindow
 import com.sameerasw.island.ui.IslandColorBridge
 import com.sameerasw.island.ui.IslandSurfaceBridge
@@ -343,18 +344,18 @@ class DuoController(
         override fun tap(): (() -> Unit)? = when {
             settings.isDuoOnlyWhenIslandDismissed() -> showIsland
             settings.isDuoTapForBriefActive() -> openBrief
-            else -> essentials(IslandBridgeContract.DUO_TAP)
+            else -> assigned(IslandBridgeContract.DUO_TAP)
         }
 
-        override fun doubleTap() = essentials(IslandBridgeContract.DUO_DOUBLE_TAP)
+        override fun doubleTap() = assigned(IslandBridgeContract.DUO_DOUBLE_TAP)
 
-        override fun longPress() = essentials(IslandBridgeContract.DUO_LONG_PRESS)
+        override fun longPress() = assigned(IslandBridgeContract.DUO_LONG_PRESS)
 
-        override fun swipeDown() = essentials(IslandBridgeContract.DUO_SWIPE_DOWN)
+        override fun swipeDown() = assigned(IslandBridgeContract.DUO_SWIPE_DOWN)
 
-        private fun essentials(gesture: String): (() -> Unit)? {
-            if (gesture !in SystemBridge.current.duoActions) return null
-            return { SystemBridge.current.runDuoAction(gesture) }
+        private fun assigned(gesture: String): (() -> Unit)? {
+            if (!GestureActions.isAssigned(settings, gesture)) return null
+            return { GestureActions.run(service, settings, gesture) }
         }
     }
 
@@ -363,7 +364,7 @@ class DuoController(
         val blocked = hidden ||
             (fullscreen && settings.isDuoKeepInFullscreenEnabled() && settings.isDuoDisableInteractionsInFullscreenEnabled())
         val slides = settings.getDuoSlideMode() != "none" || settings.isDuoSlideTrackEnabled()
-        val wanted = !blocked && if (settings.isDuoOnlyWhenIslandDismissed()) islandDismissed else slides || taps.tap() != null || SystemBridge.current.duoActions.isNotEmpty()
+        val wanted = !blocked && if (settings.isDuoOnlyWhenIslandDismissed()) islandDismissed else slides || taps.tap() != null || IslandBridgeContract.DUO_GESTURES.any { GestureActions.isAssigned(settings, it) }
         if (!wanted) {
             removeTouch()
             return

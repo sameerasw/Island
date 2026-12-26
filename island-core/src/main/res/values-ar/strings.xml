@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="accessibility_service_description">Shows Island over the status bar, and hides or moves it when the open app, a fullscreen app or the notification shade needs the space. Island does not collect or share what is on your screen.</string>
-    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an island control for it. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
+    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an island control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
     <string name="setup_notification_access_title">Notification access</string>
     <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
     <string name="setup_welcome_title">Welcome to Island</string>
@@ -658,4 +658,15 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_section_notch">النوتش</string>
     <string name="action_done">تم</string>
+    <string name="diy_action_flashlight_toggle">تبديل المصباح</string>
+    <string name="diy_action_media_play_pause">تشغيل/إيقاف الوسائط</string>
+    <string name="diy_action_media_next">الوسائط التالي</string>
+    <string name="diy_action_media_previous">الوسائط السابق</string>
+    <string name="diy_action_like_current_song">الإعجاب بالأغنية الحالية</string>
+    <string name="diy_action_cycle_sound_modes">التنقل بين أوضاع الصوت</string>
+    <string name="diy_action_open_camera">فتح الكاميرا</string>
+    <string name="diy_action_ai_assistant">مساعد الذكاء الاصطناعي</string>
+    <string name="diy_action_screen_off">إيقاف الشاشة</string>
+    <string name="diy_action_take_screenshot">التقاط لقطة شاشة</string>
+    <string name="diy_action_open_app">فتح تطبيق</string>
 </resources>

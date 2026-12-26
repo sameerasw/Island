@@ -36,11 +36,14 @@ import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.gestures.GestureActionType
+import com.sameerasw.island.gestures.GestureActions
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.PermissionsBottomSheet
+import com.sameerasw.island.ui.features.display.actions.GestureActionSheet
 import com.sameerasw.island.ui.features.display.actions.HorizontalSlideModeSheet
 import com.sameerasw.island.ui.features.display.actions.horizontalSlideDescription
 import com.sameerasw.island.ui.links.link
@@ -62,6 +65,8 @@ fun IslandInteractionsSettingsUI(
     var showSlideModeSheet by remember { mutableStateOf(false) }
     val bridge by SystemBridge.current.status.collectAsState()
     val longPressSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+    var longPressAction by remember { mutableStateOf(GestureActions.get(previewSettings, GestureActions.ISLAND_LONG_PRESS)) }
+    var showLongPressSheet by remember { mutableStateOf(false) }
 
     pendingPermission?.let { pending ->
         PermissionsBottomSheet(
@@ -177,25 +182,29 @@ fun IslandInteractionsSettingsUI(
             spacing = 2.dp,
             cornerRadius = 24.dp,
         ) {
-            if (bridge.state == BridgeState.CONNECTED) {
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_front_hand_24,
-                    title = stringResource(R.string.duo_action_long_press_title),
-                    modifier = Modifier.link("action_long_press"),
-                    usesEssentials = true,
-                    description = if (viewModel.isIslandBriefEnabled.value) {
-                        stringResource(R.string.island_brief_title)
-                    } else {
-                        bridge.longPressLabel ?: stringResource(R.string.duo_action_none)
-                    },
-                    showToggle = false,
-                    enabled = !viewModel.isIslandBriefEnabled.value,
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
+            val connected = bridge.state == BridgeState.CONNECTED
+            IconToggleItem(
+                iconRes = R.drawable.rounded_front_hand_24,
+                title = stringResource(R.string.duo_action_long_press_title),
+                modifier = Modifier.link("action_long_press"),
+                usesEssentials = connected,
+                description = if (viewModel.isIslandBriefEnabled.value) {
+                    stringResource(R.string.island_brief_title)
+                } else {
+                    (if (connected) bridge.longPressLabel else longPressAction?.label(context))
+                        ?: stringResource(R.string.duo_action_none)
+                },
+                showToggle = false,
+                enabled = !viewModel.isIslandBriefEnabled.value,
+                onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    if (connected) {
                         SystemBridge.current.longPressSettingsIntent()?.let { runCatching { longPressSettings.launch(it) } }
-                    },
-                )
-            }
+                    } else {
+                        showLongPressSheet = true
+                    }
+                },
+            )
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_favorite_24,
@@ -348,6 +357,26 @@ fun IslandInteractionsSettingsUI(
                 }
             },
             onDismissRequest = { showSlideModeSheet = false },
+        )
+    }
+
+    if (showLongPressSheet) {
+        GestureActionSheet(
+            titleRes = R.string.duo_action_long_press_title,
+            selected = longPressAction,
+            onSelected = { action ->
+                val save = {
+                    GestureActions.set(previewSettings, GestureActions.ISLAND_LONG_PRESS, action)
+                    longPressAction = action
+                }
+                val permission = IslandPermission.DO_NOT_DISTURB.takeIf { action?.type == GestureActionType.SOUND_MODE }
+                if (permission == null || viewModel.has(permission)) {
+                    save()
+                } else {
+                    pendingPermission = PendingPermission(listOf(permission), save)
+                }
+            },
+            onDismissRequest = { showLongPressSheet = false },
         )
     }
 }

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">Island</string>
     <string name="accessibility_service_description">Shows Island over the status bar, and hides or moves it when the open app, a fullscreen app or the notification shade needs the space. Island does not collect or share what is on your screen.</string>
-    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an island control for it. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
+    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an island control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
     <string name="setup_notification_access_title">Notification access</string>
     <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
     <string name="setup_welcome_title">Welcome to Island</string>
@@ -687,4 +687,15 @@
     <string name="action_show_categories">Show categories</string>
     <string name="island_section_notch">Notch</string>
     <string name="action_done">Done</string>
+    <string name="diy_action_flashlight_toggle">Toggle Flashlight</string>
+    <string name="diy_action_media_play_pause">Media Play/Pause</string>
+    <string name="diy_action_media_next">Media Next</string>
+    <string name="diy_action_media_previous">Media Previous</string>
+    <string name="diy_action_like_current_song">Like Current Song</string>
+    <string name="diy_action_cycle_sound_modes">Cycle Sound Modes</string>
+    <string name="diy_action_open_camera">Open Camera</string>
+    <string name="diy_action_ai_assistant">AI Assistant</string>
+    <string name="diy_action_screen_off">Screen Off</string>
+    <string name="diy_action_take_screenshot">Take Screenshot</string>
+    <string name="diy_action_open_app">Open App</string>
 </resources>

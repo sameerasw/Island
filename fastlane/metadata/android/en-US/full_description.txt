@@ -22,7 +22,7 @@ PRIVATE BY DESIGN
 No account, no ads and no analytics. What Island reads is processed on your phone, and nothing is sent to the developer.
 
 ACCESSIBILITY SERVICE
-Island uses the Accessibility Service API to draw over the status bar, which ordinary overlays cannot do. It also uses it to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open, so it can move or hide. If you choose to fit Island around your status bar icons, it reads the status bar to find where they are. It can open the notification shade when you use an island control for it. It does not read what you type or tap. Nothing is collected or shared.
+Island uses the Accessibility Service API to draw over the status bar, which ordinary overlays cannot do. It also uses it to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open, so it can move or hide. If you choose to fit Island around your status bar icons, it reads the status bar to find where they are. It can open the notification shade when you use an island control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap. Nothing is collected or shared.
 
 OTHER PERMISSIONS
 Notification access is needed for media, calls, messages, timers and navigation. Calendar, nearby devices, local network, system settings and Do Not Disturb access are optional, and Island only asks when you turn on something that needs them.
