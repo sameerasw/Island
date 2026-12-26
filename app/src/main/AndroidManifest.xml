@@ -23,6 +23,7 @@
         </intent>
         <package android:name="com.sameerasw.essentials" />
         <package android:name="com.sameerasw.essentials.debug" />
+        <package android:name="com.android.systemui" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
