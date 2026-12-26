@@ -69,7 +69,6 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.SystemBridge
@@ -110,6 +109,7 @@ import com.sameerasw.island.ui.modifiers.BlurDirection
 import com.sameerasw.island.ui.modifiers.liquidRipple
 import com.sameerasw.island.ui.modifiers.progressiveBlur
 import com.sameerasw.island.ui.modifiers.scrollMotionBlur
+import com.sameerasw.island.ui.navigation.AppNavDisplay
 import com.sameerasw.island.ui.navigation.AppNavTransitions
 import com.sameerasw.island.ui.navigation.BottomBarHost
 import com.sameerasw.island.ui.navigation.IslandNavigationViewModel
@@ -322,7 +322,7 @@ fun IslandMainScreen(
                 )
                 val contentPadding = PaddingValues(top = statusBarHeight, bottom = TOOLBAR_CLEARANCE)
                 AppNavTransitions.TrackPredictiveBackRelease()
-                NavDisplay(
+                AppNavDisplay(
                     backStack = backStack,
                     modifier = Modifier
                         .fillMaxSize()
