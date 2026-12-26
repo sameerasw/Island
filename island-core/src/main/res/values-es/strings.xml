@@ -483,6 +483,7 @@
     <string name="duo_island_combine_mode_single">Single</string>
     <string name="duo_island_combine_mode_title">Combined mode</string>
     <string name="duo_match_island_colors_title">Combinar con los colores de la isla</string>
+    <string name="duo_match_outline_colors_title">Adaptar colores al contorno</string>
     <string name="duo_material_you_title">Usar colores Material You</string>
     <string name="duo_network_options_title">Network options</string>
     <string name="duo_outline_color_title">Outline color</string>

@@ -189,12 +189,19 @@ class ProviderConnection(
         } catch (_: SecurityException) {
             false
         }
-        if (!bound) scheduleRetry()
+        if (!bound) {
+            release()
+            scheduleRetry()
+        }
     }
 
     private fun unbind() {
         if (!bound) return
         bound = false
+        release()
+    }
+
+    private fun release() {
         try {
             context.unbindService(connection)
         } catch (_: IllegalArgumentException) {

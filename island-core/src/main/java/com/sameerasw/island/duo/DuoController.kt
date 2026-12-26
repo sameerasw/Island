@@ -258,6 +258,7 @@ class DuoController(
 
     private fun applyLook(target: DuoOverlayView, placement: DuoPlacement) = with(target) {
         val night = service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val wasDark = isDarkTheme
         cameraCenterX = placement.centerX
         cameraCenterY = placement.centerY
         cameraRadiusPx = placement.cameraRadius
@@ -270,6 +271,7 @@ class DuoController(
         outlineOpacity = settings.getDuoOutlineOpacity()
         outlineColorMode = settings.getDuoOutlineColorMode()
         applyIslandOutline(this)
+        isMatchingOutlineColors = settings.isDuoMatchOutlineColorsEnabled()
         isDarkTheme = night
 
         isShadowEnabled = settings.isDuoShadowEnabled()
@@ -327,6 +329,7 @@ class DuoController(
         isRotateAlbumArt = settings.isDuoRotateAlbumArtEnabled()
         showProgress = settings.isDuoShowProgressEnabled()
         showFlashlight = settings.isDuoShowFlashlightEnabled()
+        if (isDarkTheme != wasDark) applyTheme()
     }
 
     private fun ownColor(): Int =

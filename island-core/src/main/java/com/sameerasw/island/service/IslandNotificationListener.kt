@@ -40,6 +40,7 @@ import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.domain.model.ProgressNotificationData
 import com.sameerasw.island.remote.ProviderTrustStore
+import com.sameerasw.island.remote.RemoteProviderOptions
 import com.sameerasw.island.plugins.media.MediaSessionSource
 import com.sameerasw.island.plugins.notifications.OtpExtractor
 import com.sameerasw.island.utils.AppIconUtil
@@ -222,7 +223,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         instance = this
         _connections.value++
         scheduleProgressRefresh()
-        val active = safeActiveNotifications().orEmpty().filter { it.packageName != packageName && hasReadableExtras(it) && !isEssentialsDuplicate(it) }
+        val active = safeActiveNotifications().orEmpty().filter { !isHiddenOwn(it) && hasReadableExtras(it) && !isEssentialsDuplicate(it) }
         CallStateRepository.clearNotificationCalls()
         active.filter { CallNotificationParser.isCall(it) }.forEach { CallStateRepository.onCallNotificationPosted(applicationContext, it) }
         ChronometerRepository.clear()
@@ -274,7 +275,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         sbn: StatusBarNotification,
         rankingMap: RankingMap?,
     ): Boolean? {
-        if (sbn.packageName == packageName || !hasReadableExtras(sbn)) return null
+        if (isHiddenOwn(sbn) || !hasReadableExtras(sbn)) return null
 
         LiveUpdateSnoozer.onPosted(this, sbn)
         if (isEssentialsDuplicate(sbn)) {
@@ -363,6 +364,19 @@ open class IslandNotificationListener : NotificationListenerService() {
 
     // Its own notifications, except the ones that stand in for another app's
     protected open fun isOwn(sbn: StatusBarNotification): Boolean = sbn.packageName == packageName
+
+    // Own notifications the host wants shown like any other app's
+    protected open fun isOwnAlert(sbn: StatusBarNotification): Boolean = false
+
+    private fun isHiddenOwn(sbn: StatusBarNotification): Boolean =
+        sbn.packageName == packageName && !isOwnAlert(sbn) || essentialsAlertChoice(sbn) == false
+
+    // Null unless Essentials, running as another app, published a toggle for this notification
+    private fun essentialsAlertChoice(sbn: StatusBarNotification): Boolean? {
+        if (sbn.packageName == packageName || sbn.packageName !in IslandBridgeContract.HOST_PACKAGES) return null
+        val key = EssentialsAlerts.keyFor(sbn.notification?.channelId) ?: return null
+        return RemoteProviderOptions.options.value[sbn.packageName]?.firstOrNull { it.key == key }?.checked
+    }
 
     protected open fun isLiveUpdate(sbn: StatusBarNotification): Boolean = LiveUpdateSnoozer.isLiveUpdate(sbn)
 
@@ -594,7 +608,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     }
 
     fun feedSnoozedPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName || isEssentialsDuplicate(sbn)) return
+        if (isHiddenOwn(sbn) || isEssentialsDuplicate(sbn)) return
         if (CallNotificationParser.isCall(sbn)) CallStateRepository.onCallNotificationPosted(applicationContext, sbn)
         if (ChronometerRepository.isCandidate(sbn)) ChronometerRepository.onPosted(applicationContext, sbn)
         scheduleProgressRefresh()
@@ -779,7 +793,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     fun extractProgressNotifications(): List<ProgressNotificationData> {
         val active = (safeActiveNotifications() ?: return emptyList()).toList() + LiveUpdateSnoozer.snoozedNotifications()
         return active.mapNotNull { sbn ->
-            if (isOwn(sbn) || isEssentialsDuplicate(sbn) || isMediaNotification(sbn)) return@mapNotNull null
+            if (isOwn(sbn) || essentialsAlertChoice(sbn) == false || isEssentialsDuplicate(sbn) || isMediaNotification(sbn)) return@mapNotNull null
             if (islandShowsNavigation && sbn.isOngoing && isNavigationNotification(sbn)) return@mapNotNull null
             extractProgressNotification(sbn)
         }.distinctBy { it.key }.sortedByDescending { it.postTime }
@@ -836,8 +850,8 @@ open class IslandNotificationListener : NotificationListenerService() {
         rankingMap: RankingMap? = null,
         allowSilent: Boolean = false,
     ): Boolean {
-        if (sbn.isOngoing) return false
-        if (sbn.packageName == packageName) return false
+        if (sbn.isOngoing && !((isOwnAlert(sbn) || essentialsAlertChoice(sbn) == true) && !hasProgress(sbn))) return false
+        if (isHiddenOwn(sbn)) return false
         if (isMediaNotification(sbn)) return false
 
         val notif = sbn.notification
@@ -925,7 +939,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     }
 
     private fun hubAlertOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
-        if (sbn.packageName == packageName || !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
+        if (isHiddenOwn(sbn) || !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
         if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn) || isSuppressedByBubble(sbn)) return null
         if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 && !isStandaloneSummary(sbn)) return null
         val silent = isSilentNotification(sbn, rankingMap)
