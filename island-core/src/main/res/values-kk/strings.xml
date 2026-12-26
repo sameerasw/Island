@@ -308,7 +308,6 @@
     <string name="island_signal_wifi_title">Wi-Fi сигналын көрсету</string>
     <string name="island_signal_show_mode_title">Желі режимін көрсету</string>
     <string name="island_brief_title">Шолу</string>
-    <string name="island_brief_no_events">Жоспарланған ештеңе жоқ</string>
     <string name="island_brief_all_day">Күні бойы</string>
     <string name="island_brief_in_minutes">%1$dмин</string>
     <string name="island_brief_in_hours">%1$dсағ</string>

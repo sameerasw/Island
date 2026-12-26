@@ -308,7 +308,6 @@
     <string name="island_signal_wifi_title">إظهار إشارة Wi-Fi</string>
     <string name="island_signal_show_mode_title">إظهار وضع الشبكة</string>
     <string name="island_brief_title">موجز</string>
-    <string name="island_brief_no_events">لا شيء مجدول</string>
     <string name="island_brief_all_day">طوال اليوم</string>
     <string name="island_brief_in_minutes">خلال %1$d د</string>
     <string name="island_brief_in_hours">خلال %1$d س</string>

@@ -263,7 +263,6 @@
     <string name="island_signal_wifi_title">Show Wi-Fi signal</string>
     <string name="island_signal_show_mode_title">Show network mode</string>
     <string name="island_brief_title">Brief</string>
-    <string name="island_brief_no_events">Nothing scheduled</string>
     <string name="island_brief_all_day">All day</string>
     <string name="island_brief_in_minutes">in %1$dm</string>
     <string name="island_brief_in_hours">in %1$dh</string>
