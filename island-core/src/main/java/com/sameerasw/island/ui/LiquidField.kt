@@ -147,7 +147,7 @@ class LiquidField {
             val link = links[a.bond.id + "|" + b.bond.id] ?: return@forEachPair
             val presence = min(a.bond.presence(), b.bond.presence())
             val strength = link.strength.coerceIn(0f, 1.1f) * presence
-            if (strength < MIN_DRAW) return@forEachPair
+            if (strength.isNaN() || strength < MIN_DRAW) return@forEachPair
             val first = a.bounds.translate(-origin)
             val second = b.bounds.translate(-origin)
             val firstRadius = a.bond.radius(a.bounds)
@@ -162,7 +162,8 @@ class LiquidField {
     private fun Path.without(rect: Rect, radius: Float): Path {
         val inner = rect.deflate(SEAM)
         val shape = Path().apply { addRoundRect(RoundRect(inner, CornerRadius((radius - SEAM).coerceAtLeast(0f)))) }
-        return Path.combine(PathOperation.Difference, this, shape)
+        val cut = Path()
+        return if (cut.op(this, shape, PathOperation.Difference)) cut else this
     }
 
     private fun horizontalNeck(a: Rect, ra: Float, b: Rect, rb: Float, strength: Float): Path? {
