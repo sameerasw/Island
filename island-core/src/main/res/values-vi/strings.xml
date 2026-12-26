@@ -253,6 +253,7 @@
     <string name="island_network_activity_title">Hiển thị hoạt động mạng</string>
     <string name="island_show_signal_title">Hiển thị tín hiệu di động</string>
     <string name="island_signal_wifi_title">Hiển thị tín hiệu Wi-Fi</string>
+    <string name="island_signal_show_mode_title">Hiển thị chế độ mạng</string>
     <string name="island_signal_low_only_title">Hiển thị khi tín hiệu yếu</string>
     <string name="island_hide_in_fullscreen_title">Ẩn trong chế độ toàn màn hình</string>
     <string name="island_section_icon_color">Màu biểu tượng</string>

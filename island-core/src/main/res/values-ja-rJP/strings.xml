@@ -343,4 +343,5 @@
     <string name="island_secondary_bubble_title">セカンダリバブル</string>
     <string name="island_section_notch">ノッチ</string>
     <string name="action_done">完了</string>
+    <string name="island_signal_show_mode_title">Show network mode</string>
 </resources>

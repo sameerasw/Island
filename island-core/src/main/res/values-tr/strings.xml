@@ -263,6 +263,7 @@
     <string name="island_network_activity_title">İnternet aktivitesini göster</string>
     <string name="island_show_signal_title">Mobil sinyalini göster</string>
     <string name="island_signal_wifi_title">Wi-Fi sinyalini göster</string>
+    <string name="island_signal_show_mode_title">İnternet modlarını göster</string>
     <string name="island_signal_low_only_title">Düşük şebekede göster</string>
     <string name="island_time_chip_title">Çip üzerinde göster</string>
     <string name="island_signal_options_title">İnternet seçenekleri</string>

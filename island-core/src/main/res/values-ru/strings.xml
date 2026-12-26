@@ -217,6 +217,7 @@
     <string name="island_network_activity_title">Показывать сетевую активность</string>
     <string name="island_show_signal_title">Показать мобильный сигнал</string>
     <string name="island_signal_wifi_title">Показать сигнал Wi-Fi</string>
+    <string name="island_signal_show_mode_title">Показать режим сети</string>
     <string name="island_signal_low_only_title">Показать, когда низкий сигнал</string>
     <string name="island_timers_show_screen_recorder_title">Показать запись экрана</string>
     <string name="island_timers_filter_apps_title">Фильтр для приложений</string>

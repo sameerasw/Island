@@ -240,6 +240,7 @@
     <string name="island_calendar_priority_title">Prioritarios se cierran en</string>
     <string name="island_signal_low_only_title">Mostrar si hay baja señal</string>
     <string name="island_signal_wifi_title">Mostrar señal del WI-FI</string>
+    <string name="island_signal_show_mode_title">Mostrar modo de conexion</string>
     <string name="island_network_activity_title">Mostrar actividad de la conexion</string>
     <string name="island_show_signal_title">Mostrar señal movil</string>
     <string name="island_alarm_hide_time_title">Ocultar hora</string>

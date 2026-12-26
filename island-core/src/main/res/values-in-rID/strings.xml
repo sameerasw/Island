@@ -220,6 +220,7 @@
     <string name="island_network_activity_title">Tampilkan aktivitas jaringan</string>
     <string name="island_show_signal_title">Tampilkan data seluler</string>
     <string name="island_signal_wifi_title">Tampilkan Wi-Fi</string>
+    <string name="island_signal_show_mode_title">Tampilkan mode jaringan</string>
     <string name="island_signal_low_only_title">Tampilkan saat sinyal lemah</string>
     <string name="island_timeout_title">Durasi tampilan</string>
     <string name="island_expanded_timeout_title">Hitung mundur pembesaran </string>

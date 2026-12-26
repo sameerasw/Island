@@ -261,6 +261,7 @@
     <string name="island_network_activity_title">Show network activity</string>
     <string name="island_signal_low_only_title">Show when low signal</string>
     <string name="island_signal_wifi_title">Show Wi-Fi signal</string>
+    <string name="island_signal_show_mode_title">Show network mode</string>
     <string name="island_brief_title">Brief</string>
     <string name="island_brief_no_events">Nothing scheduled</string>
     <string name="island_brief_all_day">All day</string>

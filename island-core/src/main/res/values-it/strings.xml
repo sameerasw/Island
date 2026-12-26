@@ -378,4 +378,5 @@
     <string name="island_section_notch">Notch</string>
     <string name="action_done">Fatto</string>
     <string name="duo_media_skip_apps_title">Seleziona le app da saltare</string>
+    <string name="island_signal_show_mode_title">Show network mode</string>
 </resources>

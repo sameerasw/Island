@@ -306,6 +306,7 @@
     <string name="island_network_activity_title">Желі әрекетін көрсету</string>
     <string name="island_signal_low_only_title">Сигнал төмен болған кезде көрсету</string>
     <string name="island_signal_wifi_title">Wi-Fi сигналын көрсету</string>
+    <string name="island_signal_show_mode_title">Желі режимін көрсету</string>
     <string name="island_brief_title">Шолу</string>
     <string name="island_brief_no_events">Жоспарланған ештеңе жоқ</string>
     <string name="island_brief_all_day">Күні бойы</string>

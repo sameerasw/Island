@@ -342,4 +342,5 @@
     <string name="island_secondary_bubble_title">İkincil baloncuklar</string>
     <string name="island_section_notch">Çentik</string>
     <string name="action_done">Tamamlamak</string>
+    <string name="island_signal_show_mode_title">Show network mode</string>
 </resources>

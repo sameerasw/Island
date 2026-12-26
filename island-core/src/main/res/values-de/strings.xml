@@ -187,6 +187,7 @@
     <string name="island_calendar_priority_title">Priorität beim Schließen</string>
     <string name="status_glance_calendar_show_all_day_title">Ganztägige Ereignisse anzeigen</string>
     <string name="island_signal_wifi_title">WLAN-Signal anzeigen</string>
+    <string name="island_signal_show_mode_title">Netzmodus anzeigen</string>
     <string name="island_show_signal_title">Mobilfunksignal anzeigen</string>
     <string name="island_network_activity_title">Netzwerkaktivität anzeigen</string>
     <string name="island_signal_low_only_title">Anzeige bei schwachem Signal</string>

@@ -120,6 +120,7 @@
     <string name="island_network_activity_title">顯示網路活動</string>
     <string name="island_show_signal_title">顯示行動數據信號</string>
     <string name="island_signal_wifi_title">顯示Wi-Fi信號</string>
+    <string name="island_signal_show_mode_title">顯示行動數據模式</string>
     <string name="island_signal_low_only_title">低信號時顯示</string>
     <string name="island_always_gestures_title">手势始终可用</string>
     <string name="island_always_gestures_desc">即使灵动岛隐藏，手势区域也保持可用</string>

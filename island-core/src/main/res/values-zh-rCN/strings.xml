@@ -343,4 +343,5 @@
     <string name="island_secondary_bubble_title">次级气泡（消息环）</string>
     <string name="island_section_notch">刘海</string>
     <string name="action_done">完成</string>
+    <string name="island_signal_show_mode_title">Show network mode</string>
 </resources>
