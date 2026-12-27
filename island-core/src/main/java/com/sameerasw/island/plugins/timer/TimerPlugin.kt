@@ -125,7 +125,8 @@ class TimerPlugin : BaseIslandPlugin() {
     }
 
     private fun isScreenRecorder(packageName: String): Boolean =
-        packageName == "com.android.systemui" || packageName.contains("screenrecord", ignoreCase = true)
+        packageName == "com.android.systemui" || packageName == ChronometerRepository.SAMSUNG_CAPTURE_PACKAGE ||
+            packageName.contains("screenrecord", ignoreCase = true)
 
     private fun restartTicker() {
         ticker?.cancel()

@@ -162,6 +162,9 @@ object ChronometerRepository {
     private const val RECORDER_CHANNEL = "Record"
     private const val SYSTEMUI_PACKAGE = "com.android.systemui"
     private const val MOTO_RECORDER_CHANNEL = "screen_recording"
+    const val SAMSUNG_CAPTURE_PACKAGE = "com.samsung.android.app.smartcapture"
+    private const val SAMSUNG_RECORDER_CHANNEL = "CHANNEL_ID_RECORDING_SCREEN"
+    private const val CLOCK_RESYNC_MS = 2_000L
     private const val DESKCLOCK_PACKAGE = "com.google.android.deskclock"
 
     private fun isRecorderSession(sbn: StatusBarNotification): Boolean =
@@ -171,6 +174,12 @@ object ChronometerRepository {
     private fun isMotoScreenRecorder(sbn: StatusBarNotification): Boolean =
         sbn.packageName == SYSTEMUI_PACKAGE && sbn.notification.channelId == MOTO_RECORDER_CHANNEL && sbn.isOngoing &&
             (sbn.notification.bigContentView ?: sbn.notification.contentView) != null
+
+    private fun isSamsungScreenRecorder(sbn: StatusBarNotification): Boolean =
+        sbn.packageName == SAMSUNG_CAPTURE_PACKAGE && sbn.notification.channelId == SAMSUNG_RECORDER_CHANNEL && sbn.isOngoing
+
+    fun isRecorder(sbn: StatusBarNotification): Boolean =
+        isRecorderSession(sbn) || isMotoScreenRecorder(sbn) || isSamsungScreenRecorder(sbn)
 
     @Suppress("DEPRECATION")
     private fun isDeskClockCustom(sbn: StatusBarNotification): Boolean =
@@ -191,7 +200,7 @@ object ChronometerRepository {
 
     fun isCandidate(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
-        if (isRecorderSession(sbn) || isMotoScreenRecorder(sbn)) return true
+        if (isRecorder(sbn)) return true
         if (CallNotificationParser.isCall(sbn) || n.category == Notification.CATEGORY_TRANSPORT) return false
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
         if (isDeskClockCustom(sbn) && !hasProgress(n.extras)) return true
@@ -217,7 +226,8 @@ object ChronometerRepository {
         }
         val metric = timeMetric(extras)
         val motoRecorder = isMotoScreenRecorder(sbn)
-        val recorder = isRecorderSession(sbn) || motoRecorder
+        val samsungRecorder = isSamsungScreenRecorder(sbn)
+        val recorder = isRecorder(sbn)
         val now = System.currentTimeMillis()
         val running: Boolean
         val countDown: Boolean
@@ -258,7 +268,9 @@ object ChronometerRepository {
         } else if (recorder) {
             running = previous?.running ?: true
             countDown = false
-            base = previous?.base ?: n.`when`
+            val known = previous?.base ?: n.`when`
+            val posted = if (samsungRecorder) parseClock(extras)?.let { now - it } else null
+            base = posted?.takeIf { abs(it - known) > CLOCK_RESYNC_MS } ?: known
             frozen = previous?.frozenMillis ?: 0L
         } else if (metric != null) {
             running = metric.zeroEpochMillis != null
@@ -313,7 +325,8 @@ object ChronometerRepository {
             appName = appName,
             appIcon = appIcon,
             glyph = glyph,
-            title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.takeIf { it.isNotBlank() }
+            title = extras.getString(EXTRA_SUBSTITUTE_APP_NAME)?.takeIf { samsungRecorder && it.isNotBlank() }
+                ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.takeIf { it.isNotBlank() }
                 ?: metric?.label?.takeIf { it.isNotBlank() }
                 ?: custom?.let { customViewTitle(it) }
                 ?: extras.getString(EXTRA_SUBSTITUTE_APP_NAME)?.takeIf { motoRecorder }
@@ -323,9 +336,14 @@ object ChronometerRepository {
             running = running,
             frozenMillis = frozen,
             actions = notifActions.ifEmpty {
-                custom?.let { if (motoRecorder) motoRecorderActions(context, it, running) else customViewActions(it) }.orEmpty()
+                when {
+                    samsungRecorder -> listOfNotNull(n.contentIntent?.let { ChronometerAction(context.getString(R.string.action_stop), it) })
+                    custom == null -> emptyList()
+                    motoRecorder -> motoRecorderActions(context, custom, running)
+                    else -> customViewActions(custom)
+                }
             },
-            contentIntent = n.contentIntent,
+            contentIntent = n.contentIntent.takeUnless { samsungRecorder },
             postedAt = sbn.postTime,
             timers = timers.takeIf { it.size > 1 }.orEmpty(),
             ringing = n.category == Notification.CATEGORY_ALARM && countDown && running && base <= now + RINGING_SLACK_MS,

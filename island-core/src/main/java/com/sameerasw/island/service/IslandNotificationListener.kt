@@ -403,6 +403,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     }
 
     protected open fun isNavigationNotification(sbn: StatusBarNotification): Boolean {
+        if (ChronometerRepository.isRecorder(sbn)) return false
         val notification = sbn.notification
         if (notification.channelId?.contains("navigation", ignoreCase = true) == true) return true
         return notification.flags and Notification.FLAG_ONGOING_EVENT != 0 &&

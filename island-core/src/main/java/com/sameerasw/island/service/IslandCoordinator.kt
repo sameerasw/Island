@@ -473,6 +473,7 @@ class IslandCoordinator(
         mainHandler.post { controller.collapse() }
     }
 
+    private var shadeOpenedAt = 0L
     private var pendingPackage: String? = null
     private val applyForegroundPackage = Runnable {
         val packageName = pendingPackage ?: return@Runnable
@@ -482,7 +483,7 @@ class IslandCoordinator(
             return@Runnable
         }
         foregroundPackage = packageName
-        IslandShade.close()
+        if (SystemClock.uptimeMillis() - shadeOpenedAt >= SETTLE_MS + SHADE_FOREGROUND_GRACE_MS) IslandShade.close()
         applyOwnerAppHiding()
         onLauncher = packageName in launcherPackages
         onLauncherChanged?.invoke(onLauncher)
@@ -707,6 +708,7 @@ class IslandCoordinator(
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
+            if (open) shadeOpenedAt = SystemClock.uptimeMillis()
             windowHost.onShadeOpenChanged()
             if (open) showShade() else shadeWindow.setInteractive(false)
         }
@@ -1336,6 +1338,7 @@ class IslandCoordinator(
         const val OUTSIDE_DISMISS_GRACE_MS = 1000L
         const val HIDE_SETTLE_MS = 700L
         const val SETTLE_MS = 300L
+        const val SHADE_FOREGROUND_GRACE_MS = 500L
         const val MAX_ATTACH_RETRIES = 4
         const val ATTACH_RETRY_BASE_MS = 60L
         const val HOLD_TICK_MS = 1000L
