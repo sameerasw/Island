@@ -157,6 +157,7 @@ import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
 import com.sameerasw.island.plugins.timebattery.readBatteryStatus
 import com.sameerasw.island.utils.CalendarEventUtil
+import com.sameerasw.island.utils.charging.ChargingAssistantRepository
 import com.sameerasw.island.utils.UpcomingCalendarEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -592,6 +593,7 @@ private fun BriefOverview(
     val airSyncCard = IslandPriorityEntries.providerId(AirSyncLink.PACKAGE) in sections
     val signal by IslandSignalState.current.collectAsState()
     val sound by IslandSoundState.current.collectAsState()
+    val chargingNotice by ChargingAssistantRepository.notice.collectAsState()
     val itemEntries = remember(allItemEntries, cardsByPackage) {
         val briefPackages = cardsByPackage.filterValues { it.isNotEmpty() }.keys
         allItemEntries.filter { entry -> !entry.shown && briefPackages.none { entry.item.key.startsWith("$it:") } }
@@ -753,6 +755,9 @@ private fun BriefOverview(
                         )
                     }
                 }
+                val chargingCard = chargingNotice?.let { notice ->
+                    @Composable { modifier: Modifier -> BriefChargingSection(notice, accent, onOpened = { scope.collapse() }, modifier = modifier) }
+                }
                 val squareTiles = if (liveSquare) liveCards else emptyList()
                 val tilesAt = sections.takeWhile { it != BriefSections.LIVE }.sumOf { id ->
                     segments.firstOrNull { it.first == BriefSections.SQUARES }?.second.orEmpty()
@@ -805,6 +810,7 @@ private fun BriefOverview(
                                 add { RemoteBriefCardGroup(cards, scope, { card -> card.activate(scope) { onCardClick(card.key) } }, tiles = squareTiles, tilesAt = tilesAt) }
                             }
                             BriefSections.LIVE -> if (liveCards.isNotEmpty()) add { LiveWideCards(liveCards) }
+                            BriefSections.CHARGING -> chargingCard?.let { card -> add { card(Modifier) } }
                             BriefSections.CALENDAR -> if (calendarEnabled) {
                                     val list = events
                                     if (!list.isNullOrEmpty()) add { BriefEventList(list, now, accent, timeSettings, onEventClick) }
@@ -839,6 +845,12 @@ private fun BriefOverview(
                                     }
                                 }
                                 BriefSections.BATTERY -> Column { batteryBlock() }
+                                BriefSections.CHARGING -> chargingCard?.let { card ->
+                                    Column {
+                                        Spacer(Modifier.height(12.dp))
+                                        card(Modifier.padding(horizontal = blockPadding))
+                                    }
+                                }
                                 BriefSections.CALENDAR -> Column { calendarBlock() }
                             }
                         }

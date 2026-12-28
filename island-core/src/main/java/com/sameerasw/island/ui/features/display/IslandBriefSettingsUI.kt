@@ -400,10 +400,14 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                     )
                                 }
                             } else {
-                                val battery = id == BriefSections.BATTERY
+                                val (iconRes, titleRes) = when (id) {
+                                    BriefSections.BATTERY -> R.drawable.rounded_battery_android_frame_alert_24 to R.string.island_devices_battery_title
+                                    BriefSections.CHARGING -> R.drawable.rounded_battery_charging_60_24 to R.string.island_brief_charging_assistant_title
+                                    else -> R.drawable.rounded_calendar_today_24 to R.string.diy_category_calendar
+                                }
                                 IconToggleItem(
-                                    iconRes = if (battery) R.drawable.rounded_battery_android_frame_alert_24 else R.drawable.rounded_calendar_today_24,
-                                    title = stringResource(if (battery) R.string.island_devices_battery_title else R.string.diy_category_calendar),
+                                    iconRes = iconRes,
+                                    title = stringResource(titleRes),
                                     isChecked = id !in hidden,
                                     onCheckedChange = onChecked,
                                     dragHandle = handle.takeIf { editing },

@@ -47,6 +47,7 @@ import com.sameerasw.island.utils.AppIconUtil
 import com.sameerasw.island.utils.AppUtil
 import com.sameerasw.island.utils.call.CallNotificationParser
 import com.sameerasw.island.utils.call.CallStateRepository
+import com.sameerasw.island.utils.charging.ChargingAssistantRepository
 import com.sameerasw.island.utils.chronometer.ChronometerRepository
 import com.sameerasw.island.utils.notification.NotificationRepostFilter
 import java.util.concurrent.Executors
@@ -228,6 +229,8 @@ open class IslandNotificationListener : NotificationListenerService() {
         active.filter { CallNotificationParser.isCall(it) }.forEach { CallStateRepository.onCallNotificationPosted(applicationContext, it) }
         ChronometerRepository.clear()
         active.filter { ChronometerRepository.isCandidate(it) }.forEach { ChronometerRepository.onPosted(applicationContext, it) }
+        ChargingAssistantRepository.clear()
+        active.filter { ChargingAssistantRepository.isCandidate(it) }.forEach { ChargingAssistantRepository.onPosted(it) }
         val (media, others) = active.partition { isMediaNotification(it) }
         media.forEach { cacheArtwork(it) }
         others.forEach { categoryOf(it, null) }
@@ -255,6 +258,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     private fun clearContent() {
         CallStateRepository.clearNotificationCalls()
         ChronometerRepository.clear()
+        ChargingAssistantRepository.clear()
         notifyNavigationListeners(null)
         notifyProgressListeners(emptyList())
     }
@@ -286,6 +290,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         if (!isRepost && !isMediaNotification(sbn)) categoryOf(sbn, rankingMap)
         if (CallNotificationParser.isCall(sbn)) CallStateRepository.onCallNotificationPosted(applicationContext, sbn)
         if (ChronometerRepository.isCandidate(sbn)) ChronometerRepository.onPosted(applicationContext, sbn)
+        if (ChargingAssistantRepository.isCandidate(sbn)) ChargingAssistantRepository.onPosted(sbn)
         if (isMediaNotification(sbn)) cacheArtwork(sbn)
 
         val extras = sbn.notification.extras
@@ -333,6 +338,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         NotificationRepostFilter.forget(sbn.key)
         CallStateRepository.onCallNotificationRemoved(sbn.key)
         ChronometerRepository.onRemoved(sbn.key)
+        ChargingAssistantRepository.onRemoved(sbn.key)
         notifyAlertRemoved(sbn.key)
         scheduleProgressRefresh()
     }

@@ -1075,10 +1075,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             },
             accent = accent,
             dismissible = true,
-            onDismiss = {
-                IslandNotificationListener.dismissNotification(alert.key)
-                popCurrent(reExpand = false)
-            },
+            onDismiss = { dismissAlert(alert) },
             onOpen = {
                 openAlert(alert)
             },
@@ -1087,10 +1084,27 @@ class NotificationsPlugin : BaseIslandPlugin() {
         )
     }
 
+    private fun dismissAlert(alert: ActiveNotificationAlert) {
+        IslandNotificationListener.dismissNotification(alert.key)
+        // The system keeps ongoing notifications, so the hub keeps listing them
+        if (hub() && alert.ongoing) {
+            popCurrent(reExpand = false)
+            return
+        }
+        catchingUp = false
+        onRemoved(alert.key)
+        if (alerts.isEmpty()) return
+        if (queueEnabled()) markSeen()
+        scheduleTimeout()
+    }
+
     private fun openAlert(alert: ActiveNotificationAlert) {
         if (!sendPendingIntent(context, alert.contentIntent)) launchPackage(context, alert.packageName)
-        if (!alert.ongoing && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) IslandNotificationListener.dismissNotification(alert.key)
-        popCurrent(reExpand = false)
+        if (!alert.ongoing && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) {
+            dismissAlert(alert)
+        } else {
+            popCurrent(reExpand = false)
+        }
     }
 
     private fun hidesChatPictures() = settings.getBoolean(IslandSettings.KEY_ISLAND_NOTIF_CONCEAL_CHAT_PICTURES, false)
@@ -1131,10 +1145,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             },
             accent = alert.appColor?.let { Color(soften(it)) },
             dismissible = true,
-            onDismiss = {
-                IslandNotificationListener.dismissNotification(alert.key)
-                popCurrent(reExpand = false)
-            },
+            onDismiss = { dismissAlert(alert) },
             onOpen = open,
             interactions = InteractionOverrides(onTap = { open(); true }),
             sourcePackage = alert.packageName,
@@ -1147,10 +1158,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.appIcon ?: alert.icon
         val copy = { copyCode(alert, code) }
-        val dismiss = {
-            IslandNotificationListener.dismissNotification(alert.key)
-            popCurrent(reExpand = false)
-        }
+        val dismiss = { dismissAlert(alert) }
         return IslandItem(
             key = ITEM_KEY,
             priority = IslandPriority.NOTIFICATION,

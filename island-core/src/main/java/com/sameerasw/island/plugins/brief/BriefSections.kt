@@ -4,6 +4,7 @@ import com.sameerasw.island.model.IslandPriorityEntries
 
 object BriefSections {
     const val BATTERY = "battery"
+    const val CHARGING = "charging_assistant"
     const val CALENDAR = "calendar"
     const val SQUARES = "squares"
     const val LIVE = "live"
@@ -11,11 +12,11 @@ object BriefSections {
     // Saved by builds that kept every plugin card in one section
     private const val LEGACY_CARDS = "cards"
 
-    val SHAREABLE = setOf(BATTERY, CALENDAR, LIVE, LEGACY_CARDS)
+    val SHAREABLE = setOf(BATTERY, CHARGING, CALENDAR, LIVE, LEGACY_CARDS)
 
     fun ordered(saved: List<String>, packages: List<String>): List<String> {
         val providers = packages.map(IslandPriorityEntries::providerId)
-        val defaults = listOf(BATTERY, LIVE) + providers + CALENDAR
+        val defaults = listOf(BATTERY, CHARGING, LIVE) + providers + CALENDAR
         val result = saved.flatMap { if (it == LEGACY_CARDS) providers else listOf(it) }
             .filter { it in defaults }
             .distinct()
@@ -24,8 +25,9 @@ object BriefSections {
         defaults.filterNot { it in result }.forEach { id ->
             when {
                 id == BATTERY -> result.add(0, id)
+                id == CHARGING -> result.add(result.indexOf(BATTERY) + 1, id)
                 id == CALENDAR -> result.add(id)
-                else -> result.add(result.indexOfLast { it == BATTERY || IslandPriorityEntries.isProvider(it) } + 1, id)
+                else -> result.add(result.indexOfLast { it == BATTERY || it == CHARGING || IslandPriorityEntries.isProvider(it) } + 1, id)
             }
         }
         return result

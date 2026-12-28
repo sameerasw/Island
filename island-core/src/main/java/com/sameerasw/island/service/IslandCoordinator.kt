@@ -509,6 +509,8 @@ class IslandCoordinator(
         try {
             service.packageManager
                 .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                // Settings has a FallbackHome with a negative priority
+                .filter { it.priority >= 0 }
                 .map { it.activityInfo.packageName }
                 .filter { it != service.packageName }
                 .toSet()
