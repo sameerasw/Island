@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import com.sameerasw.island.sdk.IIslandProvider
 import com.sameerasw.island.sdk.ISurfaceCallback
 import com.sameerasw.island.sdk.SurfaceRequest
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 @RequiresApi(Build.VERSION_CODES.R)
 class RemoteSurfaceSession(
@@ -29,6 +31,14 @@ class RemoteSurfaceSession(
     private var targetHeightPx = 0
     private var attempts = 0
     private val retryRunnable = Runnable { attempt() }
+    private val pinging = AtomicBoolean(false)
+    private val keepAwakeRunnable = object : Runnable {
+        override fun run() {
+            if (released || target == null) return
+            ping()
+            main.postDelayed(this, KEEP_AWAKE_MS)
+        }
+    }
 
     var hasSurface by mutableStateOf(false)
         private set
@@ -46,6 +56,8 @@ class RemoteSurfaceSession(
         targetWidthPx = widthPx
         targetHeightPx = heightPx
         attempts = 0
+        main.removeCallbacks(keepAwakeRunnable)
+        main.postDelayed(keepAwakeRunnable, KEEP_AWAKE_MS)
         attempt()
     }
 
@@ -93,11 +105,34 @@ class RemoteSurfaceSession(
                 }
             }
         }
+        // A oneway call waits in the queue of a frozen app, only a blocking one wakes it
+        workers.execute {
+            wake(service)
+            main.post {
+                if (released || target !== view) return@post
+                try {
+                    service.requestSurface(itemKey, request.toBundle(), callback)
+                } catch (_: Exception) {
+                }
+                scheduleRetry(NO_SURFACE_RETRY_MS)
+            }
+        }
+    }
+
+    private fun ping() {
+        val service = provider() ?: return
+        if (!pinging.compareAndSet(false, true)) return
+        workers.execute {
+            wake(service)
+            pinging.set(false)
+        }
+    }
+
+    private fun wake(service: IIslandProvider) {
         try {
-            service.requestSurface(itemKey, request.toBundle(), callback)
+            service.isHostAuthorized
         } catch (_: Exception) {
         }
-        scheduleRetry(NO_SURFACE_RETRY_MS)
     }
 
     private fun scheduleRetry(delayMs: Long) {
@@ -141,6 +176,7 @@ class RemoteSurfaceSession(
         target = null
         hasSurface = false
         main.removeCallbacks(retryRunnable)
+        main.removeCallbacks(keepAwakeRunnable)
         try {
             provider()?.releaseSurface(itemKey)
         } catch (_: Exception) {
@@ -153,5 +189,7 @@ class RemoteSurfaceSession(
         const val NOT_READY_RETRY_MS = 250L
         const val NO_SURFACE_RETRY_MS = 1200L
         const val MAX_ATTEMPTS = 8
+        const val KEEP_AWAKE_MS = 2_000L
+        val workers = Executors.newCachedThreadPool()
     }
 }
