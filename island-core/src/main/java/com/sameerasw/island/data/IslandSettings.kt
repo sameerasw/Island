@@ -327,6 +327,9 @@ class IslandSettings(
         const val KEY_ISLAND_SIGNAL_SHOW_MODE = "island_signal_show_mode"
         const val KEY_ISLAND_SHOW_SOUND_MODE = "island_show_sound_mode"
         const val KEY_ISLAND_SOUND_MODE_KEEP_ICON = "island_sound_mode_keep_icon"
+        const val KEY_ISLAND_SOUND_MODE_STYLE = "island_sound_mode_style"
+        const val ISLAND_SOUND_MODE_STYLE_MINIMAL = "minimal"
+        const val ISLAND_SOUND_MODE_STYLE_COMPACT = "compact"
         const val KEY_ISLAND_SHOW_ALARM = "island_show_alarm"
         const val KEY_ISLAND_TIME_BATTERY_LAUNCHER_ONLY = "island_time_battery_launcher_only"
         const val KEY_ISLAND_CALENDAR_LAUNCHER_ONLY = "island_calendar_launcher_only"
@@ -1276,6 +1279,10 @@ class IslandSettings(
 
     fun isIslandSoundModeKeepIconEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, true)
     fun setIslandSoundModeKeepIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, enabled)
+
+    fun getIslandSoundModeStyle(): String =
+        getString(KEY_ISLAND_SOUND_MODE_STYLE, null)?.takeIf { it == ISLAND_SOUND_MODE_STYLE_MINIMAL } ?: ISLAND_SOUND_MODE_STYLE_COMPACT
+    fun setIslandSoundModeStyle(style: String) = putString(KEY_ISLAND_SOUND_MODE_STYLE, style)
 
     fun isIslandShowAlarmEnabled(): Boolean = getBoolean(KEY_ISLAND_SHOW_ALARM, false)
     fun setIslandShowAlarmEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SHOW_ALARM, enabled)
