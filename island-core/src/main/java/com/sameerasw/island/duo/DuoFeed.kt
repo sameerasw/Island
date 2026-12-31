@@ -290,13 +290,14 @@ internal class DuoFeed(
             metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
             metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
         ).joinToString("_")
-        if (key == artKey && art != null) return
+        val isNew = key != artKey || art == null
         artKey = key
         scope.launch {
             val loaded = withContext(Dispatchers.IO) {
-                MediaSessionSource.artwork(context, metadata) ?: MediaSessionSource.appIcon(context, controller.packageName)
+                MediaSessionSource.embeddedArtwork(metadata)
+                    ?: if (isNew) MediaSessionSource.artwork(context, metadata) ?: MediaSessionSource.appIcon(context, controller.packageName) else null
             }
-            if (artKey == key) art = loaded
+            if (artKey == key && loaded != null) art = loaded
         }
     }
 

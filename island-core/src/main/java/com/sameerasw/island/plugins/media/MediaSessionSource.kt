@@ -218,10 +218,16 @@ class MediaSessionSource(
             null
         }
 
+        fun embeddedArtwork(metadata: MediaMetadata?): Bitmap? =
+            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+
+        fun sameArtwork(first: Bitmap?, second: Bitmap?): Boolean =
+            first === second || (first != null && second != null && first.sameAs(second))
+
         fun artwork(context: Context, metadata: MediaMetadata?): Bitmap? {
-            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)?.let { return it }
-            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.let { return it }
-            metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)?.let { return it }
+            embeddedArtwork(metadata)?.let { return it }
             val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
             val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
             if (!title.isNullOrBlank()) {
