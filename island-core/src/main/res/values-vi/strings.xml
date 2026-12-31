@@ -525,4 +525,5 @@
     <string name="diy_action_take_screenshot">Chụp ảnh màn hình</string>
     <string name="diy_action_open_app">Mở ứng dụng</string>
     <string name="island_close_bounce_title">Bounce when closing</string>
+    <string name="island_battery_charging_theme_title">Theme island while charging</string>
 </resources>

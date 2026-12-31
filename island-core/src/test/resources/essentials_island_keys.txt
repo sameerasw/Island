@@ -24,6 +24,7 @@ island_battery_peek_alerts
 island_battery_percentage
 island_battery_percentage_conditional
 island_battery_status_icon
+island_battery_charging_theme
 island_battery_style
 island_bond_edge
 island_bond_keep_gap

@@ -481,4 +481,5 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="diy_action_take_screenshot">Take Screenshot</string>
     <string name="diy_action_open_app">Open App</string>
     <string name="island_close_bounce_title">Bounce when closing</string>
+    <string name="island_battery_charging_theme_title">Theme island while charging</string>
 </resources>

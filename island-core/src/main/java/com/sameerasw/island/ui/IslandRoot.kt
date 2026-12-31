@@ -112,6 +112,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.state.IslandChargingAccent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
@@ -214,8 +215,9 @@ fun IslandRoot(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val iconBase = if (targetSpec.iconMaterialYou) primary else Color.White
+    val chargingAccent by IslandChargingAccent.color.collectAsState()
     fun iconFor(accent: Color?): Color =
-        readableOnDark(if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
+        readableOnDark(chargingAccent ?: if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
     val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
         ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
     if (IslandColorBridge.enabled) {

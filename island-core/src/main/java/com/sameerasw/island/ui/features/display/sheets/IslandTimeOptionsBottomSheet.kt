@@ -261,6 +261,16 @@ fun IslandBatteryOptions(
                         viewModel.setIslandBatteryStatusIcon(checked)
                     },
                 )
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_invert_colors_24,
+                    title = stringResource(R.string.island_battery_charging_theme_title),
+                    modifier = Modifier.link("battery_charging_theme"),
+                    isChecked = viewModel.isIslandBatteryChargingTheme.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandBatteryChargingTheme(checked)
+                    },
+                )
             }
         }
 
