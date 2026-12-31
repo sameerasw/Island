@@ -354,3 +354,4 @@ island_live_updates_selected_apps
 island_motion_blur
 island_notif_filter_categories
 island_notif_filter_mode
+island_notif_bubble_gesture
