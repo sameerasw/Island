@@ -156,6 +156,8 @@ import com.sameerasw.island.state.IslandItemsState
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
 import com.sameerasw.island.plugins.timebattery.readBatteryStatus
+import android.bluetooth.BluetoothAdapter
+import com.sameerasw.island.utils.BatteryPages
 import com.sameerasw.island.utils.CalendarEventUtil
 import com.sameerasw.island.utils.charging.ChargingAssistantNotice
 import com.sameerasw.island.plugins.sendPendingIntent
@@ -747,11 +749,14 @@ private fun BriefOverview(
                                 val mac = macEntry?.takeIf { device.key == BluetoothDeviceOrder.MAC }
                                 if (mac != null) {
                                     onItemClick(mac)
+                                } else if (BluetoothAdapter.checkBluetoothAddress(device.key)) {
+                                    scope.collapse()
+                                    BatteryPages.openBluetoothDevice(context, device.key)
                                 } else {
                                     scope.collapse()
-                                    runCatching {
-                                        context.startActivity(IslandHost.current.extras.batteryDetails(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }
+                                    val page = BatteryPages.essentials(context)?.takeIf { timeSettings.isIslandBatteryEssentialsPageEnabled() }
+                                        ?: IslandHost.current.extras.batteryDetails(context)
+                                    runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 }
                             },
                             modifier = Modifier.padding(horizontal = blockPadding),

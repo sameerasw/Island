@@ -228,6 +228,7 @@ class IslandSettings(
         const val KEY_ISLAND_BATTERY_PERCENTAGE_CONDITIONAL = "island_battery_percentage_conditional"
         const val KEY_ISLAND_BATTERY_STATUS_ICON = "island_battery_status_icon"
         const val KEY_ISLAND_BATTERY_CHARGING_THEME = "island_battery_charging_theme"
+        const val KEY_ISLAND_BATTERY_ESSENTIALS_PAGE = "island_battery_essentials_page"
         const val KEY_ISLAND_BATTERY_ICON_CONDITIONAL = "island_battery_icon_conditional"
         const val KEY_ISLAND_BATTERY_ONLY_LOW = "island_battery_only_low"
         const val KEY_ISLAND_BATTERY_PEEK_ALERTS = "island_battery_peek_alerts"
@@ -1132,6 +1133,8 @@ class IslandSettings(
     fun setIslandBatteryStatusIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_STATUS_ICON, enabled)
     fun isIslandBatteryChargingThemeEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_CHARGING_THEME, false)
     fun setIslandBatteryChargingThemeEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_CHARGING_THEME, enabled)
+    fun isIslandBatteryEssentialsPageEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_ESSENTIALS_PAGE, false)
+    fun setIslandBatteryEssentialsPageEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_ESSENTIALS_PAGE, enabled)
     fun isIslandBatteryPercentageConditional(): Boolean = getBoolean(KEY_ISLAND_BATTERY_PERCENTAGE_CONDITIONAL, false)
 
     fun isIslandBatteryOnlyLowEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_ONLY_LOW, false)

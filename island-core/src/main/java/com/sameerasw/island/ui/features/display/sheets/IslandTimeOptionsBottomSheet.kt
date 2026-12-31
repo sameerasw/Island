@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display.sheets
 
+import com.sameerasw.island.utils.BatteryPages
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -271,6 +272,19 @@ fun IslandBatteryOptions(
                         viewModel.setIslandBatteryChargingTheme(checked)
                     },
                 )
+                val context = LocalContext.current
+                if (remember { BatteryPages.essentials(context) != null }) {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_battery_charging_60_24,
+                        title = stringResource(R.string.island_battery_essentials_page_title),
+                        modifier = Modifier.link("battery_essentials_page"),
+                        isChecked = viewModel.isIslandBatteryEssentialsPage.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandBatteryEssentialsPage(checked)
+                        },
+                    )
+                }
             }
         }
 

@@ -356,4 +356,5 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="diy_action_open_app">Open App</string>
     <string name="island_close_bounce_title">Bounce when closing</string>
     <string name="island_battery_charging_theme_title">Theme island while charging</string>
+    <string name="island_battery_essentials_page_title">Use Essentials battery page</string>
 </resources>
