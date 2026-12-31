@@ -1,5 +1,6 @@
 package com.sameerasw.island.plugins.notifications
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.sameerasw.island.utils.AppBubble
 import android.os.Process
@@ -1110,7 +1111,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun openAsBubble(alert: ActiveNotificationAlert) {
         ctx?.scope?.launch {
-            if (!AppBubble.open(context, alert.packageName)) openAlert(alert)
+            // The notification's intent follows once the app's task is in the bubble, so it lands there
+            if (AppBubble.open(context, alert.packageName)) delay(BUBBLE_SETTLE_MS)
+            openAlert(alert)
         }
     }
 
@@ -1375,6 +1378,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         private const val MAX_QUEUE = 20
         private const val HUB_MAX_QUEUE = 200
         private const val AUTO_CELL_ICONS = 4
+        private const val BUBBLE_SETTLE_MS = 600L
         private const val SHADE_COLLAPSE_COUNT = 3
         private const val SHADE_SNOOZE_MS = 60 * 60_000L
         private const val COPIED_MS = 1_500L
