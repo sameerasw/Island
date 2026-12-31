@@ -9,7 +9,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,8 +33,7 @@ fun RollingText(text: String, modifier: Modifier = Modifier, style: TextStyle = 
     val direction = if (text.isRtlText()) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         val measurer = rememberTextMeasurer()
-        val resolvedStyle = LocalTextStyle.current.merge(style)
-        val line = measurer.measure(text, resolvedStyle, maxLines = 1, softWrap = false)
+        val line = measurer.measure(text, style, maxLines = 1, softWrap = false)
         Row(modifier.clipToBounds()) {
             text.forEachIndexed { index, char ->
                 key(text.length - index) {
