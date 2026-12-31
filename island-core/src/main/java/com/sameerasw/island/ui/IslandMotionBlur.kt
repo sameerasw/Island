@@ -24,8 +24,8 @@ internal class IslandMotionBlur {
     private val outgoingCache = BlurCache()
     private val surfaceCache = BlurCache()
 
-    fun contentEffect(density: Density): BlurEffect? =
-        contentCache.of(with(density) { (CONTENT_DP * content.value + SPEED_CONTENT_DP * speed).dp.toPx() })
+    fun contentEffect(density: Density, followSpeed: Boolean): BlurEffect? =
+        contentCache.of(with(density) { (CONTENT_DP * content.value + if (followSpeed) SPEED_CONTENT_DP * speed else 0f).dp.toPx() })
 
     fun outgoingEffect(density: Density): BlurEffect? =
         outgoingCache.of(with(density) { (CONTENT_DP * outgoing.value).dp.toPx() })
