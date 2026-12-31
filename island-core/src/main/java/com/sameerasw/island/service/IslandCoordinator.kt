@@ -1,5 +1,7 @@
 package com.sameerasw.island.service
 
+import android.view.Display
+import android.hardware.display.DisplayManager
 import com.sameerasw.island.plugins.swipehint.SwipeHintPlugin
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -190,7 +192,12 @@ class IslandCoordinator(
     private val spec = MutableStateFlow(IslandLayoutSpec())
     private val showRing = MutableStateFlow(false)
 
-    private var isScreenOff = false
+    // SCREEN_OFF only arrives once the always-on display has settled, and never if the service starts
+    // with the screen off, so the display is followed too
+    private var isScreenOff = service.getSystemService(PowerManager::class.java)?.isInteractive == false || isDisplayDozingOrOff()
+
+    // A screensaver keeps the display on without a SCREEN_OFF
+    private var isDreaming = false
     private var isLandscape = false
     private var colorRevision by mutableIntStateOf(0)
     private var isFullscreenApp = false
@@ -218,8 +225,8 @@ class IslandCoordinator(
         get() = isWindowSuppressed ||
             when (settings.getIslandShowWhen()) {
                 IslandSettings.ISLAND_SHOW_WHEN_ALWAYS -> false
-                IslandSettings.ISLAND_SHOW_WHEN_SCREEN_ON -> isScreenOff
-                else -> isScreenOff || keyguardManager?.isKeyguardLocked == true
+                IslandSettings.ISLAND_SHOW_WHEN_SCREEN_ON -> isScreenOff || isDreaming
+                else -> isScreenOff || isDreaming || keyguardManager?.isKeyguardLocked == true
             } ||
             (settings.isIslandHideOnShadeEnabled() && isShadeExpanded)
 
@@ -309,13 +316,53 @@ class IslandCoordinator(
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> isScreenOff = true
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> isScreenOff = false
+                Intent.ACTION_SCREEN_ON -> isScreenOff = isDisplayDozingOrOff()
+                Intent.ACTION_USER_PRESENT -> {
+                    isScreenOff = isDisplayDozingOrOff()
+                    isDreaming = false
+                }
+                Intent.ACTION_DREAMING_STARTED -> isDreaming = true
+                Intent.ACTION_DREAMING_STOPPED -> isDreaming = false
                 else -> return
             }
-            if (!running) return
-            applySuppression()
-            applyVisibilityRules()
-            plugins.forEach { it.onScreenStateChanged() }
+            onScreenStateChanged()
+        }
+    }
+
+    private fun onScreenStateChanged() {
+        if (!running) return
+        applySuppression()
+        applyVisibilityRules()
+        plugins.forEach { it.onScreenStateChanged() }
+    }
+
+    private fun isDisplayDozingOrOff(): Boolean =
+        when (service.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.state) {
+            Display.STATE_OFF, Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND -> true
+            else -> false
+        }
+
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId != Display.DEFAULT_DISPLAY) return
+            val off = isDisplayDozingOrOff()
+            if (off == isScreenOff) return
+            isScreenOff = off
+            onScreenStateChanged()
+        }
+    }
+
+    private fun registerDisplayListener() {
+        val displayManager = service.getSystemService(DisplayManager::class.java) ?: return
+        runCatching {
+            // From Android 16 state changes only reach listeners that ask for them
+            if (Build.VERSION.SDK_INT >= 36) {
+                displayManager.registerDisplayListener({ mainHandler.post(it) }, DisplayManager.EVENT_TYPE_DISPLAY_STATE, displayListener)
+            } else {
+                displayManager.registerDisplayListener(displayListener, mainHandler)
+            }
         }
     }
 
@@ -328,9 +375,12 @@ class IslandCoordinator(
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_DREAMING_STARTED)
+                addAction(Intent.ACTION_DREAMING_STOPPED)
             },
         )
         service.registerReceiver(powerSaveReceiver, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
+        registerDisplayListener()
         controller.fallbackTapKey = { BriefPlugin.ITEM_KEY.takeIf { settings.isIslandBriefEnabled() } }
         controller.opensOnExpandedTap = { it.key != BriefPlugin.ITEM_KEY && settings.isIslandTapToOpenExpandedEnabled() }
         controller.onStageChanged = { stage ->
@@ -472,7 +522,11 @@ class IslandCoordinator(
         }
     }
 
+    // Fired for every touch outside the island, whatever the island does with it
+    var onTouchOutside: (() -> Unit)? = null
+
     private fun onOutsideTouch() {
+        onTouchOutside?.invoke()
         if (!running || !settings.isIslandDismissOnOutsideEnabled()) return
         if (textInputActive) return
         if (settings.getIslandPreviewStage() == IslandSettings.ISLAND_PREVIEW_STAGE_EXPANDED) return
@@ -666,6 +720,7 @@ class IslandCoordinator(
             service.unregisterReceiver(powerSaveReceiver)
         } catch (_: Exception) {
         }
+        runCatching { service.getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener) }
         stop()
     }
 
