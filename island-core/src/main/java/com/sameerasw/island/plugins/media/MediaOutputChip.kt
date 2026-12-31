@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.ui.IslandHaptics
+import com.sameerasw.island.utils.BluetoothDeviceIcons
 
 private class OutputInfo(val name: String?, val onPhone: Boolean)
 
@@ -88,7 +89,13 @@ fun MediaOutputChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(if (output.onPhone) R.drawable.rounded_speaker_24 else R.drawable.rounded_headphones_24),
+            painterResource(
+                when {
+                    output.onPhone -> R.drawable.rounded_speaker_24
+                    output.name?.let(BluetoothDeviceIcons::isPixelBuds) == true -> R.drawable.rounded_pixel_buds_24
+                    else -> R.drawable.rounded_headphones_24
+                },
+            ),
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(18.dp),

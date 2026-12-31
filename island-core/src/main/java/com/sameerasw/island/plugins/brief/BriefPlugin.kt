@@ -1127,9 +1127,10 @@ private fun readDevices(context: Context): List<BriefDevice> {
     if (hasPermission && settings.isBluetoothDevicesEnabled()) {
         BluetoothBatteryUtils.getPairedDevicesBattery(context).forEach { device ->
             if (device.hasParts) {
-                device.left?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_left_24, it) }
-                device.right?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_right_24, it) }
-                device.case?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_case_24, it) }
+                val pixelBuds = BluetoothDeviceIcons.isPixelBuds(device.name)
+                device.left?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_left_24 else R.drawable.rounded_earbud_left_24, it) }
+                device.right?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_right_24 else R.drawable.rounded_earbud_right_24, it) }
+                device.case?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_case_24 else R.drawable.rounded_earbud_case_24, it) }
             } else {
                 devices += BriefDevice(device.address, BluetoothDeviceIcons.resolve(context, device.address, device.name), device.level)
             }
