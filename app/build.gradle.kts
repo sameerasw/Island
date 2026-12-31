@@ -100,21 +100,6 @@ android {
         buildConfigField("boolean", "DEV_BUILD", "false")
     }
 
-    flavorDimensions += "channel"
-    productFlavors {
-        create("standard") {
-            dimension = "channel"
-            isDefault = true
-        }
-
-        // Has its own id, so it installs next to the main app
-        create("beta") {
-            dimension = "channel"
-            applicationIdSuffix = ".beta"
-            versionNameSuffix = "-beta"
-        }
-    }
-
     buildTypes {
         debug {
             buildConfigField("boolean", "DEV_BUILD", "true")
