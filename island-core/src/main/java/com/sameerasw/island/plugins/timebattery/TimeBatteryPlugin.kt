@@ -20,6 +20,7 @@ import android.provider.AlarmClock
 import android.os.PowerManager
 import android.text.format.DateFormat
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
@@ -28,9 +29,12 @@ import com.sameerasw.island.state.IslandChargingAccent
 import com.sameerasw.island.utils.ClockLauncher
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.model.CompactPlacement
+import com.sameerasw.island.model.ExpandedContent
+import com.sameerasw.island.model.ExpandedSurfaceStyle
 import com.sameerasw.island.model.InteractionOverrides
 import com.sameerasw.island.model.IslandItem
 import com.sameerasw.island.model.IslandPriority
+import com.sameerasw.island.model.IslandStage
 import com.sameerasw.island.model.LineContent
 import com.sameerasw.island.model.OutlineEffect
 import com.sameerasw.island.model.PluginRequest
@@ -64,6 +68,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_BATTERY_ONLY_LOW,
         IslandSettings.KEY_ISLAND_BATTERY_ICON_CONDITIONAL,
         IslandSettings.KEY_ISLAND_BATTERY_PEEK_ALERTS,
+        IslandSettings.KEY_ISLAND_BATTERY_CHARGING_STYLE,
         IslandSettings.KEY_DUO_BATTERY_LOW_LEVEL,
         IslandSettings.KEY_DUO_BATTERY_CRITICAL_LEVEL,
         IslandSettings.KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED,
@@ -98,6 +103,13 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         render()
     }
 
+    // Set while the expanded charging card is wanted
+    private var chargingDetails: ChargingDetails? = null
+    private var chargingShown = false
+    private val endCharging = Runnable {
+        if (chargingShown) ctx?.request?.invoke(PluginRequest.Collapse(CHARGING_KEY)) else closeCharging()
+    }
+
     private enum class PeekReason { Charging, Saver, Low, Critical }
     private val clockTick = object : Runnable {
         override fun run() {
@@ -123,6 +135,10 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                         return
                     }
                     val plugged = charging || shielded
+                    if (!plugged && chargingDetails != null) ctx?.mainHandler?.run {
+                        removeCallbacks(endCharging)
+                        post(endCharging)
+                    }
                     val severity = severity()
                     if (!plugged && level >= 0 && severity > previousSeverity) {
                         if (severity == 2 && settings.getBoolean(IslandSettings.KEY_ISLAND_BATTERY_CRITICAL_ANIM, false)) {
@@ -178,6 +194,9 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         ctx?.mainHandler?.removeCallbacks(endPeek)
         ctx?.mainHandler?.removeCallbacks(endEffect)
         effect = null
+        ctx?.mainHandler?.removeCallbacks(endCharging)
+        chargingDetails = null
+        chargingShown = false
         ctx?.mainHandler?.removeCallbacks(clockTick)
         IslandChargingAccent.color.value = null
         if (registered) {
@@ -247,6 +266,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
     private fun peek(reason: PeekReason) {
         val c = ctx ?: return
         if (!settings.isIslandShowBatteryEnabled() || !settings.isIslandBatteryPeekAlertsEnabled()) return
+        if (reason == PeekReason.Charging && expandCharging()) return
         val duration = settings.getIslandPeekDurationMs()
         peekReason = reason
         peekUntil = System.currentTimeMillis() + duration
@@ -254,6 +274,41 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         c.mainHandler.removeCallbacks(endPeek)
         c.mainHandler.postDelayed(endPeek, duration)
         c.request(PluginRequest.Peek(BATTERY_KEY, duration))
+    }
+
+    private fun expandCharging(): Boolean {
+        val c = ctx ?: return false
+        if (settings.getIslandBatteryChargingStyle() != IslandSettings.ISLAND_CHARGING_STYLE_EXPANDED) return false
+        if (c.currentStage() == IslandStage.Expanded && !chargingShown) return false
+        if (settings.isIslandBriefEnabled() && settings.isIslandBriefOnly("battery")) return false
+        chargingDetails = readChargingDetails(context, settled = false) ?: return false
+        render()
+        c.request(PluginRequest.Expand(CHARGING_KEY))
+        scheduleChargingEnd()
+        return true
+    }
+
+    private fun scheduleChargingEnd() {
+        val handler = ctx?.mainHandler ?: return
+        handler.removeCallbacks(endCharging)
+        handler.postDelayed(endCharging, settings.getIslandPeekDurationMs().coerceAtLeast(CHARGING_MIN_MS))
+    }
+
+    private fun closeCharging() {
+        ctx?.mainHandler?.removeCallbacks(endCharging)
+        chargingDetails = null
+        render()
+    }
+
+    override fun onUserInteraction(focusedKey: String?) {
+        if (focusedKey == CHARGING_KEY && chargingDetails != null) scheduleChargingEnd()
+    }
+
+    override fun onFocusChanged(stage: IslandStage, focusedKey: String?) {
+        val here = stage == IslandStage.Expanded && focusedKey == CHARGING_KEY
+        val left = chargingShown && !here
+        chargingShown = here
+        if (left) closeCharging()
     }
 
     private fun peekLine(reason: PeekReason): Pair<String, Boolean> = when (reason) {
@@ -320,6 +375,12 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                 },
             ),
         )
+        val batteryIndicator: @Composable (Color) -> Unit = { color ->
+            when {
+                iconStyle -> BatteryGlyph(batteryLevel, color, showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
+                else -> BatteryRing(batteryLevel, color, showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
+            }
+        }
         val batteryItem = IslandItem(
             key = BATTERY_KEY,
             priority = IslandPriority.BATTERY,
@@ -330,15 +391,15 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
             outlineEffect = effect,
             companionOnly = settings.isIslandBatteryIconConditional() && stateColor == null && System.currentTimeMillis() >= peekUntil,
             compact = listOf(
-                CompactCell("battery") {
-                    when {
-                        iconStyle -> BatteryGlyph(batteryLevel, displayColor ?: islandAccent(), showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
-                        else -> BatteryRing(batteryLevel, displayColor ?: islandAccent(), showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
-                    }
-                },
+                CompactCell("battery") { batteryIndicator(displayColor ?: islandAccent()) },
             ),
             line = lineReason?.let { reason ->
                 val (label, showShield) = peekLine(reason)
+                val endSlot: (@Composable () -> Unit)? = if (showShield) {
+                    { IslandIcon(R.drawable.rounded_shield_filled_24, size = 18.dp, tint = islandAccent()) }
+                } else {
+                    null
+                }
                 LineContent(
                     icon = {
                         when {
@@ -348,20 +409,55 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                     },
                     start = "$batteryLevel%",
                     end = label,
-                    endSlot = if (showShield) {
-                        { IslandIcon(R.drawable.rounded_shield_filled_24, size = 18.dp, tint = islandAccent()) }
+                    endSlot = endSlot,
+                    peekCells = if (reason == PeekReason.Charging) {
+                        chargingPeekCells(
+                            style = settings.getIslandBatteryChargingStyle(),
+                            chips = settings.getIslandChipOverride(BATTERY_KEY) == true,
+                            inlinePeek = settings.isIslandInlinePeekEnabled(),
+                            level = batteryLevel,
+                            label = label,
+                            limited = isLimited,
+                            color = displayColor,
+                            endSlot = endSlot,
+                            battery = batteryIndicator,
+                        )
                     } else {
                         null
                     },
                 )
             },
         )
+        val chargingItem = chargingDetails?.let { details ->
+            IslandItem(
+                key = CHARGING_KEY,
+                priority = IslandPriority.BATTERY,
+                priorityGroup = "battery",
+                placement = CompactPlacement.Dynamic,
+                accent = displayColor,
+                outlineAccent = displayColor,
+                outlineEffect = effect,
+                compact = listOf(CompactCell(CHARGING_KEY) {}),
+                compactVisible = false,
+                // Solid black, so the camera never shows
+                expandedSurfaceStyle = ExpandedSurfaceStyle.Default,
+                expanded = ExpandedContent { scope -> ChargingExpanded(details, displayColor, scope) },
+                onOpen = ::openBatterySettings,
+            )
+        }
         val showBattery = showBatteryItem && batteryLevel >= 0 && (
             !settings.isIslandBatteryOnlyLowEnabled() ||
                 batteryLevel <= settings.getDuoBatteryLowLevel() ||
                 System.currentTimeMillis() < peekUntil
             )
-        publish(listOfNotNull(timeItem.takeIf { showTime }, batteryItem.takeIf { showBattery }))
+        publish(listOfNotNull(timeItem.takeIf { showTime }, batteryItem.takeIf { showBattery }, chargingItem.takeIf { showBatteryItem }))
+    }
+
+    private fun openBatterySettings() {
+        try {
+            context.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
     }
 
     private fun openClock() = ClockLauncher.open(context)
@@ -372,6 +468,8 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
 
     private companion object {
         const val BATTERY_KEY = "battery"
+        const val CHARGING_KEY = "battery.charging"
         const val EFFECT_MIN_MS = 3400L
+        const val CHARGING_MIN_MS = 6000L
     }
 }

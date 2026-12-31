@@ -236,6 +236,10 @@ class IslandSettings(
         const val KEY_ISLAND_BATTERY_ICON_CONDITIONAL = "island_battery_icon_conditional"
         const val KEY_ISLAND_BATTERY_ONLY_LOW = "island_battery_only_low"
         const val KEY_ISLAND_BATTERY_PEEK_ALERTS = "island_battery_peek_alerts"
+        const val KEY_ISLAND_BATTERY_CHARGING_STYLE = "island_battery_charging_style"
+        const val ISLAND_CHARGING_STYLE_MINIMAL = "minimal"
+        const val ISLAND_CHARGING_STYLE_COMPACT = "compact"
+        const val ISLAND_CHARGING_STYLE_EXPANDED = "expanded"
         const val KEY_ISLAND_DEVICES_BATTERY_ONLY_LOW = "island_devices_battery_only_low"
         const val KEY_ISLAND_EXPANDED_SCALE = "island_expanded_scale"
         const val KEY_ISLAND_CAROUSEL_SCALE = "island_carousel_scale"
@@ -1119,6 +1123,13 @@ class IslandSettings(
 
     fun isIslandBatteryPeekAlertsEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_PEEK_ALERTS, true)
     fun setIslandBatteryPeekAlertsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_PEEK_ALERTS, enabled)
+
+    fun getIslandBatteryChargingStyle(): String =
+        when (val style = getString(KEY_ISLAND_BATTERY_CHARGING_STYLE, null)) {
+            ISLAND_CHARGING_STYLE_MINIMAL, ISLAND_CHARGING_STYLE_EXPANDED -> style
+            else -> ISLAND_CHARGING_STYLE_COMPACT
+        }
+    fun setIslandBatteryChargingStyle(style: String) = putString(KEY_ISLAND_BATTERY_CHARGING_STYLE, style)
 
     fun getIslandBatteryStyle(): String =
         getString(KEY_ISLAND_BATTERY_STYLE, ISLAND_BATTERY_STYLE_RING) ?: ISLAND_BATTERY_STYLE_RING
