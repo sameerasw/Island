@@ -1180,12 +1180,16 @@ private fun IslandRootContent(
         }
     }
     val opened = stage == IslandStage.Expanded || stage == IslandStage.Line
-    SideEffect { if (opened && target.height > 0) openSize[0] = target }
+    SideEffect {
+        IslandMotion.opened = opened
+        if (opened && target.height > 0) openSize[0] = target
+    }
     LaunchedEffect(opened) {
         if (opened || openSize[0] == IntSize.Zero || stage != IslandStage.Compact) return@LaunchedEffect
         val open = openSize[0]
         val strength = collapseStrength()
         openSize[0] = IntSize.Zero
+        if (!IslandMotion.closeBounce) return@LaunchedEffect
         snapshotFlow {
             val floorHeight = compactSize.height.coerceAtLeast(minSurfaceHeight)
             val floorWidth = compactSize.width.coerceAtLeast(minSurfaceWidth)

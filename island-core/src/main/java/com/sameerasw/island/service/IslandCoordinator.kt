@@ -1021,6 +1021,7 @@ class IslandCoordinator(
         val iconCustomMode = settings.getString(IslandSettings.KEY_ISLAND_ICON_COLOR_MODE, null) == IslandSettings.ISLAND_ICON_COLOR_CUSTOM
         val iconMaterialYou = settings.getBoolean(IslandSettings.KEY_ISLAND_ICON_MATERIAL_YOU, true)
         IslandMotion.speed = settings.getIslandAnimationSpeed().coerceIn(0.5f, 1.5f)
+        IslandMotion.closeBounce = settings.isIslandCloseBounceEnabled()
         syncSystemAnimationScale()
         spec.value = IslandLayoutSpec(
             cameraDiameter = (geo.diameter / density).dp,
@@ -1428,6 +1429,7 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_CAROUSEL_SCALE,
             IslandSettings.KEY_ISLAND_FONT_SCALE,
             IslandSettings.KEY_ISLAND_ANIMATION_SPEED,
+            IslandSettings.KEY_ISLAND_CLOSE_BOUNCE,
             IslandSettings.KEY_ISLAND_CAMERA_POSITION,
             IslandSettings.KEY_ISLAND_ORIENTATION_PROFILES,
             IslandSettings.KEY_ISLAND_HIDE_PORTRAIT,

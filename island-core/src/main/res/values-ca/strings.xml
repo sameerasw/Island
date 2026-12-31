@@ -378,4 +378,5 @@
     <string name="diy_action_screen_off">Screen Off</string>
     <string name="diy_action_take_screenshot">Take Screenshot</string>
     <string name="diy_action_open_app">Open App</string>
+    <string name="island_close_bounce_title">Bounce when closing</string>
 </resources>

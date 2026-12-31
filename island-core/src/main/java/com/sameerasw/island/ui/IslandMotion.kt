@@ -23,6 +23,14 @@ object IslandMotion {
     @Volatile
     var systemScale = 1f
 
+    @Volatile
+    var closeBounce = true
+
+    @Volatile
+    var opened = false
+
+    val settlesLiquid get() = !closeBounce && !opened
+
     fun scaled(ms: Int) = (ms / speed).toInt()
 
     fun wall(ms: Int) = (ms * systemScale / speed).toInt()
@@ -61,7 +69,7 @@ object IslandMotion {
     fun hideBubble(): FiniteAnimationSpec<Float> = motionSpring(Spring.DampingRatioNoBouncy, 220f)
     fun <T> showBubble(): FiniteAnimationSpec<T> = motionSpring(Spring.DampingRatioNoBouncy, 160f)
 
-    fun splitBubble(): FiniteAnimationSpec<Float> = motionSpring(0.72f, 150f * LIQUID_PACE * LIQUID_PACE)
+    fun splitBubble(): FiniteAnimationSpec<Float> = motionSpring(if (closeBounce) 0.72f else Spring.DampingRatioNoBouncy, 150f * LIQUID_PACE * LIQUID_PACE)
 
     private const val BUBBLE_POP_DELAY_MS_BASE = 75
     val BUBBLE_POP_DELAY_MS get() = wall(BUBBLE_POP_DELAY_MS_BASE)

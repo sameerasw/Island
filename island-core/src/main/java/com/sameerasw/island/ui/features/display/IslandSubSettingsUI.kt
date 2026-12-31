@@ -854,6 +854,17 @@ fun IslandVisualsSettingsUI(
                 valueFormatter = { "${(it * 100).toInt()}%" },
             )
 
+            IconToggleItem(
+                iconRes = R.drawable.rounded_motion_play_24,
+                title = stringResource(R.string.island_close_bounce_title),
+                modifier = Modifier.link("close_bounce"),
+                isChecked = viewModel.isIslandCloseBounce.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandCloseBounce(checked)
+                },
+            )
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_blur_on_24,

@@ -237,6 +237,7 @@ class IslandSettings(
         const val KEY_ISLAND_CALENDAR_MAX_HEIGHT = "island_calendar_max_height"
         const val KEY_ISLAND_FONT_SCALE = "island_font_scale"
         const val KEY_ISLAND_ANIMATION_SPEED = "island_animation_speed"
+        const val KEY_ISLAND_CLOSE_BOUNCE = "island_close_bounce"
         const val KEY_ISLAND_HIDE_IN_OWNER_APP = "island_hide_in_owner_app"
         const val KEY_ISLAND_HIDE_MEDIA_IN_OWNER_APP = "island_hide_media_in_owner_app"
         const val KEY_ISLAND_HIDE_ON_SHADE = "island_hide_on_shade"
@@ -1484,6 +1485,8 @@ class IslandSettings(
 
     fun getIslandAnimationSpeed(): Float = getFloat(KEY_ISLAND_ANIMATION_SPEED, 1f)
     fun setIslandAnimationSpeed(value: Float) = putFloat(KEY_ISLAND_ANIMATION_SPEED, value)
+    fun isIslandCloseBounceEnabled(): Boolean = getBoolean(KEY_ISLAND_CLOSE_BOUNCE, true)
+    fun setIslandCloseBounceEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_CLOSE_BOUNCE, enabled)
 
     fun getIslandFontScale(): Float = getDisplayFloat(KEY_ISLAND_FONT_SCALE, 1f)
     fun setIslandFontScale(value: Float) = putDisplayFloat(KEY_ISLAND_FONT_SCALE, value)

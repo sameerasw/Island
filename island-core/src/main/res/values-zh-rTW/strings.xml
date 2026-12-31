@@ -353,4 +353,5 @@
     <string name="diy_action_screen_off">關閉螢幕</string>
     <string name="diy_action_take_screenshot">截圖</string>
     <string name="diy_action_open_app">Open App</string>
+    <string name="island_close_bounce_title">Bounce when closing</string>
 </resources>

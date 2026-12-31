@@ -6,6 +6,7 @@ island_always_bond
 island_always_gestures
 island_always_gestures_portrait_only
 island_animation_speed
+island_close_bounce
 island_apps_expanded
 island_apps_seen
 island_attachments
