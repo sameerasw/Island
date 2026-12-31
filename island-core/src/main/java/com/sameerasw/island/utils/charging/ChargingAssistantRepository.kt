@@ -15,7 +15,18 @@ data class ChargingAssistantNotice(
     val text: String,
     val contentIntent: PendingIntent?,
     val actions: List<ChargingAssistantAction>,
-)
+    val isStatus: Boolean = false,
+) {
+    val percent: String? get() = PERCENT.find(text)?.value
+
+    val detail: String?
+        get() = percent?.let { text.substringBefore('\n').replaceFirst(it, "").trim(*DETAIL_TRIM).takeIf(String::isNotEmpty) }
+
+    private companion object {
+        val PERCENT = Regex("""\p{Nd}{1,3}\s?%|%\s?\p{Nd}{1,3}""")
+        val DETAIL_TRIM = charArrayOf(' ', '(', ')', '（', '）', '·', '-', '–', ',')
+    }
+}
 
 object ChargingAssistantRepository {
     private const val SYSTEM_UI = "com.android.systemui"
@@ -23,11 +34,18 @@ object ChargingAssistantRepository {
     // Nothing OS
     private const val CHANNEL_ID = "charging_assistant_channel_id"
 
+    // One UI
+    private const val SAMSUNG_STATUS_TAG = "charging_state"
+    private const val SAMSUNG_SUMMARY_TAG = "INSIGNIFICANT"
+
     private val _notice = MutableStateFlow<ChargingAssistantNotice?>(null)
     val notice: StateFlow<ChargingAssistantNotice?> = _notice.asStateFlow()
 
     fun isCandidate(sbn: StatusBarNotification): Boolean =
-        sbn.packageName == SYSTEM_UI && sbn.notification?.channelId == CHANNEL_ID
+        sbn.packageName == SYSTEM_UI && (sbn.notification?.channelId == CHANNEL_ID || sbn.tag == SAMSUNG_STATUS_TAG)
+
+    fun isHiddenAlert(sbn: StatusBarNotification): Boolean =
+        sbn.packageName == SYSTEM_UI && (sbn.tag == SAMSUNG_STATUS_TAG || sbn.tag == SAMSUNG_SUMMARY_TAG)
 
     fun onPosted(sbn: StatusBarNotification) {
         val notification = sbn.notification
@@ -47,6 +65,7 @@ object ChargingAssistantRepository {
                 val label = action.title?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 action.actionIntent?.let { ChargingAssistantAction(label, it) }
             },
+            isStatus = sbn.tag == SAMSUNG_STATUS_TAG,
         )
     }
 
