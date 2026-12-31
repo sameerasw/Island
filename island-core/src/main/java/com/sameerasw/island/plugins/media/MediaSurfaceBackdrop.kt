@@ -202,7 +202,7 @@ fun MediaSurface(
                             if (source != null) {
                                 val band = min(rect.height * 0.55f, MovingGlowBand.toPx())
                                 drawMovingGlow(
-                                    area = Rect(rect.left, rect.bottom - band, rect.right, rect.bottom),
+                                    bounds = Rect(rect.left, rect.bottom - band, rect.right, rect.bottom),
                                     color = accentColor,
                                     strength = (glowIntensity * tame).coerceIn(0f, 1.5f),
                                     glowSize = glowSize,
