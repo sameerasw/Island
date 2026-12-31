@@ -621,7 +621,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         scheduleProgressRefresh()
     }
 
-    fun feedSnoozedRemoved(sbn: StatusBarNotification) {
+    open fun feedSnoozedRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
         CallStateRepository.onCallNotificationRemoved(sbn.key)
         ChronometerRepository.onRemoved(sbn.key)
