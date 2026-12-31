@@ -1,5 +1,6 @@
 package com.sameerasw.island.service
 
+import com.sameerasw.island.plugins.swipehint.SwipeHintPlugin
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -180,6 +181,7 @@ class IslandCoordinator(
         StarlinkPlugin(),
         DevicesPlugin(),
         BriefPlugin(),
+        SwipeHintPlugin(),
         RemoteProvidersPlugin(),
     ) + IslandHost.current.extras.plugins()
 
@@ -393,6 +395,10 @@ class IslandCoordinator(
 
     private fun expandBrief() {
         if (controller.canExpand(BriefPlugin.ITEM_KEY)) controller.expand(BriefPlugin.ITEM_KEY) else rejections.tryEmit(Unit)
+    }
+
+    fun showSwipeHint(shown: Boolean, expandsApp: Boolean, proximity: Float) {
+        mainHandler.post { plugins.filterIsInstance<SwipeHintPlugin>().forEach { it.show(shown, expandsApp, proximity) } }
     }
 
     fun openBriefIfEnabled() {

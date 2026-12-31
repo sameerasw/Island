@@ -151,6 +151,10 @@ class IslandAccessibilityService : AccessibilityService() {
         coordinator?.openHub()
     }
 
+    fun showSwipeHint(shown: Boolean, expandsApp: Boolean, proximity: Float) {
+        coordinator?.showSwipeHint(shown, expandsApp, proximity)
+    }
+
     fun showDismissed() {
         coordinator?.showDismissed()
     }

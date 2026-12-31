@@ -88,6 +88,9 @@ object EssentialsBridge : SystemBridge {
 
         override fun showDismissed() = onMain { it.showDismissed() }
 
+        override fun showSwipeHint(shown: Boolean, expandsApp: Boolean, proximity: Float) =
+            onMain { it.showSwipeHint(shown, expandsApp, proximity) }
+
         override fun onStatusChanged(status: Bundle?) {
             mainHandler.post {
                 if (status != null) {
