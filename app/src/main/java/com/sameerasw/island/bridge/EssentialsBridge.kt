@@ -28,7 +28,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 object EssentialsBridge : SystemBridge {
     private const val TAG = "EssentialsBridge"
     private const val REBIND_DELAY_MS = 5_000L
-    private const val BETA_SUFFIX = ".beta"
 
     private data class IslandReport(val running: Boolean, val dismissible: Boolean, val dismissed: Boolean)
 
@@ -183,11 +182,8 @@ object EssentialsBridge : SystemBridge {
 
     private fun bridgeIntent(host: String) = Intent(IslandBridgeContract.ACTION_BIND).setPackage(host)
 
-    private fun hostPackage(): String? {
-        val beta = app.packageName.endsWith(BETA_SUFFIX)
-        return IslandBridgeContract.HOST_PACKAGES
-            .sortedByDescending { it.endsWith(BETA_SUFFIX) == beta }
-            .firstOrNull { app.packageManager.queryIntentServices(bridgeIntent(it), 0).isNotEmpty() }
+    private fun hostPackage(): String? = IslandBridgeContract.HOST_PACKAGES.firstOrNull {
+        app.packageManager.queryIntentServices(bridgeIntent(it), 0).isNotEmpty()
     }
 
     private fun handshake(bridge: IIslandBridge) {
