@@ -352,7 +352,7 @@ fun IslandPlacementSettingsUI(
                         HapticUtil.performUIHaptic(view)
                         viewModel.setIslandCutoutGap(it)
                     },
-                    valueRange = 0f..16f,
+                    valueRange = 0f..64f,
                     increment = 1f,
                     iconRes = R.drawable.rounded_arrows_outward_24,
                     valueFormatter = { "%.1f dp".format(it) },
