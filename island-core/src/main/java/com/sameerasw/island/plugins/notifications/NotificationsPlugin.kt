@@ -143,7 +143,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         currentAlert()?.let { seen.add(it.key) }
     }
 
-    private fun cycles(from: ActiveNotificationAlert, to: ActiveNotificationAlert) = from.hubOnly || !to.hubOnly
+    // Silent alerts left out of the island still sit in the list for the shade
+    private fun listed(alert: ActiveNotificationAlert) =
+        !alert.isSilent || alert.ongoing || !settings.isIslandNotifSkipSilentEnabled() || settings.isIslandNotifHubIncludeSilent()
+
+    private fun cycles(from: ActiveNotificationAlert, to: ActiveNotificationAlert) = listed(to) && (from.hubOnly || !to.hubOnly)
 
     private fun advanceCurrent() {
         if (alerts.size < 2) return
@@ -164,7 +168,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val start = currentIndex.coerceIn(0, alerts.size - 1)
         for (offset in 1 until alerts.size) {
             val index = (start + offset) % alerts.size
-            if (alerts[index].key !in seen) {
+            if (listed(alerts[index]) && alerts[index].key !in seen) {
                 currentIndex = index
                 markSeen()
                 return true
@@ -261,7 +265,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun renderUnlisted() {
-        val fresh = alerts.filter { it.timestamp > (openedWith[it.key] ?: Long.MIN_VALUE) }.sortedByDescending { it.timestamp }
+        val fresh = alerts.filter { listed(it) && it.timestamp > (openedWith[it.key] ?: Long.MIN_VALUE) }.sortedByDescending { it.timestamp }
         val newest = fresh.firstOrNull()
         if (newest == null) {
             publish(null)
@@ -787,7 +791,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     // Live updates and conversations always stand alone, everything else can fold into one entry per app
     private fun hubEntries(): List<HubEntry> {
         val shown = alerts
-            .filter { !it.isSilent || it.ongoing || !settings.isIslandNotifSkipSilentEnabled() || settings.isIslandNotifHubIncludeSilent() }
+            .filter(::listed)
             .sortedByDescending { it.timestamp }
         val entries = if (settings.isIslandNotifHubGroupByApps()) {
             val chats = settings.isIslandNotifHubPreferChatPictures()
@@ -812,7 +816,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun carouselOrder(): List<ActiveNotificationAlert> {
         if (!hub()) return alerts
         val ordered = hubEntries().flatMap { it.alerts }
-        return ordered + alerts.filter { a -> ordered.none { it === a } }
+        return ordered + alerts.filter { a -> listed(a) && ordered.none { it === a } }
     }
 
     private fun hubIconFor(entry: HubEntry): StackIcon {
@@ -921,6 +925,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         val index = alerts.indexOf(alert)
+        currentIndex = index
         val next = if (queueEnabled()) {
             alerts.drop(index + 1).firstOrNull { cycles(alert, it) } ?: alerts.take(index).lastOrNull { cycles(alert, it) }
         } else {
