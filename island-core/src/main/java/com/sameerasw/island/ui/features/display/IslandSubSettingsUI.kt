@@ -65,6 +65,7 @@ import com.sameerasw.island.ui.features.display.sheets.IslandBorderOutlineOption
 import com.sameerasw.island.ui.features.display.sheets.IslandGlowOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandMediaButtonsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandNotificationHubOptionsBottomSheet
+import com.sameerasw.island.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.island.ui.features.display.sheets.IslandPrefToggle
 import com.sameerasw.island.ui.features.display.sheets.IslandPulseShadowOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandShadowOptionsBottomSheet
@@ -1460,6 +1461,8 @@ fun IslandNotificationSettingsUI(
     viewModel: IslandViewModel,
     modifier: Modifier = Modifier,
 ) {
+    val bubbleBridge by SystemBridge.current.status.collectAsState()
+    val bubblesSupported = IslandBridgeContract.FEATURE_BUBBLES in bubbleBridge.features
     val context = LocalContext.current
     val view = LocalView.current
     var showFilterAppsSheet by remember { mutableStateOf(false) }
@@ -1576,6 +1579,25 @@ fun IslandNotificationSettingsUI(
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandNotifSkipSilent(checked)
                 },
+            )
+
+            var bubbleGesture by remember { mutableStateOf(IslandSettings(context).getIslandNotifBubbleGesture()) }
+            IslandModeDropdownItem(
+                iconRes = R.drawable.rounded_bubble_24,
+                title = stringResource(R.string.island_notif_bubble_open_title),
+                modifier = Modifier.link("notif_bubble_gesture"),
+                selected = bubbleGesture,
+                options = listOf(
+                    IslandSettings.ISLAND_NOTIF_BUBBLE_NEVER to stringResource(R.string.island_notif_bubble_open_never),
+                    IslandSettings.ISLAND_NOTIF_BUBBLE_LONG_PRESS to stringResource(R.string.duo_action_long_press_title),
+                    IslandSettings.ISLAND_NOTIF_BUBBLE_TAP to stringResource(R.string.duo_action_tap_title),
+                ),
+                onSelected = {
+                    bubbleGesture = it
+                    IslandSettings(context).setIslandNotifBubbleGesture(it)
+                },
+                enabled = bubblesSupported,
+                usesEssentials = bubblesSupported,
             )
 
             IconToggleItem(

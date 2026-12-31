@@ -457,6 +457,10 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"
+        const val KEY_ISLAND_NOTIF_BUBBLE_GESTURE = "island_notif_bubble_gesture"
+        const val ISLAND_NOTIF_BUBBLE_NEVER = "never"
+        const val ISLAND_NOTIF_BUBBLE_LONG_PRESS = "long_press"
+        const val ISLAND_NOTIF_BUBBLE_TAP = "tap"
         const val KEY_ISLAND_NOTIF_DISMISSAL_UNDO = "island_notif_dismissal_undo"
         const val KEY_ISLAND_NOTIF_DISMISS_ELASTICITY = "island_notif_dismiss_elasticity"
         const val KEY_ISLAND_NOTIF_PREVIEW_LINES = "island_notif_preview_lines"
@@ -1598,6 +1602,9 @@ class IslandSettings(
     fun isIslandNotifSummariesEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SUMMARIES, false)
     fun setIslandNotifSummariesEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SUMMARIES, enabled)
 
+    fun getIslandNotifBubbleGesture(): String =
+        getString(KEY_ISLAND_NOTIF_BUBBLE_GESTURE, ISLAND_NOTIF_BUBBLE_NEVER) ?: ISLAND_NOTIF_BUBBLE_NEVER
+    fun setIslandNotifBubbleGesture(gesture: String) = putString(KEY_ISLAND_NOTIF_BUBBLE_GESTURE, gesture)
     fun isIslandNotifTapToExpandEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_TAP_TO_EXPAND, false)
     fun setIslandNotifTapToExpandEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_TAP_TO_EXPAND, enabled)
 

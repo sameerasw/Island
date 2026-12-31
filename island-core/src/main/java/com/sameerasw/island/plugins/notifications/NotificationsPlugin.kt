@@ -1,5 +1,8 @@
 package com.sameerasw.island.plugins.notifications
 
+import kotlinx.coroutines.launch
+import com.sameerasw.island.utils.AppBubble
+import android.os.Process
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.Context
@@ -65,6 +68,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_THEMED_APP_ICONS,
         IslandSettings.KEY_ISLAND_NOTIF_QUEUE,
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
+        IslandSettings.KEY_ISLAND_NOTIF_BUBBLE_GESTURE,
         IslandSettings.KEY_ISLAND_NOTIF_SHOW_TIME,
         IslandSettings.KEY_ISLAND_NOTIF_FOLLOW_DND,
         IslandSettings.KEY_ISLAND_NOTIF_FILTER_APPS,
@@ -1084,9 +1088,30 @@ class NotificationsPlugin : BaseIslandPlugin() {
             onOpen = {
                 openAlert(alert)
             },
+            interactions = bubbleInteractions(alert),
             sourcePackage = alert.packageName,
             contentId = alert.key,
         )
+    }
+
+    // The bubble command only reaches the current user's apps
+    private fun bubbleInteractions(alert: ActiveNotificationAlert): InteractionOverrides {
+        val gesture = settings.getIslandNotifBubbleGesture()
+        val ownUser = alert.contentIntent?.creatorUserHandle.let { it == null || it == Process.myUserHandle() }
+        if (gesture == IslandSettings.ISLAND_NOTIF_BUBBLE_NEVER || !ownUser || !AppBubble.isAvailable(context)) {
+            return InteractionOverrides.Default
+        }
+        return when (gesture) {
+            IslandSettings.ISLAND_NOTIF_BUBBLE_LONG_PRESS -> InteractionOverrides(onLongPress = { openAsBubble(alert) })
+            IslandSettings.ISLAND_NOTIF_BUBBLE_TAP -> InteractionOverrides(onExpandedTap = { openAsBubble(alert); true })
+            else -> InteractionOverrides.Default
+        }
+    }
+
+    private fun openAsBubble(alert: ActiveNotificationAlert) {
+        ctx?.scope?.launch {
+            if (!AppBubble.open(context, alert.packageName)) openAlert(alert)
+        }
     }
 
     private fun dismissAlert(alert: ActiveNotificationAlert) {
