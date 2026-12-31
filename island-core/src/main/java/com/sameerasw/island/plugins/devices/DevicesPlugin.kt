@@ -284,6 +284,7 @@ class DevicesPlugin : BaseIslandPlugin() {
             null
         }
         return when {
+            BluetoothDeviceIcons.isPixelBuds(name) -> R.drawable.rounded_pixel_buds_24
             name.contains("watch", true) || name.contains("gear", true) || name.contains("fit", true) ||
                 major == BluetoothClass.Device.Major.WEARABLE -> R.drawable.rounded_watch_24
             name.contains("bud", true) || name.contains("pod", true) || name.contains("head", true) ||

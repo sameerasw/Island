@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.state.IslandChargingAccent
 import com.sameerasw.island.utils.ClockLauncher
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.model.CompactPlacement
@@ -59,6 +60,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_BATTERY_PERCENTAGE,
         IslandSettings.KEY_ISLAND_BATTERY_PERCENTAGE_CONDITIONAL,
         IslandSettings.KEY_ISLAND_BATTERY_STATUS_ICON,
+        IslandSettings.KEY_ISLAND_BATTERY_CHARGING_THEME,
         IslandSettings.KEY_ISLAND_BATTERY_ONLY_LOW,
         IslandSettings.KEY_ISLAND_BATTERY_ICON_CONDITIONAL,
         IslandSettings.KEY_ISLAND_BATTERY_PEEK_ALERTS,
@@ -177,6 +179,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         ctx?.mainHandler?.removeCallbacks(endEffect)
         effect = null
         ctx?.mainHandler?.removeCallbacks(clockTick)
+        IslandChargingAccent.color.value = null
         if (registered) {
             try {
                 context.unregisterReceiver(receiver)
@@ -264,6 +267,9 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         ctx ?: return
         val showTime = settings.isIslandShowTimeBatteryEnabled()
         val showBatteryItem = settings.isIslandShowBatteryEnabled()
+        IslandChargingAccent.color.value = (stateColor() ?: idleColor()).takeIf {
+            showBatteryItem && (charging || shielded) && settings.isIslandBatteryChargingThemeEnabled()
+        }
         if (!showTime && !showBatteryItem) {
             publish(emptyList())
             return

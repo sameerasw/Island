@@ -57,6 +57,7 @@ class IslandLiveCard(
     val value: String,
     val label: String,
     val onClick: (() -> Unit)? = null,
+    val valueIcon: Int? = null,
 )
 
 class LineContent(

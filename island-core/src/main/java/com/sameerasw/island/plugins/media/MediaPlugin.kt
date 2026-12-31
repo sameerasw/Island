@@ -63,6 +63,7 @@ class MediaPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE,
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE_FILL_ART,
         IslandSettings.KEY_ISLAND_PREFER_STILL,
+        IslandSettings.KEY_ISLAND_NEVER_STILL,
         IslandSettings.KEY_ISLAND_STILL_HIDE_MEDIA_ICON,
     )
 
@@ -92,6 +93,8 @@ class MediaPlugin : BaseIslandPlugin() {
     private var sessions: List<MediaController> = emptyList()
     private val appIcons = HashMap<String, Bitmap?>()
     private var lastTrack: Track? = null
+    private var loadJob: Job? = null
+    private var refreshJob: Job? = null
     private val pausedGrace = Runnable {
         active = null
         track = null
@@ -156,10 +159,12 @@ class MediaPlugin : BaseIslandPlugin() {
             val key = "${playingController.packageName}_${title}_$artist"
             if (track?.key == key) {
                 render()
+                refreshArtwork(key, playingController)
                 return
             }
+            loadJob?.cancel()
             val isNewTrack = track != null
-            c.scope.launch {
+            loadJob = c.scope.launch {
                 var hadArt = true
                 val (art, accent) = withContext(Dispatchers.IO) {
                     val bmp = MediaSessionSource.artwork(context, metadata)
@@ -432,6 +437,24 @@ class MediaPlugin : BaseIslandPlugin() {
             canSkipForward = supportsAction(controller, PlaybackState.ACTION_SKIP_TO_NEXT),
             packageName = t.packageName,
         )
+    }
+
+    // Players often publish a new title while the previous cover is still attached
+    private fun refreshArtwork(key: String, controller: MediaController) {
+        val scope = ctx?.scope ?: return
+        refreshJob?.cancel()
+        refreshJob = scope.launch {
+            val shown = track?.takeIf { it.key == key }?.artwork
+            val (art, accent) = withContext(Dispatchers.IO) {
+                val fresh = MediaSessionSource.embeddedArtwork(controller.metadata)
+                    ?.takeUnless { MediaSessionSource.sameArtwork(it, shown) }
+                fresh to fresh?.let { accentFrom(it) }
+            }
+            if (art == null || track?.key != key || active?.sessionToken != controller.sessionToken) return@launch
+            track = track?.copy(artwork = art, accent = accent)
+            lastTrack = track
+            render()
+        }
     }
 
     private suspend fun retryArtwork(key: String, controller: MediaController) {

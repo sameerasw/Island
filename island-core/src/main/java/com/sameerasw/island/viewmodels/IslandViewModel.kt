@@ -217,6 +217,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandBatteryPercentageEnabled = mutableStateOf(false)
     val isIslandBatteryPercentageConditional = mutableStateOf(false)
     val isIslandBatteryStatusIcon = mutableStateOf(false)
+    val isIslandBatteryChargingTheme = mutableStateOf(false)
+    val isIslandBatteryEssentialsPage = mutableStateOf(false)
     val isIslandBatteryIconConditional = mutableStateOf(false)
     val isIslandBatteryOnlyLow = mutableStateOf(false)
     val isIslandDevicesBatteryOnlyLow = mutableStateOf(false)
@@ -431,6 +433,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandBatteryPercentageEnabled.value = settings.isIslandBatteryPercentageEnabled()
         isIslandBatteryPercentageConditional.value = settings.isIslandBatteryPercentageConditional()
         isIslandBatteryStatusIcon.value = settings.isIslandBatteryStatusIconEnabled()
+        isIslandBatteryChargingTheme.value = settings.isIslandBatteryChargingThemeEnabled()
+        isIslandBatteryEssentialsPage.value = settings.isIslandBatteryEssentialsPageEnabled()
         isIslandBatteryIconConditional.value = settings.isIslandBatteryIconConditional()
         isIslandBatteryOnlyLow.value = settings.isIslandBatteryOnlyLowEnabled()
         isIslandDevicesBatteryOnlyLow.value = settings.isIslandDevicesBatteryOnlyLowEnabled()
@@ -1482,6 +1486,16 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandBatteryIconConditional(enabled: Boolean) {
         isIslandBatteryIconConditional.value = enabled
         settings.setIslandBatteryIconConditional(enabled)
+    }
+
+    fun setIslandBatteryEssentialsPage(enabled: Boolean) {
+        isIslandBatteryEssentialsPage.value = enabled
+        settings.setIslandBatteryEssentialsPageEnabled(enabled)
+    }
+
+    fun setIslandBatteryChargingTheme(enabled: Boolean) {
+        isIslandBatteryChargingTheme.value = enabled
+        settings.setIslandBatteryChargingThemeEnabled(enabled)
     }
 
     fun setIslandBatteryStatusIcon(enabled: Boolean) {

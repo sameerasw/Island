@@ -203,7 +203,8 @@ class CallPlugin : BaseIslandPlugin() {
     private fun usesPhone(snap: CallSnapshot): Boolean {
         if (!snap.fromTelephony) return false
         val hasOwn = snap.allActions.isNotEmpty() || snap.answerIntent != null || snap.endIntent != null
-        return !hasOwn || snap.packageName == null || isDefaultDialer(snap.packageName)
+        return !hasOwn || snap.packageName == null ||
+            CallStateRepository.isPhoneApp(snap.packageName, guarded<String?>(null) { context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage })
     }
 
     private fun phoneButtons(snap: CallSnapshot, ringing: Boolean, phone: PhoneCalls): List<CallButtonSpec> {

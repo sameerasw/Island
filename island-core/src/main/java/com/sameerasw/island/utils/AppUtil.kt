@@ -34,24 +34,35 @@ object AppUtil {
 
     suspend fun getInstalledApps(context: Context): List<NotificationApp> =
         withContext(Dispatchers.IO) {
-            val pm = context.packageManager
-            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            val launchable = context.packageManager
+                .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
                 .map { it.activityInfo.applicationInfo }
-                .distinctBy { it.packageName }
-                .filter { it.packageName != context.packageName }
-                .map { info ->
-                    NotificationApp(
-                        packageName = info.packageName,
-                        appName = pm.getApplicationLabel(info).toString(),
-                        isEnabled = false,
-                        icon = getLowQualityImageBitmap(context, info.packageName),
-                        isSystemApp = info.flags and ApplicationInfo.FLAG_SYSTEM != 0 &&
-                            info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0,
-                        lastUpdated = 0L,
-                    )
-                }
-                .sortedBy { it.appName.lowercase() }
+            toNotificationApps(context, launchable)
         }
+
+    suspend fun getAllApps(context: Context): List<NotificationApp> =
+        withContext(Dispatchers.IO) {
+            toNotificationApps(context, context.packageManager.getInstalledApplications(0))
+        }
+
+    private fun toNotificationApps(context: Context, apps: List<ApplicationInfo>): List<NotificationApp> {
+        val pm = context.packageManager
+        return apps
+            .distinctBy { it.packageName }
+            .filter { it.packageName != context.packageName }
+            .map { info ->
+                NotificationApp(
+                    packageName = info.packageName,
+                    appName = pm.getApplicationLabel(info).toString(),
+                    isEnabled = false,
+                    icon = getLowQualityImageBitmap(context, info.packageName),
+                    isSystemApp = info.flags and ApplicationInfo.FLAG_SYSTEM != 0 &&
+                        info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0,
+                    lastUpdated = 0L,
+                )
+            }
+            .sortedBy { it.appName.lowercase() }
+    }
 
     fun drawableToBitmap(drawable: Drawable, size: Int? = null, maxSize: Int = MAX_DRAWN_ICON): Bitmap {
         if (drawable is BitmapDrawable && size == null) return drawable.bitmap

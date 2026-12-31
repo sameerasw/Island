@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import com.sameerasw.island.model.IslandBeat
 import kotlin.math.PI
 import kotlin.math.exp
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.sin
@@ -64,7 +65,7 @@ internal fun rememberMovingGlowClock(animate: Boolean): State<Long> {
 }
 
 internal fun DrawScope.drawMovingGlow(
-    area: Rect,
+    bounds: Rect,
     color: Color,
     strength: Float,
     glowSize: Float,
@@ -73,6 +74,7 @@ internal fun DrawScope.drawMovingGlow(
     fromBottom: Boolean,
     hsv: FloatArray,
 ) {
+    val area = Rect(floor(bounds.left), floor(bounds.top), ceil(bounds.right), ceil(bounds.bottom))
     val w = area.width
     val h = area.height
     if (w <= 0f || h <= 0f || strength <= 0f) return
@@ -119,8 +121,8 @@ internal fun DrawScope.drawMovingGlow(
             startY = near,
             endY = far,
         ),
-        topLeft = area.topLeft,
-        size = area.size,
+        topLeft = area.inflate(1f).topLeft,
+        size = area.inflate(1f).size,
         blendMode = BlendMode.DstIn,
     )
     canvas.restoreToCount(layer)

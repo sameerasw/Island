@@ -357,4 +357,6 @@
     <string name="diy_action_take_screenshot">截屏</string>
     <string name="diy_action_open_app">打开应用</string>
     <string name="island_close_bounce_title">Bounce when closing</string>
+    <string name="island_battery_charging_theme_title">Theme island while charging</string>
+    <string name="island_battery_essentials_page_title">Use Essentials battery page</string>
 </resources>

@@ -156,7 +156,11 @@ import com.sameerasw.island.state.IslandItemsState
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
 import com.sameerasw.island.plugins.timebattery.readBatteryStatus
+import android.bluetooth.BluetoothAdapter
+import com.sameerasw.island.utils.BatteryPages
 import com.sameerasw.island.utils.CalendarEventUtil
+import com.sameerasw.island.utils.charging.ChargingAssistantNotice
+import com.sameerasw.island.plugins.sendPendingIntent
 import com.sameerasw.island.utils.charging.ChargingAssistantRepository
 import com.sameerasw.island.utils.UpcomingCalendarEvent
 import kotlinx.coroutines.Dispatchers
@@ -539,10 +543,12 @@ private fun BriefOverview(
     val liveItems by IslandItemsState.live.collectAsState()
     val liveShown = BriefSections.LIVE in sections
     val liveSquare = (layout.shapes[BriefSections.LIVE] ?: IslandCardShape.SQUARE) == IslandCardShape.SQUARE
+    val chargingNotice by ChargingAssistantRepository.notice.collectAsState()
+    val chargingLive = chargingNotice?.takeIf { it.isStatus && liveShown && BriefSections.CHARGING in sections }
     val liveCards = if (!liveShown) {
         emptyList()
     } else {
-        liveItems.flatMap { item ->
+        listOfNotNull(chargingLive?.let { chargingLiveCard(it, context, scope) }) + liveItems.flatMap { item ->
             val open = { onItemClick(IslandItemEntry(item, true)) }
             item.liveCards.ifEmpty {
                 val line = item.line
@@ -556,7 +562,7 @@ private fun BriefOverview(
                         label = line?.start.orEmpty(),
                     ),
                 )
-            }.map { card -> IslandLiveCard(card.key, card.icon, card.value, card.label, card.onClick ?: open) }
+            }.map { card -> IslandLiveCard(card.key, card.icon, card.value, card.label, card.onClick ?: open, card.valueIcon) }
         }
     }
     val segments = remember(sections, cardsByPackage, layout.shapes) {
@@ -593,7 +599,6 @@ private fun BriefOverview(
     val airSyncCard = IslandPriorityEntries.providerId(AirSyncLink.PACKAGE) in sections
     val signal by IslandSignalState.current.collectAsState()
     val sound by IslandSoundState.current.collectAsState()
-    val chargingNotice by ChargingAssistantRepository.notice.collectAsState()
     val itemEntries = remember(allItemEntries, cardsByPackage) {
         val briefPackages = cardsByPackage.filterValues { it.isNotEmpty() }.keys
         allItemEntries.filter { entry -> !entry.shown && briefPackages.none { entry.item.key.startsWith("$it:") } }
@@ -744,18 +749,21 @@ private fun BriefOverview(
                                 val mac = macEntry?.takeIf { device.key == BluetoothDeviceOrder.MAC }
                                 if (mac != null) {
                                     onItemClick(mac)
+                                } else if (BluetoothAdapter.checkBluetoothAddress(device.key)) {
+                                    scope.collapse()
+                                    BatteryPages.openBluetoothDevice(context, device.key)
                                 } else {
                                     scope.collapse()
-                                    runCatching {
-                                        context.startActivity(IslandHost.current.extras.batteryDetails(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }
+                                    val page = BatteryPages.essentials(context)?.takeIf { timeSettings.isIslandBatteryEssentialsPageEnabled() }
+                                        ?: IslandHost.current.extras.batteryDetails(context)
+                                    runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 }
                             },
                             modifier = Modifier.padding(horizontal = blockPadding),
                         )
                     }
                 }
-                val chargingCard = chargingNotice?.let { notice ->
+                val chargingCard = chargingNotice?.takeUnless { it.isStatus && liveShown }?.let { notice ->
                     @Composable { modifier: Modifier -> BriefChargingSection(notice, accent, onOpened = { scope.collapse() }, modifier = modifier) }
                 }
                 val squareTiles = if (liveSquare) liveCards else emptyList()
@@ -859,6 +867,18 @@ private fun BriefOverview(
             }
         }
     }
+}
+
+private fun chargingLiveCard(notice: ChargingAssistantNotice, context: Context, scope: IslandExpandedScope): IslandLiveCard {
+    val percent = notice.percent
+    val title = notice.title.orEmpty()
+    return IslandLiveCard(
+        key = notice.key,
+        icon = { IslandIcon(R.drawable.rounded_battery_charging_60_24, islandAccent(), 24.dp) },
+        value = percent ?: notice.text.substringBefore('\n'),
+        label = notice.detail ?: title,
+        onClick = { if (sendPendingIntent(context, notice.contentIntent)) scope.collapse() },
+    )
 }
 
 @Composable
@@ -1107,9 +1127,10 @@ private fun readDevices(context: Context): List<BriefDevice> {
     if (hasPermission && settings.isBluetoothDevicesEnabled()) {
         BluetoothBatteryUtils.getPairedDevicesBattery(context).forEach { device ->
             if (device.hasParts) {
-                device.left?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_left_24, it) }
-                device.right?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_right_24, it) }
-                device.case?.let { devices += BriefDevice(device.address, R.drawable.rounded_earbud_case_24, it) }
+                val pixelBuds = BluetoothDeviceIcons.isPixelBuds(device.name)
+                device.left?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_left_24 else R.drawable.rounded_earbud_left_24, it) }
+                device.right?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_right_24 else R.drawable.rounded_earbud_right_24, it) }
+                device.case?.let { devices += BriefDevice(device.address, if (pixelBuds) R.drawable.rounded_pixel_buds_case_24 else R.drawable.rounded_earbud_case_24, it) }
             } else {
                 devices += BriefDevice(device.address, BluetoothDeviceIcons.resolve(context, device.address, device.name), device.level)
             }

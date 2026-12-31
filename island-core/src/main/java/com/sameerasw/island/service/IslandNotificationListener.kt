@@ -859,7 +859,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     ): Boolean {
         if (sbn.isOngoing && !((isOwnAlert(sbn) || essentialsAlertChoice(sbn) == true) && !hasProgress(sbn))) return false
         if (isHiddenOwn(sbn)) return false
-        if (isMediaNotification(sbn)) return false
+        if (isMediaNotification(sbn) || ChargingAssistantRepository.isHiddenAlert(sbn)) return false
 
         val notif = sbn.notification
         val isGroupSummary = (notif.flags and Notification.FLAG_GROUP_SUMMARY) != 0
@@ -979,7 +979,7 @@ open class IslandNotificationListener : NotificationListenerService() {
             sbn.notification.bubbleMetadata?.isNotificationSuppressed == true
 
     private fun isShownByDedicatedFeature(sbn: StatusBarNotification): Boolean {
-        if (isEssentialsDuplicate(sbn)) return true
+        if (isEssentialsDuplicate(sbn) || ChargingAssistantRepository.isHiddenAlert(sbn)) return true
         if (CallNotificationParser.isCall(sbn) && settings.isIslandShowCallsEnabled()) return true
         return sbn.isOngoing && settings.isIslandShowNavigationEnabled() && isNavigationNotification(sbn)
     }

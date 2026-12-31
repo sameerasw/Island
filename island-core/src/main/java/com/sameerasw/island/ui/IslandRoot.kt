@@ -112,6 +112,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.state.IslandChargingAccent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
@@ -214,8 +215,9 @@ fun IslandRoot(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val iconBase = if (targetSpec.iconMaterialYou) primary else Color.White
+    val chargingAccent by IslandChargingAccent.color.collectAsState()
     fun iconFor(accent: Color?): Color =
-        readableOnDark(if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
+        readableOnDark(chargingAccent ?: if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
     val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
         ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
     if (IslandColorBridge.enabled) {
@@ -627,7 +629,8 @@ private fun IslandRootContent(
             motionBlur.outgoing.snapTo(motionBlur.content.value)
         }
         val blurring = spec.motionBlur && handOver
-        motionBlur.content.snapTo(if (blurring) 1f else 0f)
+        val blurringIn = blurring && (growing || stage != IslandStage.Compact)
+        motionBlur.content.snapTo(if (blurringIn) 1f else 0f)
         // Shrinking content mirrors the outgoing layer: it rises from below while fading in, once that layer is mostly gone.
         contentMotion.snapTo(if (growing) -1f else 1f)
         contentAlpha.snapTo(0f)
@@ -642,7 +645,7 @@ private fun IslandRootContent(
         }
         lastKey = key
         launch { contentMotion.animateTo(0f, if (growing) IslandMotion.contentSpring() else IslandMotion.collapseFloat()) }
-        if (blurring) launch { motionBlur.content.animateTo(0f, IslandMotion.contentBlur()) }
+        if (blurringIn) launch { motionBlur.content.animateTo(0f, IslandMotion.contentBlur()) }
         contentAlpha.animateTo(1f, motionTween(durationMillis = if (blurring) 250 else if (growing) 200 else 160, delayMillis = if (handOver) 60 else 0))
     }
     // Net upward lift of the expanded surface: scale outset, capped so it never rises above the screen, minus the user offset.
@@ -2412,7 +2415,7 @@ private fun IslandRootContent(
                                 dismissOffset.value + wiggle.value
                             }
                             val m = contentMotion.value - if (previewing) collapse.value.coerceIn(0f, 1f) else 0f
-                            renderEffect = if (spec.motionBlur) motionBlur.contentEffect(this) else null
+                            renderEffect = if (spec.motionBlur) motionBlur.contentEffect(this, key.stage != IslandStage.Compact) else null
                             // Only shrink (growing entry, drag preview); rising in from below keeps its size.
                             val scale = 1f + contentScaleFor(key.stage, spec.bondFlatExpanded) * m.coerceAtMost(0f)
                             scaleX = scale
@@ -2455,7 +2458,7 @@ private fun IslandRootContent(
                             transformOrigin = TransformOrigin(contentOriginX, 0f)
                             renderEffect = when {
                                 !spec.motionBlur -> null
-                                pending -> motionBlur.contentEffect(this)
+                                pending -> motionBlur.contentEffect(this, layerKey.stage != IslandStage.Compact)
                                 else -> motionBlur.outgoingEffect(this)
                             }
                         }

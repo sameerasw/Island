@@ -352,7 +352,7 @@ fun IslandPlacementSettingsUI(
                         HapticUtil.performUIHaptic(view)
                         viewModel.setIslandCutoutGap(it)
                     },
-                    valueRange = 0f..16f,
+                    valueRange = 0f..64f,
                     increment = 1f,
                     iconRes = R.drawable.rounded_arrows_outward_24,
                     valueFormatter = { "%.1f dp".format(it) },
@@ -1036,20 +1036,38 @@ fun IslandVisualsSettingsUI(
                 cornerRadius = 24.dp,
             ) {
                 val stillSettings = remember { IslandSettings(context) }
-                var preferStill by remember { mutableStateOf(stillSettings.isIslandPreferStillEnabled()) }
+                var stillMode by remember { mutableStateOf(stillSettings.getIslandStillMode()) }
+                val stillLabels = mapOf(
+                    IslandSettings.ISLAND_STILL_AUTO to stringResource(R.string.label_auto),
+                    IslandSettings.ISLAND_STILL_OFF to stringResource(R.string.island_navigation_expand_off),
+                    IslandSettings.ISLAND_STILL_ALWAYS to stringResource(R.string.island_lock_mode_always),
+                )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_motion_photos_paused_24,
                     title = stringResource(R.string.island_prefer_still_title),
                     modifier = Modifier.link("prefer_still"),
-                    isChecked = preferStill,
-                    onCheckedChange = { checked ->
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        preferStill = checked
-                        stillSettings.setIslandPreferStillEnabled(checked)
+                    showToggle = false,
+                    onClick = { showPreferStillInfo = true },
+                    trailingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.rounded_info_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     },
-                    onInfoClick = { showPreferStillInfo = true },
                 )
-                if (preferStill) {
+                SegmentedPicker(
+                    items = stillLabels.keys.toList(),
+                    selectedItem = stillMode,
+                    onItemSelected = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        stillMode = it
+                        stillSettings.setIslandStillMode(it)
+                    },
+                    labelProvider = { stillLabels[it].orEmpty() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (stillMode == IslandSettings.ISLAND_STILL_ALWAYS) {
                     var hideMediaIcon by remember { mutableStateOf(stillSettings.isIslandStillHideMediaIconEnabled()) }
                     IconToggleItem(
                         iconRes = R.drawable.rounded_music_note_24,

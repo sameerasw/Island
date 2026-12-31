@@ -33,6 +33,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -167,9 +168,22 @@ fun IslandShadeLayer(spec: IslandLayoutSpec, windowTop: Dp, anchor: () -> Rect, 
 
     fun amount(): Float = absorb.value.coerceIn(0f, 1f)
     fun sheetTop(): Float = restSheetPx + travel().coerceAtLeast(0f)
+    val listTopPx = with(density) { (restTop - windowTop).toPx() }
+    val maxListPx = with(density) { MAX_LIST_WIDTH.toPx() }
+    val contentMarginPx = with(density) { SIDE_PADDING.toPx() }
+    var shelfHeight by remember { mutableIntStateOf(0) }
+    fun wrap(): Float = shadePhase(amount(), 0f, 0.15f)
+    fun sideInset(): Float = (size.width - maxListPx).coerceAtLeast(0f) / 2f * wrap()
+    fun contentBottom(): Float {
+        val info = listState.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull() ?: return size.height.toFloat()
+        val list = if (last.index == info.totalItemsCount - 1) last.offset + last.size else info.viewportSize.height
+        return listTopPx + travel().coerceAtLeast(0f) + list + shelfHeight + contentMarginPx
+    }
     fun frame(): ShadeWindowFrame {
-        val overhang = windowCornerPx * (1f - shadePhase(amount(), 0f, 0.15f))
-        val window = Rect(0f, sheetTop(), size.width.toFloat(), maxOf(sheetTop(), size.height + overhang))
+        val full = size.height + windowCornerPx * (1f - wrap())
+        val bottom = lerp(full, minOf(contentBottom(), full), wrap())
+        val window = Rect(sideInset(), sheetTop(), size.width - sideInset(), maxOf(sheetTop(), bottom))
         return shadeWindowFrame(window, windowCornerPx, island(), amount())
     }
 
@@ -251,7 +265,7 @@ fun IslandShadeLayer(spec: IslandLayoutSpec, windowTop: Dp, anchor: () -> Rect, 
                     .graphicsLayer {
                         val window = frame()
                         val ready = size.width > 0 && amount() > 0f
-                        val scale = if (ready) (window.bounds.width / size.width).coerceIn(0.1f, 1f) else 1f
+                        val scale = if (ready) (window.bounds.width / (size.width - sideInset() * 2f)).coerceIn(0.1f, 1f) else 1f
                         alpha = presence() * (1f - shadePhase(amount(), 0.3f, 0.7f))
                         scaleX = scale
                         scaleY = scale
@@ -307,6 +321,7 @@ fun IslandShadeLayer(spec: IslandLayoutSpec, windowTop: Dp, anchor: () -> Rect, 
                 }
                 Box(
                     Modifier
+                        .onSizeChanged { shelfHeight = it.height }
                         .layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints)
                             layout(placeable.width, (placeable.height * applied[0]).roundToInt()) { placeable.place(0, 0) }

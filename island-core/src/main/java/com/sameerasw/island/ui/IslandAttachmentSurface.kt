@@ -65,7 +65,7 @@ internal fun IslandAttachmentSurface(
                     if (strength <= 0f) return@onDrawBehind
                     val frame = movingGlowFrame(clock.value, beatState.value, positionState.value, animateState.value)
                     drawMovingGlow(
-                        area = Rect(0f, 0f, w, h),
+                        bounds = Rect(0f, 0f, w, h),
                         color = color,
                         strength = strength,
                         glowSize = spec.glowSize,
