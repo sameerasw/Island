@@ -89,14 +89,16 @@ internal fun shadeWindowFrame(window: Rect, startCorner: Float, island: Rect, ab
         absorb,
         floatArrayOf(window.top, window.top, island.bottom - island.height * 0.15f, island.center.y, island.center.y, island.center.y),
     )
+    val halved = window.top + window.height * 0.5f
+    val gathered = minOf(island.bottom + island.width * 1.1f, halved)
     val bottom = keyframes(
         absorb,
         floatArrayOf(
             window.bottom,
             window.top + window.height * 0.72f,
-            window.top + window.height * 0.5f,
-            island.bottom + island.width * 1.1f,
-            island.bottom + island.height * 0.55f,
+            halved,
+            gathered,
+            minOf(island.bottom + island.height * 0.55f, gathered),
             island.center.y,
         ),
     )
