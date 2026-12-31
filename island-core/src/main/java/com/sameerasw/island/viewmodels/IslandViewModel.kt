@@ -71,6 +71,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandExpandedRoundness = mutableFloatStateOf(24f)
     val islandFontScale = mutableFloatStateOf(1f)
     val islandAnimationSpeed = mutableFloatStateOf(1f)
+    val isIslandCloseBounce = mutableStateOf(true)
     val isIslandHideInOwnerApp = mutableStateOf(false)
     val isIslandHideMediaInOwnerApp = mutableStateOf(false)
     val isIslandHideOnShade = mutableStateOf(false)
@@ -287,6 +288,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandExpandedRoundness.floatValue = settings.getIslandExpandedRoundness()
         islandFontScale.floatValue = settings.getIslandFontScale()
         islandAnimationSpeed.floatValue = settings.getIslandAnimationSpeed()
+        isIslandCloseBounce.value = settings.isIslandCloseBounceEnabled()
         isIslandHideInOwnerApp.value = settings.isIslandHideInOwnerAppEnabled()
         isIslandHideMediaInOwnerApp.value = settings.isIslandHideMediaInOwnerAppEnabled()
         isIslandHideOnShade.value = settings.isIslandHideOnShadeEnabled()
@@ -1004,6 +1006,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandHideOnShade(enabled: Boolean) {
         isIslandHideOnShade.value = enabled
         settings.setIslandHideOnShadeEnabled(enabled)
+    }
+
+    fun setIslandCloseBounce(enabled: Boolean) {
+        isIslandCloseBounce.value = enabled
+        settings.setIslandCloseBounceEnabled(enabled)
     }
 
     fun setIslandAnimationSpeed(value: Float) {

@@ -109,7 +109,7 @@ class LiquidBody(private val spec: LiquidSpec, private val field: LiquidField? =
             targetX = 0f
             targetY = 0f
         }
-        val damping = 2f * spec.damping * sqrt(spec.stiffness)
+        val damping = 2f * (if (IslandMotion.settlesLiquid) 1f else spec.damping) * sqrt(spec.stiffness)
         val limit = spec.maxStretch * OVERSHOOT
         var remaining = dt
         while (remaining > 0f) {
