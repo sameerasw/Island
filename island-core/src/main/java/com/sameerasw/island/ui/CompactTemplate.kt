@@ -169,6 +169,9 @@ fun CompactTemplate(
     fun chipColorOf(itemKey: String): Color? =
         state.items[itemKey]?.takeIf { spec.chips && it.chip && !splitAcrossCamera }?.let { it.accent ?: iconColor ?: primary }
 
+    fun chipColorOf(entry: CellEntry): Color? =
+        if (entry.cell.chip) entry.cell.chipColor ?: iconColor ?: primary else chipColorOf(entry.itemKey)
+
     fun group(keys: List<String>, before: Boolean): List<SlotUnit> {
         val units = mutableListOf<MutableList<CellEntry>>()
         keys.forEach { k ->
@@ -182,7 +185,7 @@ fun CompactTemplate(
         }
         val ids = units.map { it[0].cell.key }
         return units.map {
-            SlotUnit(it[0].cell.key, it[0].itemKey, state.items[it[0].itemKey]?.effectivePriority ?: 0, before, it, chipColorOf(it[0].itemKey), ids)
+            SlotUnit(it[0].cell.key, it[0].itemKey, state.items[it[0].itemKey]?.effectivePriority ?: 0, before, it, chipColorOf(it[0]), ids)
         }
     }
 
@@ -284,6 +287,8 @@ fun CompactTemplate(
                                         .then(
                                             if (member.cell.key.endsWith(".art") || member.cell.key.endsWith(".avatar")) {
                                                 Modifier
+                                            } else if (member.cell.chip && !member.cell.edgePadded) {
+                                                Modifier.defaultMinSize(minWidth = (spec.cellSize - spec.contentGap).coerceAtLeast(0.dp))
                                             } else if (unit.itemKey in multiPart || unit.cells.size > 1) {
                                                 Modifier.padding(
                                                     start = if (memberIndex == 0) spec.contentGap * 2 / 3 else 0.dp,

@@ -135,6 +135,7 @@ object SharedSettingSchema {
                 "time_period" to choice("none", "am_pm"),
                 "battery_style" to choice("ring", "icon"),
                 "devices_battery_style" to choice("ring", "icon"),
+                "battery_charging_style" to choice("minimal", "compact", "expanded"),
                 "preview_stage" to choice("auto", "peek", "expanded"),
                 "call_show_mode" to choice("expanded", "peek", "compact"),
                 "notif_bubble_gesture" to choice("never", "long_press", "tap"),

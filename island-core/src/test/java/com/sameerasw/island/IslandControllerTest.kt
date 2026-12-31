@@ -90,6 +90,30 @@ class IslandControllerTest {
         assertEquals(IslandStage.Line, controller.state.value.stage)
     }
 
+    @Test fun ownPeekCellsPeekInlineEvenWhenInlinePeekIsOff() {
+        controller.inlinePeekEnabled = false
+        val alert = IslandItem(
+            key = "battery",
+            priority = 1,
+            placement = CompactPlacement.Pinned,
+            compact = listOf(CompactCell("battery") {}),
+            line = LineContent(
+                icon = {},
+                start = "30%",
+                end = "Charging",
+                peekCells = listOf(CompactCell("charging.icon", chip = true) {}, CompactCell("charging.level", chip = true) {}),
+            ),
+            inlinePeek = true,
+        )
+        controller.setItems("battery", listOf(alert))
+        controller.peek("battery", 1000)
+        val arrangement = controller.state.value.arrangement
+        assertEquals(IslandStage.Compact, stage)
+        assertEquals(listOf("charging.icon") to listOf("charging.level"), arrangement.before to arrangement.after)
+        scheduler.runAll()
+        assertEquals(setOf("battery"), controller.state.value.items.getValue("battery").compact.mapTo(HashSet()) { it.key })
+    }
+
     @Test fun inlinePeekWithAnEndSlotStaysWithinTheCellLimit() {
         val alert = IslandItem(
             key = "battery",
