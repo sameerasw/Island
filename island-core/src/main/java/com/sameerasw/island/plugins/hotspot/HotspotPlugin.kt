@@ -31,6 +31,7 @@ import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.model.CompactPlacement
 import com.sameerasw.island.model.IslandItem
+import com.sameerasw.island.model.IslandLiveCard
 import com.sameerasw.island.model.IslandPriority
 import com.sameerasw.island.model.LineContent
 import com.sameerasw.island.plugins.BaseIslandPlugin
@@ -132,10 +133,19 @@ class HotspotPlugin : BaseIslandPlugin() {
             return
         }
         val count = clients?.takeIf { it > 0 }
+        val usage = bytes?.let { Formatter.formatShortFileSize(context, it) }
         val end = listOfNotNull(
             count?.let { context.resources.getQuantityString(R.plurals.island_hotspot_clients, it, it) },
-            bytes?.let { Formatter.formatShortFileSize(context, it) },
+            usage,
         ).joinToString(" · ")
+        val title = context.getString(R.string.island_show_hotspot_title)
+        val card = IslandLiveCard(
+            key = KEY,
+            icon = { IslandIcon(R.drawable.rounded_wifi_tethering_24, tint = islandAccent()) },
+            value = count?.toString() ?: usage.orEmpty(),
+            label = listOfNotNull(title, usage.takeIf { count != null }).joinToString(" · "),
+            valueIcon = R.drawable.rounded_devices_24.takeIf { count != null },
+        )
         publish(
             IslandItem(
                 key = KEY,
@@ -147,9 +157,10 @@ class HotspotPlugin : BaseIslandPlugin() {
                 ),
                 line = LineContent(
                     icon = { IslandIcon(R.drawable.rounded_wifi_tethering_24, tint = islandAccent()) },
-                    start = context.getString(R.string.island_show_hotspot_title),
+                    start = title,
                     end = end,
                 ),
+                liveCards = listOf(card),
             )
         )
     }

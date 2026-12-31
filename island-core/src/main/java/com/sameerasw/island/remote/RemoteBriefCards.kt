@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
+import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.model.IslandLiveCard
 import com.sameerasw.island.ui.ScrollTickHaptics
 import com.sameerasw.island.ui.components.RollingText
@@ -222,7 +223,7 @@ private fun LiveSquare(tile: IslandLiveCard, modifier: Modifier) {
             .padding(14.dp),
     ) {
         Box(Modifier.fillMaxWidth().weight(1f)) { tile.icon() }
-        LiveValue(tile.value)
+        LiveValue(tile.value, tile.valueIcon)
         Text(
             text = tile.label,
             style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 14.sp),
@@ -248,7 +249,7 @@ fun LiveWideCards(tiles: List<IslandLiveCard>, modifier: Modifier = Modifier) {
             ) {
                 tile.icon()
                 Spacer(Modifier.width(12.dp))
-                LiveValue(tile.value)
+                LiveValue(tile.value, tile.valueIcon)
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = tile.label,
@@ -263,12 +264,18 @@ fun LiveWideCards(tiles: List<IslandLiveCard>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LiveValue(value: String) {
+private fun LiveValue(value: String, icon: Int? = null) {
     val style = IslandTextStyles.title.copy(fontSize = 28.sp)
-    if (value.isClockTime) {
-        RollingText(value, style = style)
-    } else {
-        Text(value, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (value.isClockTime) {
+            RollingText(value, style = style)
+        } else {
+            Text(value, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (icon != null) {
+            Spacer(Modifier.width(8.dp))
+            IslandIcon(icon, islandTextColor(), 28.dp)
+        }
     }
 }
 

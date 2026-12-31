@@ -562,7 +562,7 @@ private fun BriefOverview(
                         label = line?.start.orEmpty(),
                     ),
                 )
-            }.map { card -> IslandLiveCard(card.key, card.icon, card.value, card.label, card.onClick ?: open) }
+            }.map { card -> IslandLiveCard(card.key, card.icon, card.value, card.label, card.onClick ?: open, card.valueIcon) }
         }
     }
     val segments = remember(sections, cardsByPackage, layout.shapes) {
