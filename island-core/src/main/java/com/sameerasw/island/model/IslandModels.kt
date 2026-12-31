@@ -48,6 +48,8 @@ class CompactCell(
     // Shown only when this item is alone in a centred compact island, on the side opposite its cells.
     val soloOnly: Boolean = false,
     val edgePadded: Boolean = false,
+    val chip: Boolean = false,
+    val chipColor: Color? = null,
     val content: @Composable () -> Unit,
 )
 

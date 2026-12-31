@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display.sheets
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
@@ -53,6 +55,7 @@ fun IslandSoundModeOptionsBottomSheet(
                 spacing = 2.dp,
                 cornerRadius = 24.dp,
             ) {
+                SoundModeStylePicker(viewModel)
                 IconToggleItem(
                     iconRes = R.drawable.rounded_volume_up_24,
                     title = stringResource(R.string.island_sound_mode_keep_icon_title),
@@ -72,5 +75,33 @@ fun IslandSoundModeOptionsBottomSheet(
             }
             IslandVisibilityOptions("sound_mode")
         }
+    }
+}
+
+@Composable
+private fun SoundModeStylePicker(viewModel: IslandViewModel) {
+    val minimalLabel = stringResource(R.string.island_sound_mode_style_minimal)
+    val compactLabel = stringResource(R.string.island_sound_mode_style_compact)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .link("sound_mode_style")
+            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+            .padding(top = 12.dp),
+    ) {
+        TranslatableText(
+            stringResId = R.string.island_sound_mode_style_title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        SegmentedPicker(
+            items = listOf(IslandSettings.ISLAND_SOUND_MODE_STYLE_MINIMAL, IslandSettings.ISLAND_SOUND_MODE_STYLE_COMPACT),
+            selectedItem = viewModel.islandSoundModeStyle.value,
+            onItemSelected = viewModel::setIslandSoundModeStyle,
+            labelProvider = { if (it == IslandSettings.ISLAND_SOUND_MODE_STYLE_MINIMAL) minimalLabel else compactLabel },
+            title = R.string.island_sound_mode_style_title,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

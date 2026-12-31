@@ -95,6 +95,6 @@ jobs:
         if: success()
         with:
           name: island-debug-apk
-          path: Island/app/build/outputs/apk/debug/*.apk
+          path: Island/app/build/outputs/apk/*/debug/*.apk
           retention-days: 7
           if-no-files-found: warn

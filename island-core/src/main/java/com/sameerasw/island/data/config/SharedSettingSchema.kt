@@ -140,6 +140,7 @@ object SharedSettingSchema {
                 "call_show_mode" to choice("expanded", "peek", "compact"),
                 "notif_bubble_gesture" to choice("never", "long_press", "tap"),
                 "navigation_on_new" to choice("expand", "peek", "off"),
+                "sound_mode_style" to choice("minimal", "compact"),
                 "notif_peek_style" to choice("full", "compact", "minimal", "expanded"),
                 "notif_hub_order" to choice("dynamic", "priority", "recent"),
                 "notif_hub_overflow" to Choice(QueueOverflow.entries.map { it.name }.toSet()),
