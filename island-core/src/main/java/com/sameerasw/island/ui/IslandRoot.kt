@@ -1750,7 +1750,8 @@ private fun IslandRootContent(
             compactSize != IntSize.Zero -> compactSize
             else -> fallbackCompact
         }
-        val collapseEnd by animateIntSizeAsState(collapseEndTarget, IslandMotion.compactSize, label = "collapseEnd")
+        val resizedByBubble = stage == IslandStage.Compact && bubblesResizing
+        val collapseEnd by animateIntSizeAsState(collapseEndTarget, if (resizedByBubble) snap() else IslandMotion.compactSize, label = "collapseEnd")
         val sweepStep by rememberStepped { sweepAlpha.value }
         val outlineFade = (1f - bond) * (1f - sweepStep)
         val liveOutline = outlineFor(outlineFade)
@@ -1764,7 +1765,7 @@ private fun IslandRootContent(
         // Matches how the surface itself is centred, so content stays put while the width animates
         fun centeredX(space: Int, child: Int): Int = ((windowWidth - child) / 2f).roundToInt() - ((windowWidth - space) / 2f).roundToInt()
         fun compactFloorWidth(): Int =
-            if (collapse.value > 0f && previewCompactSize[0] > 0) previewCompactSize[0] else collapseEnd.width
+            if (collapse.value > 0f && previewCompactSize[0] > 0) previewCompactSize[0] else if (resizedByBubble) 0 else collapseEnd.width
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -1955,13 +1956,13 @@ private fun IslandRootContent(
                 .layout { measurable, constraints ->
                     val p = measurable.measure(constraints)
                     val floorW = if (stage == IslandStage.Compact) maxOf(minSurfaceWidth, compactFloorWidth()) else minSurfaceWidth
-                    val w = p.width.coerceAtLeast(floorW)
+                    val w = (if (resizedByBubble) growTarget[0] else p.width).coerceAtLeast(floorW)
                     val h = p.height.coerceAtLeast(minSurfaceHeight)
                     layout(w, h) { p.place(centeredX(w, p.width), 0) }
                 }
                 .animateContentSize(
                     animationSpec = when {
-                        IslandLiveResize.active || (stage == IslandStage.Compact && bubblesResizing) -> snap()
+                        IslandLiveResize.active || resizedByBubble -> snap()
                         stage == IslandStage.Expanded && focusedItem?.key == BriefPlugin.ITEM_KEY -> IslandMotion.sizeSteady
                         stage == IslandStage.Expanded || stage == IslandStage.Line -> IslandMotion.size
                         stage == IslandStage.Compact && compactSettled -> IslandMotion.compactSize
