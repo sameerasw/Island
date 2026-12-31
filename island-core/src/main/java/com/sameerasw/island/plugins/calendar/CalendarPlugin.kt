@@ -98,17 +98,22 @@ class CalendarPlugin : BaseIslandPlugin() {
         val now = System.currentTimeMillis()
         val hiddenKeys = pruneHidden(now)
         val (hidden, visible) = events.partition { eventKey(it) in hiddenKeys }
-        val shown = selection(visible, now)
+        val selected = selection(visible, now)
+        val grouped = selected.size > 1 && settings.getBoolean(IslandSettings.KEY_ISLAND_CALENDAR_ICON_ONLY, false)
+        val shown = if (grouped) {
+            listOf(groupItem(selected.take(MAX_GROUPED), now))
+        } else {
+            selected.take(MAX_EVENTS).map { item(it, now, hidden = false) }
+        }
         val parked = if (settings.isIslandBriefEnabled()) hidden.take(MAX_EVENTS) else emptyList()
-        publish(shown.map { item(it, now, hidden = false) } + parked.map { item(it, now, hidden = true) })
+        publish(shown + parked.map { item(it, now, hidden = true) })
     }
 
     private fun selection(events: List<UpcomingCalendarEvent>, now: Long): List<UpcomingCalendarEvent> {
         val (ongoing, upcoming) = events.partition { it.startTimeMillis <= now }
         val next = upcoming.firstOrNull()
         val nextGroup = next?.let { n -> upcoming.filter { it.startTimeMillis / 60_000L == n.startTimeMillis / 60_000L } }.orEmpty()
-        val shown = if (ongoing.isEmpty() || (next != null && isUrgent(next, now))) nextGroup else ongoing
-        return shown.take(MAX_EVENTS)
+        return if (ongoing.isEmpty() || (next != null && isUrgent(next, now))) nextGroup else ongoing
     }
 
     private fun isUrgent(e: UpcomingCalendarEvent, now: Long): Boolean {
@@ -170,6 +175,56 @@ class CalendarPlugin : BaseIslandPlugin() {
         )
     }
 
+    private fun groupItem(group: List<UpcomingCalendarEvent>, now: Long): IslandItem {
+        val first = group.first()
+        val full = CalendarEventUtil.formatRelativeTime(context, first.startTimeMillis, now)
+        val short = CalendarEventUtil.formatRelativeTimeCompact(first.startTimeMillis, now)
+        val count = group.size.toString()
+        val icons = settings.getIslandCalendarIcons()
+        val icon = group.map { icons[it.calendarId] }.distinct().singleOrNull()
+        val showGlow = settings.isIslandShowGlowEnabled()
+        val urgent = group.any { isUrgent(it, now) }
+        val titles = group.joinToString(" · ") { it.title }
+        val key = "$ITEM_KEY:group"
+        return IslandItem(
+            key = key,
+            priority = IslandPriority.CALENDAR,
+            priorityOverride = IslandPriority.CALENDAR_OVERRIDE.takeIf { urgent },
+            bypassLauncherOnly = urgent,
+            placement = CompactPlacement.Dynamic,
+            compact = listOf(
+                CompactCell("$key.icon") { CalendarGlyph(icon, size = 18.dp, tint = islandAccent()) },
+                CompactCell("$key.count", edgePadded = true) { RollingText(count) },
+            ),
+            line = LineContent(
+                icon = { CalendarGlyph(icon, size = 20.dp, tint = islandAccent()) },
+                start = titles,
+                end = full,
+            ),
+            expanded = ExpandedContent { scope ->
+                CalendarGroupExpanded(
+                    events = group,
+                    icons = icons,
+                    icon = icon,
+                    relative = full,
+                    countdown = short,
+                    showGlow = showGlow,
+                    onView = {
+                        openEvent(it)
+                        scope.collapse()
+                    },
+                    onHide = {
+                        group.forEach { setHidden(it, true) }
+                        scope.collapse()
+                    },
+                    scope = scope,
+                )
+            },
+            onOpen = { openEvent(first) },
+            chip = true,
+        )
+    }
+
     private fun eventKey(e: UpcomingCalendarEvent): String =
         "${if (e.eventId >= 0) e.eventId.toString() else e.title.hashCode().toString()}_${e.startTimeMillis}_${e.endTimeMillis}"
 
@@ -211,6 +266,7 @@ class CalendarPlugin : BaseIslandPlugin() {
         const val ITEM_KEY = "calendar"
         private const val POLL_MS = 60_000L
         private const val MAX_EVENTS = 3
+        private const val MAX_GROUPED = 6
         private const val QUERY_LIMIT = 20
     }
 }

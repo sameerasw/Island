@@ -14,6 +14,7 @@ import com.sameerasw.island.ui.SurfaceBackdrop
 import com.sameerasw.island.ui.components.cameraClearance
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,6 +134,95 @@ fun CalendarExpanded(
                                 ConnectedTextLabel(stringResource(if (it) R.string.island_action_show else R.string.island_action_hide))
                             }
                         },
+                    ),
+                )
+                ResizeHandle(resize, spec.expandedBottomPadding.coerceAtLeast(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun CalendarGroupExpanded(
+    events: List<UpcomingCalendarEvent>,
+    icons: Map<Long, String>,
+    icon: String?,
+    relative: String,
+    countdown: String,
+    showGlow: Boolean,
+    onView: (UpcomingCalendarEvent) -> Unit,
+    onHide: () -> Unit,
+    scope: IslandExpandedScope,
+) {
+    val spec = scope.spec
+    val context = LocalContext.current
+    val sidePadding = spec.expandedPadding + spec.expandedCorner * 0.35f
+    val accent = events.first().calendarColor?.let { Color(soften(it)) } ?: islandAccent()
+    val glowColor = spec.glowColor ?: accent
+    IslandSurfaceAccent(accent)
+    val timeSettings = remember { IslandSettings(context) }
+    val timeText = { millis: Long -> IslandTimeFormat.format(context, timeSettings, millis) }
+    val resize = scope.rememberExpandedResize(IslandSettings.KEY_ISLAND_CALENDAR_MAX_HEIGHT)
+
+    Box(propagateMinConstraints = true) {
+        if (!SurfaceBackdrop { Box(Modifier.fillMaxSize().accentGlow(glowColor, showGlow, scope.cameraClearance, spec.glowIntensity)) }) {
+            Box(Modifier.matchParentSize().accentGlow(glowColor, showGlow, scope.cameraClearance, spec.glowIntensity))
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().resizableCard(resize).padding(spec.expandedOutset),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f, fill = false)) {
+                Spacer(Modifier.height(spec.expandedTopPadding))
+                scope.CameraRow(
+                    title = relative,
+                    start = {
+                        Box(Modifier.size(spec.cellSize), contentAlignment = Alignment.Center) {
+                            CalendarGlyph(icon, size = 20.dp, tint = accent)
+                        }
+                    },
+                    end = { RollingText(countdown) },
+                )
+                Spacer(Modifier.height(4.dp))
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).clipToBounds().fillMaxWidth().padding(horizontal = sidePadding),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    events.forEach { event ->
+                        val color = event.calendarColor?.let { Color(soften(it)) } ?: accent
+                        val time = when {
+                            event.allDay -> stringResource(R.string.island_calendar_all_day)
+                            event.endTimeMillis > event.startTimeMillis ->
+                                "${timeText(event.startTimeMillis)} – ${timeText(event.endTimeMillis)}"
+                            else -> timeText(event.startTimeMillis)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onView(event) },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            CalendarGlyph(icons[event.calendarId], size = 18.dp, tint = color)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    event.title,
+                                    style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(time, style = IslandTextStyles.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+            Column {
+                Spacer(Modifier.height(14.dp))
+                ConnectedButtonRow(
+                    height = 36.dp,
+                    modifier = Modifier.padding(horizontal = sidePadding),
+                    container = Color.White.copy(alpha = 0.2f),
+                    items = listOf(
+                        ConnectedItem(onHide) { ConnectedTextLabel(stringResource(R.string.island_action_hide)) },
                     ),
                 )
                 ResizeHandle(resize, spec.expandedBottomPadding.coerceAtLeast(18.dp))
