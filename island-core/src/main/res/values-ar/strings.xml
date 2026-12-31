@@ -675,4 +675,6 @@
     <string name="island_battery_essentials_page_title">Use Essentials battery page</string>
     <string name="island_notif_bubble_open_title">Open in bubble with</string>
     <string name="island_notif_bubble_open_never">Never</string>
+    <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
+    <string name="island_swipe_hint_expand">Swipe here to expand</string>
 </resources>
