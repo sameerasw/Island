@@ -106,7 +106,7 @@ fun AppSelectionSheet(
             try {
                 val savedSelections = onLoadApps(context)
 
-                val allApps = AppUtil.getInstalledApps(context)
+                val allApps = AppUtil.getAllApps(context)
 
                 val enabledPackages = savedSelections.filter { it.isEnabled }.map { it.packageName }.toSet()
 
