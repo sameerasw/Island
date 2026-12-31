@@ -49,8 +49,10 @@ object CallStateRepository {
 
     // Only reported by hosts that provide PhoneCalls
     fun onCallStateChanged(context: Context, state: Int, number: String?) = worker.execute {
-        telephony = telephonySnapshot(context, state, number, telephony)
+        val previous = telephony
+        telephony = telephonySnapshot(context, state, number, previous)
         if (telephony == null) dropDialerNotificationCalls(context)
+        if (previous == null && telephony?.phase == CallPhase.Ringing) forgetRingingStarts()
         publish()
         resolveContact()
     }
@@ -98,6 +100,13 @@ object CallStateRepository {
         drop(notificationCalls.values.filter { it.packageName == dialer }.map { it.key })
     }
 
+    fun isPhoneApp(packageName: String?, defaultDialer: String?): Boolean =
+        packageName != null && (packageName == defaultDialer || packageName.endsWith(".incallui"))
+
+    private fun forgetRingingStarts() = notificationCalls.values
+        .filter { it.startedAt == null && isPhoneApp(it.packageName, telephony?.packageName) }
+        .forEach { activeSince.remove(it.key) }
+
     private fun drop(keys: List<String>) = keys.forEach {
         notificationCalls.remove(it)
         activeSince.remove(it)
@@ -109,7 +118,7 @@ object CallStateRepository {
         } catch (_: Exception) {
             null
         } ?: return@execute
-        if (!call.ringing) {
+        if (!call.ringing && !(telephony?.phase == CallPhase.Ringing && isPhoneApp(call.packageName, telephony?.packageName))) {
             val notified = call.startedAt
             if (notified != null) activeSince[call.key] = notified else activeSince.putIfAbsent(call.key, System.currentTimeMillis())
         }
@@ -148,13 +157,15 @@ object CallStateRepository {
     }
 
     private fun merge(call: NotificationCall, phone: CallSnapshot?): CallSnapshot {
-        val phase = if (call.ringing) CallPhase.Ringing else CallPhase.Active
+        val phoneRinging = phone?.phase == CallPhase.Ringing && isPhoneApp(call.packageName, phone.packageName)
+        val ringing = call.ringing || phoneRinging
+        val phase = if (ringing) CallPhase.Ringing else CallPhase.Active
         return CallSnapshot(
             phase = phase,
             number = phone?.number,
             name = call.caller ?: phone?.name ?: phone?.number,
             photo = call.photo ?: phone?.photo,
-            incoming = call.ringing || phone?.incoming == true,
+            incoming = ringing || phone?.incoming == true,
             startedAt = activeSince[call.key] ?: phone?.startedAt ?: call.postedAt,
             appName = call.appName,
             appIcon = call.appIcon,
