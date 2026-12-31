@@ -112,7 +112,8 @@ class IslandAccessibilityService : AccessibilityService() {
         val packageName = event.packageName
             ?.toString()
             ?.takeIf { event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED && it != "android" }
-        if (packageName != null) coordinator?.onForegroundPackage(packageName) else resolveActivePackage()
+        if (packageName != null) coordinator?.onForegroundPackage(packageName)
+        resolveActivePackage()
         requestWindowScan()
         windowHandler.removeCallbacks(recheckShade)
         windowHandler.postDelayed(recheckShade, SHADE_RECHECK_MS)
@@ -168,12 +169,12 @@ class IslandAccessibilityService : AccessibilityService() {
     private fun resolveActivePackage() {
         if (!resolvingPackage.compareAndSet(false, true)) return
         windowHandler.post {
+            resolvingPackage.set(false)
             val packageName = runCatching {
                 windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.root?.packageName
                     ?: rootInActiveWindow?.packageName
                     ?: windows.firstOrNull { it.isFocused }?.root?.packageName
             }.getOrNull()?.toString()
-            resolvingPackage.set(false)
             if (packageName != null) uiHandler.post { coordinator?.onForegroundPackage(packageName) }
         }
     }
