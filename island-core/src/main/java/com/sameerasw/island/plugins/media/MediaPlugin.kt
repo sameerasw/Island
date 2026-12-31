@@ -63,6 +63,7 @@ class MediaPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE,
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE_FILL_ART,
         IslandSettings.KEY_ISLAND_PREFER_STILL,
+        IslandSettings.KEY_ISLAND_NEVER_STILL,
         IslandSettings.KEY_ISLAND_STILL_HIDE_MEDIA_ICON,
     )
 

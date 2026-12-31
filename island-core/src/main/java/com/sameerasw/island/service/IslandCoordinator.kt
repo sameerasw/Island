@@ -442,8 +442,11 @@ class IslandCoordinator(
         }
     }
 
-    private fun preferStill(): Boolean =
-        settings.isIslandPreferStillEnabled() || service.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+    private fun preferStill(): Boolean = when (settings.getIslandStillMode()) {
+        IslandSettings.ISLAND_STILL_ALWAYS -> true
+        IslandSettings.ISLAND_STILL_OFF -> false
+        else -> service.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+    }
 
     private fun pokeStillness() {
         mainHandler.removeCallbacks(stillRunnable)
@@ -1312,7 +1315,7 @@ class IslandCoordinator(
                 if (running) applyConfig()
                 syncGestureHitbox()
             }
-            IslandSettings.KEY_ISLAND_PREFER_STILL -> pokeStillness()
+            IslandSettings.KEY_ISLAND_PREFER_STILL, IslandSettings.KEY_ISLAND_NEVER_STILL -> pokeStillness()
             IslandSettings.KEY_ISLAND_PRIORITY_ORDER, IslandSettings.KEY_ISLAND_PROVIDERS -> if (running) reloadPriorities()
             IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, IslandSettings.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR,
             IslandSettings.KEY_ISLAND_HIDE_ICONS_ENABLED, IslandSettings.KEY_ISLAND_HIDE_ICONS -> syncStatusBar()

@@ -177,6 +177,10 @@ class IslandSettings(
         const val KEY_ISLAND_EXPANDED_DARK_NOTICE_DISMISSED = "island_expanded_dark_notice_dismissed"
         const val ISLAND_GLOW_DEFAULT_COLOR = "#FFFFFF"
         const val KEY_ISLAND_PREFER_STILL = "island_prefer_still"
+        const val KEY_ISLAND_NEVER_STILL = "island_never_still"
+        const val ISLAND_STILL_AUTO = "auto"
+        const val ISLAND_STILL_OFF = "off"
+        const val ISLAND_STILL_ALWAYS = "always"
         const val KEY_ISLAND_STILL_HIDE_MEDIA_ICON = "island_still_hide_media_icon"
         const val KEY_ISLAND_NOTIF_THEMED_BUBBLE = "island_notif_themed_bubble"
         const val KEY_ISLAND_EXPANDED_WIDTH = "island_expanded_width"
@@ -1033,7 +1037,15 @@ class IslandSettings(
     fun isIslandExpandedDarkNoticeDismissed(): Boolean = getBoolean(KEY_ISLAND_EXPANDED_DARK_NOTICE_DISMISSED, false)
     fun setIslandExpandedDarkNoticeDismissed(dismissed: Boolean) = putBoolean(KEY_ISLAND_EXPANDED_DARK_NOTICE_DISMISSED, dismissed)
     fun isIslandPreferStillEnabled(): Boolean = getBoolean(KEY_ISLAND_PREFER_STILL, false)
-    fun setIslandPreferStillEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PREFER_STILL, enabled)
+    fun getIslandStillMode(): String = when {
+        isIslandPreferStillEnabled() -> ISLAND_STILL_ALWAYS
+        getBoolean(KEY_ISLAND_NEVER_STILL, false) -> ISLAND_STILL_OFF
+        else -> ISLAND_STILL_AUTO
+    }
+    fun setIslandStillMode(mode: String) {
+        putBoolean(KEY_ISLAND_PREFER_STILL, mode == ISLAND_STILL_ALWAYS)
+        putBoolean(KEY_ISLAND_NEVER_STILL, mode == ISLAND_STILL_OFF)
+    }
     fun isIslandStillHideMediaIconEnabled(): Boolean = getBoolean(KEY_ISLAND_STILL_HIDE_MEDIA_ICON, false)
     fun setIslandStillHideMediaIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STILL_HIDE_MEDIA_ICON, enabled)
 

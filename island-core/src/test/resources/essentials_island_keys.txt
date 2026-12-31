@@ -195,6 +195,7 @@ island_peek_duration_ms
 island_peek_width
 island_persistent_order
 island_prefer_still
+island_never_still
 island_preview_ring
 island_preview_stage
 island_priority_order
