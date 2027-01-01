@@ -3,10 +3,7 @@ package com.sameerasw.island.plugins.timebattery
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,22 +73,11 @@ internal fun ChargingExpanded(initial: ChargingDetails, color: Color?, scope: Is
     }
     val accent = color ?: islandAccent()
     val spec = scope.spec
-    val timeLeft = details.msToFull?.let { stringResource(R.string.island_charging_time_left, formatDuration(it)) }
 
     Column(Modifier.fillMaxWidth().padding(spec.expandedOutset)) {
         Spacer(Modifier.height(spec.expandedTopPadding))
         scope.CameraRow(
-            start = {
-                val lastTime = remember { arrayOf("") }
-                if (timeLeft != null) lastTime[0] = timeLeft
-                AnimatedVisibility(
-                    visible = timeLeft != null,
-                    enter = fadeIn(IslandMotion.expressiveDefaultEffects()),
-                    exit = fadeOut(IslandMotion.expressiveFastEffects()),
-                ) {
-                    MarqueeText(lastTime[0], IslandTextStyles.line)
-                }
-            },
+            start = { MarqueeText(stringResource(R.string.island_charging_plugged_in), IslandTextStyles.line) },
             end = { details.sourceRes?.let { Text(stringResource(it), style = IslandTextStyles.body, maxLines = 1) } },
         )
         Spacer(Modifier.height(SEGMENT_GAP))
@@ -134,6 +120,8 @@ private fun LevelSegment(details: ChargingDetails, accent: Color, shape: Shape, 
             else -> R.string.island_battery_charging
         },
     )
+    val timeLeft = details.msToFull?.let { stringResource(R.string.island_charging_time_left, formatDuration(it)) }
+    val subtitle = timeLeft ?: status
     Row(
         modifier
             .fillMaxHeight()
@@ -145,14 +133,14 @@ private fun LevelSegment(details: ChargingDetails, accent: Color, shape: Shape, 
                 drawRect(accent.copy(alpha = FILL_ALPHA), Offset(left, 0f), Size(width, size.height))
             }
             .padding(start = 14.dp, end = 8.dp)
-            .clearAndSetSemantics { contentDescription = "${details.level}%, $status" },
+            .clearAndSetSemantics { contentDescription = "${details.level}%, $subtitle" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IslandIcon(if (details.limited) R.drawable.rounded_shield_filled_24 else R.drawable.rounded_bolt_filled_24, accent, 20.dp)
         Column(Modifier.weight(1f)) {
             RollingText("${details.level}%", style = IslandTextStyles.compact.copy(fontSize = 17.sp))
-            MarqueeText(status, IslandTextStyles.body.copy(fontSize = 12.sp, color = islandTextColor(0.8f)))
+            MarqueeText(subtitle, IslandTextStyles.body.copy(fontSize = 12.sp, color = islandTextColor(0.8f)))
         }
     }
 }
@@ -177,8 +165,8 @@ private fun MetricSegment(metric: Metric, accent: Color, shape: Shape, modifier:
 private fun metrics(details: ChargingDetails): List<Metric> = buildList {
     details.voltageMv?.let { add(Metric(stringResource(R.string.island_charging_voltage), decimal(it / 1000f), "V")) }
     details.temperatureC?.let { add(Metric(stringResource(R.string.island_charging_temperature), decimal(it, 0), "°C")) }
-    details.currentMa?.let { add(Metric(stringResource(R.string.island_charging_current), if (it > 0) decimal(it / 1000f, if (it < 1000) 2 else 1) else "–", "A")) }
-    details.powerW?.let { add(Metric(stringResource(R.string.island_charging_power), if (it > 0f) decimal(it) else "–", "W")) }
+    details.currentMa?.takeIf { it > 0 }?.let { add(Metric(stringResource(R.string.island_charging_current), decimal(it / 1000f, if (it < 1000) 2 else 1), "A")) }
+    details.powerW?.takeIf { it > 0f }?.let { add(Metric(stringResource(R.string.island_charging_power), decimal(it), "W")) }
 }
 
 private fun decimal(value: Float, digits: Int = 1) = String.format(Locale.getDefault(), "%.${digits}f", value)
