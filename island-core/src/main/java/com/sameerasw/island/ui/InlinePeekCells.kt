@@ -17,6 +17,7 @@ private val INLINE_TEXT_MAX_WIDTH = 104.dp
 
 internal fun inlinePeekCells(item: IslandItem): List<CompactCell> {
     val line = item.line ?: return item.compact
+    line.peekCells?.let { return it }
     val text = line.inlineText ?: line.end
     val endSlot = line.endSlot
     val trailing =

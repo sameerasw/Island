@@ -70,6 +70,7 @@ class LineContent(
     val condensed: Boolean = false,
     val counter: Boolean = false,
     val inlineText: String? = null,
+    val peekCells: List<CompactCell>? = null,
 ) {
     val start: String = start.singleLine()
     val end: String = end.singleLine()

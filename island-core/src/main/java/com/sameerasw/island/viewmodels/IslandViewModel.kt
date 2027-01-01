@@ -210,6 +210,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandShowCalendar = mutableStateOf(false)
     val isIslandShowTimeBattery = mutableStateOf(false)
     val isIslandBatteryPeekAlerts = mutableStateOf(true)
+    val islandBatteryChargingStyle = mutableStateOf(IslandSettings.ISLAND_CHARGING_STYLE_COMPACT)
     val isIslandShowBattery = mutableStateOf(false)
     val isIslandShowFlashlight = mutableStateOf(true)
     val islandBatteryStyle = mutableStateOf(IslandSettings.ISLAND_BATTERY_STYLE_RING)
@@ -426,6 +427,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandShowCalendar.value = settings.isIslandShowCalendarEnabled()
         isIslandShowTimeBattery.value = settings.isIslandShowTimeBatteryEnabled()
         isIslandBatteryPeekAlerts.value = settings.isIslandBatteryPeekAlertsEnabled()
+        islandBatteryChargingStyle.value = settings.getIslandBatteryChargingStyle()
         isIslandShowBattery.value = settings.isIslandShowBatteryEnabled()
         isIslandShowFlashlight.value = settings.isIslandShowFlashlightEnabled()
         islandBatteryStyle.value = settings.getIslandBatteryStyle()
@@ -1466,6 +1468,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandBatteryPeekAlerts(enabled: Boolean) {
         isIslandBatteryPeekAlerts.value = enabled
         settings.setIslandBatteryPeekAlertsEnabled(enabled)
+    }
+
+    fun setIslandBatteryChargingStyle(style: String) {
+        islandBatteryChargingStyle.value = style
+        settings.setIslandBatteryChargingStyle(style)
     }
 
     fun setIslandBatteryPercentageEnabled(enabled: Boolean) {

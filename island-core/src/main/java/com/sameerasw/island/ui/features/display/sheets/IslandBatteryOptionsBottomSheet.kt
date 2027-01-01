@@ -1,11 +1,18 @@
 package com.sameerasw.island.ui.features.display.sheets
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -13,8 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
@@ -47,6 +56,13 @@ fun IslandBatteryOptionsBottomSheet(
                         viewModel.setIslandBatteryPeekAlerts(checked)
                     },
                 )
+                AnimatedVisibility(
+                    visible = viewModel.isIslandBatteryPeekAlerts.value,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    ChargingStylePicker(viewModel)
+                }
                 IslandPrefToggle(
                     settingKey = IslandSettings.KEY_ISLAND_BATTERY_CHARGING_ANIM,
                     iconRes = R.drawable.rounded_battery_charging_60_24,
@@ -69,5 +85,44 @@ fun IslandBatteryOptionsBottomSheet(
             )
             IslandVisibilityOptions("battery")
         }
+    }
+}
+
+@Composable
+private fun ChargingStylePicker(viewModel: IslandViewModel) {
+    val minimalLabel = stringResource(R.string.island_charging_style_minimal)
+    val compactLabel = stringResource(R.string.island_charging_style_compact)
+    val expandedLabel = stringResource(R.string.island_charging_style_expanded)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .link("battery_charging_style")
+            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+            .padding(top = 12.dp),
+    ) {
+        TranslatableText(
+            stringResId = R.string.island_charging_style_title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        SegmentedPicker(
+            items = listOf(
+                IslandSettings.ISLAND_CHARGING_STYLE_MINIMAL,
+                IslandSettings.ISLAND_CHARGING_STYLE_COMPACT,
+                IslandSettings.ISLAND_CHARGING_STYLE_EXPANDED,
+            ),
+            selectedItem = viewModel.islandBatteryChargingStyle.value,
+            onItemSelected = viewModel::setIslandBatteryChargingStyle,
+            labelProvider = {
+                when (it) {
+                    IslandSettings.ISLAND_CHARGING_STYLE_MINIMAL -> minimalLabel
+                    IslandSettings.ISLAND_CHARGING_STYLE_EXPANDED -> expandedLabel
+                    else -> compactLabel
+                }
+            },
+            title = R.string.island_charging_style_title,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
