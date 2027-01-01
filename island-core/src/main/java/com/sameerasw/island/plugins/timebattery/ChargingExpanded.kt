@@ -73,11 +73,12 @@ internal fun ChargingExpanded(initial: ChargingDetails, color: Color?, scope: Is
     }
     val accent = color ?: islandAccent()
     val spec = scope.spec
+    val timeLeft = details.msToFull?.let { stringResource(R.string.island_charging_time_left, formatDuration(it)) }
 
     Column(Modifier.fillMaxWidth().padding(spec.expandedOutset)) {
         Spacer(Modifier.height(spec.expandedTopPadding))
         scope.CameraRow(
-            start = { MarqueeText(stringResource(R.string.island_charging_plugged_in), IslandTextStyles.line) },
+            start = { MarqueeText(timeLeft ?: stringResource(R.string.island_charging_plugged_in), IslandTextStyles.line) },
             end = { details.sourceRes?.let { Text(stringResource(it), style = IslandTextStyles.body, maxLines = 1) } },
         )
         Spacer(Modifier.height(SEGMENT_GAP))
@@ -120,8 +121,6 @@ private fun LevelSegment(details: ChargingDetails, accent: Color, shape: Shape, 
             else -> R.string.island_battery_charging
         },
     )
-    val timeLeft = details.msToFull?.let { stringResource(R.string.island_charging_time_left, formatDuration(it)) }
-    val subtitle = timeLeft ?: status
     Row(
         modifier
             .fillMaxHeight()
@@ -133,14 +132,14 @@ private fun LevelSegment(details: ChargingDetails, accent: Color, shape: Shape, 
                 drawRect(accent.copy(alpha = FILL_ALPHA), Offset(left, 0f), Size(width, size.height))
             }
             .padding(start = 14.dp, end = 8.dp)
-            .clearAndSetSemantics { contentDescription = "${details.level}%, $subtitle" },
+            .clearAndSetSemantics { contentDescription = "${details.level}%, $status" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IslandIcon(if (details.limited) R.drawable.rounded_shield_filled_24 else R.drawable.rounded_bolt_filled_24, accent, 20.dp)
         Column(Modifier.weight(1f)) {
             RollingText("${details.level}%", style = IslandTextStyles.compact.copy(fontSize = 17.sp))
-            MarqueeText(subtitle, IslandTextStyles.body.copy(fontSize = 12.sp, color = islandTextColor(0.8f)))
+            MarqueeText(status, IslandTextStyles.body.copy(fontSize = 12.sp, color = islandTextColor(0.8f)))
         }
     }
 }
