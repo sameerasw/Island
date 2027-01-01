@@ -28,4 +28,9 @@ class SoundModePeekTest {
             assertEquals(listOf("sound_mode.icon" to chips, "sound_mode.check" to chips), cells.map { it.key to it.chip })
         }
     }
+
+    @Test fun minimalShowsTheNameOfASystemMode() {
+        val cells = soundModePeekCells(IslandSettings.ISLAND_SOUND_MODE_STYLE_MINIMAL, false, false, icon = 0, label = "Bedtime", systemMode = true)
+        assertEquals(listOf("sound_mode.icon", "sound_mode.inline.text"), cells?.map { it.key })
+    }
 }

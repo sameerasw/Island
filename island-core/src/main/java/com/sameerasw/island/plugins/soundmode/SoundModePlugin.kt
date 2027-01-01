@@ -210,6 +210,7 @@ class SoundModePlugin : BaseIslandPlugin() {
             inlinePeek = inlinePeek,
             icon = icon,
             label = if (showZen) title else state,
+            systemMode = showZen,
         )
         val peeksInline = peekCells != null || inlinePeek
         publish(

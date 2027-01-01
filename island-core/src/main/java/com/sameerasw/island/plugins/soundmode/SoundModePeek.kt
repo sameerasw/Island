@@ -25,12 +25,23 @@ import com.sameerasw.island.ui.components.islandAccent
 import com.sameerasw.island.ui.inlineTextCell
 import com.sameerasw.island.ui.squareFit
 
-internal fun soundModePeekCells(style: String, chips: Boolean, inlinePeek: Boolean, icon: Int, label: String): List<CompactCell>? = when {
+internal fun soundModePeekCells(
+    style: String,
+    chips: Boolean,
+    inlinePeek: Boolean,
+    icon: Int,
+    label: String,
+    systemMode: Boolean = false,
+): List<CompactCell>? = when {
     style == IslandSettings.ISLAND_SOUND_MODE_STYLE_MINIMAL -> listOf(
         CompactCell("sound_mode.icon", chip = chips) {
             IslandIcon(filled(icon), size = if (LocalIslandChipInk.current != null) 18.dp else 24.dp, tint = islandAccent())
         },
-        CompactCell("sound_mode.check", chip = chips) { SunnyCheck() },
+        if (systemMode) {
+            inlineTextCell("sound_mode.inline.text", label, endSlot = null, chip = chips)
+        } else {
+            CompactCell("sound_mode.check", chip = chips) { SunnyCheck() }
+        },
     )
     chips && inlinePeek -> listOf(
         CompactCell("sound_mode.icon", chip = true) { IslandIcon(icon, size = 18.dp, tint = islandAccent()) },
