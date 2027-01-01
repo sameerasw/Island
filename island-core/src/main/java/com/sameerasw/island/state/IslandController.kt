@@ -133,6 +133,7 @@ class IslandController(
     private var lockModes: Map<String, String> = emptyMap()
     private var locked = false
     private var deviceLocked = false
+    private var notificationsPending = false
     private var chipOverrides: Map<String, Boolean> = emptyMap()
     private var updateOnlySources: Set<String> = emptySet()
     private var updateOnlyProviders: Set<String> = emptySet()
@@ -212,6 +213,12 @@ class IslandController(
         recompute()
     }
 
+    fun setNotificationsPending(pending: Boolean) {
+        if (notificationsPending == pending) return
+        notificationsPending = pending
+        recompute()
+    }
+
     private fun allowedByVisibilityRules(group: String, item: IslandItem): Boolean {
         val launcherOk =
             item.bypassLauncherOnly ||
@@ -232,6 +239,7 @@ class IslandController(
                 IslandSettings.ISLAND_LOCK_UNLOCKED -> !locked
                 IslandSettings.ISLAND_LOCK_UNLOCKED_KEYGUARD -> !deviceLocked
                 IslandSettings.ISLAND_LOCK_LOCKED -> locked
+                IslandSettings.ISLAND_LOCK_NO_NOTIFICATIONS, IslandSettings.ISLAND_LOCK_IDLE -> !notificationsPending || item.key == expandedKey
                 else -> true
             }
         return launcherOk && rotationOk && lockOk
@@ -464,10 +472,24 @@ class IslandController(
                     .filter { !isUpdateOnly(source, it) || it.key in revealTimers || it.key == expandedKey }
                     .filter { includeBriefOnly || it.key == expandedKey || (it.priorityGroup ?: source) !in briefOnlySources }
                 val hideHere = hiddenPackage != null && hiddenSources?.contains(source) != false
-                if (hideHere) visible.filter { it.sourcePackage != hiddenPackage || it.key == expandedKey } else visible
+                val shown = if (hideHere) visible.filter { it.sourcePackage != hiddenPackage || it.key == expandedKey } else visible
+                shown.map { (it.priorityGroup ?: source) to it }
             }
+            .withoutInterruptedIdle()
             .map(::inlineBubbleIfDisabled)
             .associateBy { it.key }
+
+    private fun List<Pair<String, IslandItem>>.withoutInterruptedIdle(): List<IslandItem> {
+        fun idle(group: String) = lockModes[group] == IslandSettings.ISLAND_LOCK_IDLE
+        val live = filter { (group, item) ->
+            group in IslandChips.liveActivities && group !in briefOnlySources && (item.compactVisible || item.sideBubble != null)
+        }
+        // Live activities that all wait for the others to end would hide each other, so the first in priority stays
+        val firstIdle = live.filter { idle(it.first) }.minByOrNull { it.second.effectivePriority }?.first
+        return filter { (group, item) ->
+            !idle(group) || item.key == expandedKey || live.none { (other, _) -> other != group && (!idle(other) || group != firstIdle) }
+        }.map { it.second }
+    }
 
     private fun inlineBubbleIfDisabled(item: IslandItem): IslandItem {
         val bubble = item.sideBubble

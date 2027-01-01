@@ -341,6 +341,8 @@ class IslandSettings(
         const val ISLAND_LOCK_UNLOCKED = "unlocked"
         const val ISLAND_LOCK_UNLOCKED_KEYGUARD = "unlocked_keyguard"
         const val ISLAND_LOCK_LOCKED = "locked"
+        const val ISLAND_LOCK_NO_NOTIFICATIONS = "no_notifications"
+        const val ISLAND_LOCK_IDLE = "idle"
         const val KEY_ISLAND_CHIP_PREFIX = "island_chip_"
         const val KEY_ISLAND_BRIEF_ONLY_PREFIX = "island_brief_only_"
         const val KEY_ISLAND_BUBBLE_PREFIX = "island_bubble_"

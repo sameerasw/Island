@@ -1,6 +1,9 @@
 package com.sameerasw.island.plugins.notifications
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.sameerasw.island.utils.AppBubble
 import android.os.Process
@@ -225,8 +228,46 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
 
         override fun onNotificationAlertsInvalidated() {
-            ctx?.mainHandler?.post { if (hub()) syncHub() }
+            ctx?.mainHandler?.post {
+                if (hub()) syncHub()
+                checkPending()
+            }
         }
+
+        override fun onActiveNotificationsChanged() {
+            ctx?.mainHandler?.post(::checkPending)
+        }
+    }
+
+    private val _pending = MutableStateFlow(false)
+
+    // Whether the hub has something to list, or would have if it was on
+    val pending: StateFlow<Boolean> = _pending.asStateFlow()
+
+    // Only worth following while an item waits for there to be no notifications
+    var tracksPending = false
+        set(value) {
+            if (field == value) return
+            field = value
+            checkPending()
+        }
+
+    private var pendingCheckQueued = false
+    private val pendingCheck = Runnable {
+        pendingCheckQueued = false
+        val listener = IslandNotificationListener.instance
+        if (listener == null) {
+            _pending.value = false
+        } else {
+            listener.hubOutlinesAsync { live -> _pending.value = live.any { passesFilters(it, forHub = true) } }
+        }
+    }
+
+    // Progress notifications can update several times a second
+    private fun checkPending() {
+        val handler = ctx?.mainHandler ?: return
+        if (!tracksPending || pendingCheckQueued) return
+        pendingCheckQueued = handler.postDelayed(pendingCheck, PENDING_CHECK_DELAY_MS)
     }
 
     // Dismissals made in the shade, held back until it closes so they can be undone
@@ -433,6 +474,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     override fun onStop() {
+        ctx?.mainHandler?.removeCallbacks(pendingCheck)
+        pendingCheckQueued = false
         IslandShade.close()
         held.clear()
         ShadeSummaries.clear()
@@ -450,6 +493,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     override fun refresh() {
         if (ctx == null) return
+        checkPending()
         if (!settings.isIslandShowNotificationsEnabled()) {
             clearAll()
             return
@@ -1383,6 +1427,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         private const val SHADE_SNOOZE_MS = 60 * 60_000L
         private const val COPIED_MS = 1_500L
         private const val REPLY_REPOST_WINDOW_MS = 10_000L
+        private const val PENDING_CHECK_DELAY_MS = 100L
 
         private val GENERIC_TITLES = setOf(
             "you", "whatsapp", "messages", "telegram", "gmail", "instagram", "slack", "discord", "essentials",

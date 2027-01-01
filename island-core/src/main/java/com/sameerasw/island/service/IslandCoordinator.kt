@@ -164,10 +164,11 @@ class IslandCoordinator(
         latestItems.toMap().forEach { (id, items) -> publishItems(id, items) }
     }
 
+    private val notifications = NotificationsPlugin()
     private val plugins: List<IslandPlugin> = listOf<IslandPlugin>(
         CallPlugin(),
         TimeBatteryPlugin(),
-        NotificationsPlugin(),
+        notifications,
         ProgressPlugin(),
         MediaPlugin(),
         CalendarPlugin(),
@@ -622,6 +623,9 @@ class IslandCoordinator(
             lockModes = lockModes,
             deviceLocked = keyguardLocked && keyguardManager?.isDeviceLocked != false,
         )
+        notifications.tracksPending = lockModes.values.any {
+            it == IslandSettings.ISLAND_LOCK_NO_NOTIFICATIONS || it == IslandSettings.ISLAND_LOCK_IDLE
+        }
         mainHandler.removeCallbacks(lockPoll)
         if (running && keyguardLocked && !isScreenOff && IslandSettings.ISLAND_LOCK_UNLOCKED_KEYGUARD in lockModes.values) {
             mainHandler.postDelayed(lockPoll, LOCK_POLL_MS)
@@ -817,6 +821,7 @@ class IslandCoordinator(
             plugin.start(context)
             newScope.launch { plugin.items.collect { publishItems(plugin.id, it) } }
         }
+        newScope.launch { notifications.pending.collect(controller::setNotificationsPending) }
         newScope.launch {
             controller.state
                 .map { it.stage to complicationCount(it) }

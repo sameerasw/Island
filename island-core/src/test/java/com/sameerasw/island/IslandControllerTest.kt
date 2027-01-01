@@ -57,6 +57,54 @@ class IslandControllerTest {
         assertEquals(IslandStage.Compact, stage)
     }
 
+    private fun showWhen(vararg modes: Pair<String, String>) =
+        controller.setVisibilityRules(true, false, emptyMap(), emptyMap(), emptyMap(), lockModes = mapOf(*modes))
+
+    private val visible get() = controller.state.value.arrangement.visibleItems
+
+    @Test fun noNotificationsModeIgnoresLiveActivities() {
+        showWhen("time" to "no_notifications")
+        controller.setItems("time", listOf(item("time", 0)))
+        controller.setItems("media", listOf(item("media")))
+        assertEquals(setOf("time", "media"), visible)
+        controller.setNotificationsPending(true)
+        assertEquals(setOf("media"), visible)
+        controller.setNotificationsPending(false)
+        assertEquals(setOf("time", "media"), visible)
+    }
+
+    @Test fun idleModeWaitsForNotificationsAndLiveActivities() {
+        showWhen("time" to "idle")
+        controller.setItems("time", listOf(item("time", 0)))
+        controller.setItems("alarm", listOf(item("alarm", 90)))
+        assertEquals(setOf("time", "alarm"), visible)
+        controller.setNotificationsPending(true)
+        assertEquals(setOf("alarm"), visible)
+        controller.setNotificationsPending(false)
+        controller.setItems("timer", listOf(item("timer")))
+        assertEquals(setOf("alarm", "timer"), visible)
+        controller.setItems("timer", emptyList())
+        assertEquals(setOf("time", "alarm"), visible)
+    }
+
+    @Test fun idleLiveActivitiesDoNotHideEachOther() {
+        showWhen("timer" to "idle", "media" to "idle")
+        controller.setItems("media", listOf(item("media", 30)))
+        assertEquals(setOf("media"), visible)
+        controller.setItems("timer", listOf(item("timer", 25)))
+        assertEquals(setOf("timer"), visible)
+    }
+
+    @Test fun pendingNotificationKeepsAnOpenCard() {
+        showWhen("time" to "idle")
+        controller.setItems("time", listOf(item("time", 0)))
+        controller.onTap("time")
+        controller.setNotificationsPending(true)
+        assertEquals(IslandStage.Expanded, stage)
+        controller.onTap(null)
+        assertEquals(IslandStage.Hidden, stage)
+    }
+
     @Test fun peekReturnsToCompact() {
         controller.setItems("media", listOf(item("media")))
         controller.peek("media", 3000)

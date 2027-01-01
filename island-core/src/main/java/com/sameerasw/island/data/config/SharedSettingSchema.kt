@@ -161,7 +161,7 @@ object SharedSettingSchema {
                 listOf(
                     "launcher_mode_$id" to choice("default", "hide", "only"),
                     "rotation_mode_$id" to choice("default", "portrait", "landscape"),
-                    "lock_mode_$id" to choice("always", "unlocked", "unlocked_keyguard", "locked"),
+                    "lock_mode_$id" to choice("always", "unlocked", "unlocked_keyguard", "locked", "no_notifications", "idle"),
                     "chip_$id" to Bool,
                     "brief_only_$id" to Bool,
                 )
