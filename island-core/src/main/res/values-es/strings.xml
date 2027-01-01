@@ -340,6 +340,7 @@
     <string name="island_charging_style_compact">Compacto</string>
     <string name="island_charging_style_expanded">Expandido</string>
     <string name="island_charging_full">Completa</string>
+    <string name="island_charging_on_hold">En pausa</string>
     <string name="island_charging_time_left">Completa en %1$s</string>
     <string name="island_charging_power">Potencia</string>
     <string name="island_charging_current">Corriente</string>

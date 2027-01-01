@@ -3,7 +3,9 @@ package com.sameerasw.island.plugins.brief
 import android.content.Context
 import android.net.wifi.WifiManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -74,6 +76,7 @@ private val WideClockFont = FontFamily(
     ),
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun BriefHeader(
     scope: IslandExpandedScope,
@@ -91,6 +94,8 @@ internal fun BriefHeader(
     statusIcon: Boolean,
     wifiName: Boolean,
     onClockClick: () -> Unit,
+    onBatteryClick: () -> Unit,
+    onBatteryLongClick: () -> Unit,
     onSignalClick: () -> Unit,
 ) {
     val spec = scope.spec
@@ -141,10 +146,12 @@ internal fun BriefHeader(
                         )
                     }
                     battery?.let {
-                        if (iconStyle) {
-                            BatteryGlyph(it.level, batteryColor, showLevel = true, charging = it.charging && statusIcon, powerSave = it.powerSave && statusIcon, limited = it.limited && statusIcon)
-                        } else {
-                            BatteryRing(it.level, batteryColor, showLevel = true, charging = it.charging && statusIcon, powerSave = it.powerSave && statusIcon, limited = it.limited && statusIcon)
+                        Box(Modifier.clip(CircleShape).combinedClickable(onLongClick = onBatteryLongClick, onClick = onBatteryClick)) {
+                            if (iconStyle) {
+                                BatteryGlyph(it.level, batteryColor, showLevel = true, charging = it.charging && statusIcon, powerSave = it.powerSave && statusIcon, limited = it.limited && statusIcon)
+                            } else {
+                                BatteryRing(it.level, batteryColor, showLevel = true, charging = it.charging && statusIcon, powerSave = it.powerSave && statusIcon, limited = it.limited && statusIcon)
+                            }
                         }
                     }
                 }
@@ -165,7 +172,7 @@ internal fun BriefHeader(
                             BriefChip(accent) { IslandIcon(it.ringerIcon, tint = accent, size = 14.dp) }
                         }
                         battery?.let {
-                            BriefChip(accent) {
+                            BriefChip(accent, Modifier.combinedClickable(onLongClick = onBatteryLongClick, onClick = onBatteryClick)) {
                                 BatteryRing(it.level, batteryColor, size = 14.dp, charging = it.charging && statusIcon, powerSave = it.powerSave && statusIcon, limited = it.limited && statusIcon)
                                 Text("${it.level}%", style = IslandTextStyles.compact.copy(fontSize = 13.sp), maxLines = 1)
                             }

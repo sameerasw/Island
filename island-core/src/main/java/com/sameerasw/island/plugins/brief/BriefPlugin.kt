@@ -151,6 +151,7 @@ import com.sameerasw.island.plugins.BaseIslandPlugin
 import com.sameerasw.island.ui.IslandTextStyles
 import com.sameerasw.island.ui.islandTextColor
 import com.sameerasw.island.plugins.timebattery.BatteryStatus
+import com.sameerasw.island.plugins.timebattery.ChargingCard
 import com.sameerasw.island.state.IslandItemEntry
 import com.sameerasw.island.state.IslandItemsState
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
@@ -672,6 +673,18 @@ private fun BriefOverview(
         ClockLauncher.open(context)
     }
 
+    val openBatteryPage = {
+        IslandHaptics.button(context)
+        scope.collapse()
+        val page = BatteryPages.essentials(context)?.takeIf { timeSettings.isIslandBatteryEssentialsPageEnabled() }
+            ?: IslandHost.current.extras.batteryDetails(context)
+        runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        Unit
+    }
+    val openPhoneBattery = {
+        if (ChargingCard.open?.invoke(openBatteryPage) == true) IslandHaptics.button(context) else openBatteryPage()
+    }
+
     val artwork = remember(media?.artwork) { media?.artwork?.asImageBitmap() }
     val macEntry = allItemEntries.firstOrNull { it.item.key == AirSyncLink.DEVICE_ITEM_KEY }
     val tiles = remember(devices, battery, batteryColor, phoneInSection, airSyncCard) {
@@ -724,6 +737,8 @@ private fun BriefOverview(
                     statusIcon = statusIcon,
                     wifiName = wifiName,
                     onClockClick = openClock,
+                    onBatteryClick = openPhoneBattery,
+                    onBatteryLongClick = openBatteryPage,
                     onSignalClick = {
                         IslandHaptics.button(context)
                         scope.collapse()
@@ -737,6 +752,19 @@ private fun BriefOverview(
                 )
 
                 val blockPadding = sidePadding
+                val openDevice: (BriefDevice) -> Unit = { device ->
+                    val mac = macEntry?.takeIf { device.key == BluetoothDeviceOrder.MAC }
+                    if (mac != null) {
+                        IslandHaptics.button(context)
+                        onItemClick(mac)
+                    } else if (BluetoothAdapter.checkBluetoothAddress(device.key)) {
+                        IslandHaptics.button(context)
+                        scope.collapse()
+                        BatteryPages.openBluetoothDevice(context, device.key)
+                    } else {
+                        openBatteryPage()
+                    }
+                }
                 val batteryBlock: @Composable () -> Unit = {
                     if (batteryShown) {
                         Spacer(Modifier.height(12.dp))
@@ -745,19 +773,10 @@ private fun BriefOverview(
                             accent = accent,
                             showPercentage = showPercentage,
                             onClick = { device ->
-                                IslandHaptics.button(context)
-                                val mac = macEntry?.takeIf { device.key == BluetoothDeviceOrder.MAC }
-                                if (mac != null) {
-                                    onItemClick(mac)
-                                } else if (BluetoothAdapter.checkBluetoothAddress(device.key)) {
-                                    scope.collapse()
-                                    BatteryPages.openBluetoothDevice(context, device.key)
-                                } else {
-                                    scope.collapse()
-                                    val page = BatteryPages.essentials(context)?.takeIf { timeSettings.isIslandBatteryEssentialsPageEnabled() }
-                                        ?: IslandHost.current.extras.batteryDetails(context)
-                                    runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                }
+                                if (device.key == BluetoothDeviceOrder.PHONE) openPhoneBattery() else openDevice(device)
+                            },
+                            onLongClick = { device ->
+                                if (device.key == BluetoothDeviceOrder.PHONE) openBatteryPage() else openDevice(device)
                             },
                             modifier = Modifier.padding(horizontal = blockPadding),
                         )

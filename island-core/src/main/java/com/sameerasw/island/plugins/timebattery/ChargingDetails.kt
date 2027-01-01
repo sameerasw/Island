@@ -12,6 +12,7 @@ data class ChargingDetails(
     val level: Int,
     val limited: Boolean,
     val full: Boolean,
+    val onHold: Boolean,
     val msToFull: Long?,
     val currentMa: Int?,
     val voltageMv: Int?,
@@ -27,14 +28,16 @@ fun readChargingDetails(context: Context, settled: Boolean = true): ChargingDeta
     val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
     val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
     val status = readBatteryStatus(context, intent) ?: return null
-    if (plugged == 0 || !(status.charging || status.limited)) return null
+    if (plugged == 0) return null
     val manager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
     val full = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1) == BatteryManager.BATTERY_STATUS_FULL || status.level >= 100
-    val drawing = settled && !full && !status.limited
+    val onHold = !full && !status.limited && !status.charging
+    val drawing = settled && !full && !status.limited && !onHold
     return ChargingDetails(
         level = status.level,
         limited = status.limited,
         full = full,
+        onHold = onHold,
         msToFull = if (drawing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             runCatching { manager?.computeChargeTimeRemaining() }.getOrNull()?.takeIf { it > 0 }
         } else {
