@@ -130,6 +130,7 @@ private fun LevelSegment(details: ChargingDetails, accent: Color, shape: Shape, 
         when {
             details.limited -> R.string.island_battery_charge_limited
             details.full -> R.string.island_charging_full
+            details.onHold -> R.string.island_charging_on_hold
             else -> R.string.island_battery_charging
         },
     )
