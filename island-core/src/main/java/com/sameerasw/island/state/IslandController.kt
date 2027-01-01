@@ -373,7 +373,7 @@ class IslandController(
         val item = allItems()[itemKey] ?: return
         if (item.line == null) return
         cancelPeek()
-        if (item.inlinePeek && inlinePeekEnabled) {
+        if (item.inlinePeek && (inlinePeekEnabled || item.line.peekCells != null)) {
             inlineKey = itemKey
             inlineTimer = scheduler.schedule(durationMs) {
                 if (inlineKey == itemKey) {

@@ -144,6 +144,9 @@
     <string name="island_pulse_shadow_duration_title">Duración de la Animación</string>
     <string name="island_max_items_title">Número máximo de elementos a mostrar</string>
     <string name="island_sound_mode_keep_icon_title">Muestra el Icono</string>
+    <string name="island_sound_mode_style_title">Estilo de alerta del modo de sonido</string>
+    <string name="island_sound_mode_style_minimal">Mínimo</string>
+    <string name="island_sound_mode_style_compact">Compacto</string>
     <string name="island_battery_idle_color_title">Color Inactivo</string>
     <string name="island_brief_title">Actividades</string>
     <string name="island_border_outline_dynamic_title">Colores dinamicos</string>
@@ -334,6 +337,23 @@
     <string name="island_battery_critical_anim_title">Pulso del contorno con una bateria critica</string>
     <string name="island_battery_charging_anim_title">Animar el contorno si se esta cargando</string>
     <string name="island_battery_peek_alerts_title">Mostrar alertas</string>
+    <string name="island_battery_charging">Cargando</string>
+    <string name="island_charging_style_title">Estilo de alerta de carga</string>
+    <string name="island_charging_style_minimal">Mínimo</string>
+    <string name="island_charging_style_compact">Compacto</string>
+    <string name="island_charging_style_expanded">Expandido</string>
+    <string name="island_charging_full">Completa</string>
+    <string name="island_charging_plugged_in">Enchufado</string>
+    <string name="island_charging_on_hold">En pausa</string>
+    <string name="island_charging_time_left">Completa en %1$s</string>
+    <string name="island_charging_power">Potencia</string>
+    <string name="island_charging_current">Corriente</string>
+    <string name="island_charging_voltage">Voltaje</string>
+    <string name="island_charging_temperature">Temperatura</string>
+    <string name="island_charging_source_ac">CA</string>
+    <string name="island_charging_source_usb">USB</string>
+    <string name="island_charging_source_wireless">Inalámbrica</string>
+    <string name="island_charging_source_dock">Base</string>
     <string name="island_call_options_title">Llamadas</string>
     <string name="duo_section_actions">Acciones</string>
     <string name="island_section_hiding">Ocultar</string>
@@ -544,4 +564,8 @@
     <string name="island_close_bounce_title">Bounce when closing</string>
     <string name="island_battery_charging_theme_title">Theme island while charging</string>
     <string name="island_battery_essentials_page_title">Use Essentials battery page</string>
+    <string name="island_notif_bubble_open_title">Open in bubble with</string>
+    <string name="island_notif_bubble_open_never">Never</string>
+    <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
+    <string name="island_swipe_hint_expand">Swipe here to expand</string>
 </resources>

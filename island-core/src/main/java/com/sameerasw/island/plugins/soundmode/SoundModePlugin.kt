@@ -15,6 +15,7 @@ import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.model.CompactPlacement
+import com.sameerasw.island.model.IslandChips
 import com.sameerasw.island.model.IslandItem
 import com.sameerasw.island.model.IslandPriority
 import com.sameerasw.island.model.IslandShake
@@ -37,7 +38,7 @@ object IslandSoundState {
 class SoundModePlugin : BaseIslandPlugin() {
     override val id = "sound_mode"
 
-    override val settingKeys = setOf(IslandSettings.KEY_ISLAND_SHOW_SOUND_MODE, IslandSettings.KEY_ISLAND_SOUND_MODE_KEEP_ICON, IslandSettings.KEY_ISLAND_INLINE_PEEK)
+    override val settingKeys = setOf(IslandSettings.KEY_ISLAND_SHOW_SOUND_MODE, IslandSettings.KEY_ISLAND_SOUND_MODE_KEEP_ICON, IslandSettings.KEY_ISLAND_SOUND_MODE_STYLE, IslandSettings.KEY_ISLAND_INLINE_PEEK)
 
     private val audioManager by lazy { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val notificationManager by lazy { context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
@@ -202,12 +203,22 @@ class SoundModePlugin : BaseIslandPlugin() {
         val icon = if (showZen) zenIcon() else iconFor(mode)
         val title = if (showZen) zenName ?: context.getString(R.string.island_sound_mode_mode_fallback) else context.getString(R.string.island_show_sound_mode_title)
         val state = if (showZen) context.getString(R.string.on) else context.getString(labelFor(mode))
+        val inlinePeek = settings.isIslandInlinePeekEnabled()
+        val peekCells = soundModePeekCells(
+            style = settings.getIslandSoundModeStyle(),
+            chips = settings.getIslandChipOverride(ITEM_KEY) ?: (ITEM_KEY in IslandChips.items),
+            inlinePeek = inlinePeek,
+            icon = icon,
+            label = if (showZen) title else state,
+            systemMode = showZen,
+        )
+        val peeksInline = peekCells != null || inlinePeek
         publish(
             IslandItem(
                 key = ITEM_KEY,
                 priority = IslandPriority.SOUND_MODE,
                 inlinePeek = true,
-                compactVisible = settings.isIslandSoundModeKeepIconEnabled() || !settings.isIslandInlinePeekEnabled() || !settings.isIslandLineStageEnabled(),
+                compactVisible = settings.isIslandSoundModeKeepIconEnabled() || !peeksInline || !settings.isIslandLineStageEnabled(),
                 placement = CompactPlacement.Dynamic,
                 shake = IslandShake.Once.takeIf {
                     announcing && !showZen && mode == AudioManager.RINGER_MODE_VIBRATE &&
@@ -221,6 +232,7 @@ class SoundModePlugin : BaseIslandPlugin() {
                     start = title,
                     end = state,
                     inlineText = title.takeIf { showZen },
+                    peekCells = peekCells,
                 ),
             ),
         )

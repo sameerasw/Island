@@ -3,7 +3,8 @@ package com.sameerasw.island.plugins.brief
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,13 +53,14 @@ private val TileGap = 6.dp
 private val TileShape = RoundedCornerShape(22.dp)
 private const val PERCENT_GAP_DEGREES = 80f
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun BriefBatterySection(
     devices: List<BriefDevice>,
     accent: Color,
     showPercentage: Boolean,
     onClick: (BriefDevice) -> Unit,
+    onLongClick: (BriefDevice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth().height(TileSize)) {
@@ -69,7 +71,7 @@ internal fun BriefBatterySection(
                 horizontalArrangement = Arrangement.spacedBy(TileGap, Alignment.CenterHorizontally),
             ) {
                 devices.forEach { device ->
-                    BatteryTile(device, accent, showPercentage, Modifier.size(TileSize).clip(TileShape).clickable { onClick(device) })
+                    BatteryTile(device, accent, showPercentage, Modifier.size(TileSize).clip(TileShape).combinedClickable(onLongClick = { onLongClick(device) }) { onClick(device) })
                 }
             }
         } else {
@@ -83,7 +85,7 @@ internal fun BriefBatterySection(
                 contentPadding = PaddingValues(0.dp),
             ) { index ->
                 val device = devices[index]
-                BatteryTile(device, accent, showPercentage, Modifier.fillMaxSize().maskClip(TileShape).clickable { onClick(device) })
+                BatteryTile(device, accent, showPercentage, Modifier.fillMaxSize().maskClip(TileShape).combinedClickable(onLongClick = { onLongClick(device) }) { onClick(device) })
             }
         }
     }

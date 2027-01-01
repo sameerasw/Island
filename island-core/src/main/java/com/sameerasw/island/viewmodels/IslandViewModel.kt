@@ -118,6 +118,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandShowNetwork = mutableStateOf(true)
     val isIslandShowSoundMode = mutableStateOf(true)
     val isIslandSoundModeKeepIcon = mutableStateOf(true)
+    val islandSoundModeStyle = mutableStateOf(IslandSettings.ISLAND_SOUND_MODE_STYLE_COMPACT)
     val isIslandShowAlarm = mutableStateOf(false)
     val islandAlarmWindowHours = mutableIntStateOf(12)
     val isIslandShowNavigation = mutableStateOf(true)
@@ -210,6 +211,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandShowCalendar = mutableStateOf(false)
     val isIslandShowTimeBattery = mutableStateOf(false)
     val isIslandBatteryPeekAlerts = mutableStateOf(true)
+    val islandBatteryChargingStyle = mutableStateOf(IslandSettings.ISLAND_CHARGING_STYLE_COMPACT)
     val isIslandShowBattery = mutableStateOf(false)
     val isIslandShowFlashlight = mutableStateOf(true)
     val islandBatteryStyle = mutableStateOf(IslandSettings.ISLAND_BATTERY_STYLE_RING)
@@ -337,6 +339,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandShowNetwork.value = settings.isIslandShowNetworkEnabled()
         isIslandShowSoundMode.value = settings.isIslandShowSoundModeEnabled()
         isIslandSoundModeKeepIcon.value = settings.isIslandSoundModeKeepIconEnabled()
+        islandSoundModeStyle.value = settings.getIslandSoundModeStyle()
         isIslandShowAlarm.value = settings.isIslandShowAlarmEnabled()
         islandAlarmWindowHours.intValue = settings.getIslandAlarmWindowHours()
         isIslandShowNavigation.value = settings.isIslandShowNavigationEnabled()
@@ -426,6 +429,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandShowCalendar.value = settings.isIslandShowCalendarEnabled()
         isIslandShowTimeBattery.value = settings.isIslandShowTimeBatteryEnabled()
         isIslandBatteryPeekAlerts.value = settings.isIslandBatteryPeekAlertsEnabled()
+        islandBatteryChargingStyle.value = settings.getIslandBatteryChargingStyle()
         isIslandShowBattery.value = settings.isIslandShowBatteryEnabled()
         isIslandShowFlashlight.value = settings.isIslandShowFlashlightEnabled()
         islandBatteryStyle.value = settings.getIslandBatteryStyle()
@@ -745,6 +749,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandSoundModeKeepIcon(enabled: Boolean) {
         isIslandSoundModeKeepIcon.value = enabled
         settings.setIslandSoundModeKeepIconEnabled(enabled)
+    }
+
+    fun setIslandSoundModeStyle(style: String) {
+        islandSoundModeStyle.value = style
+        settings.setIslandSoundModeStyle(style)
     }
 
     fun setIslandShowNetwork(enabled: Boolean) {
@@ -1466,6 +1475,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandBatteryPeekAlerts(enabled: Boolean) {
         isIslandBatteryPeekAlerts.value = enabled
         settings.setIslandBatteryPeekAlertsEnabled(enabled)
+    }
+
+    fun setIslandBatteryChargingStyle(style: String) {
+        islandBatteryChargingStyle.value = style
+        settings.setIslandBatteryChargingStyle(style)
     }
 
     fun setIslandBatteryPercentageEnabled(enabled: Boolean) {

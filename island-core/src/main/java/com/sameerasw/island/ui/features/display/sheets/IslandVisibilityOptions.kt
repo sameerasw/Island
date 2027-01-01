@@ -209,6 +209,8 @@ internal fun IslandModeDropdownItem(
     options: List<Pair<String, String>>,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    usesEssentials: Boolean = false,
 ) {
     val view = LocalView.current
     var expanded by remember { mutableStateOf(false) }
@@ -217,6 +219,8 @@ internal fun IslandModeDropdownItem(
         title = title,
         modifier = modifier,
         showToggle = false,
+        enabled = enabled,
+        usesEssentials = usesEssentials,
         onClick = {
             HapticUtil.performVirtualKeyHaptic(view)
             expanded = true
@@ -224,6 +228,7 @@ internal fun IslandModeDropdownItem(
         trailingContent = {
             Box {
                 Surface(
+                    enabled = enabled,
                     onClick = {
                         HapticUtil.performVirtualKeyHaptic(view)
                         expanded = true

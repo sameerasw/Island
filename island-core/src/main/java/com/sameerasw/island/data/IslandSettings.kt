@@ -236,6 +236,10 @@ class IslandSettings(
         const val KEY_ISLAND_BATTERY_ICON_CONDITIONAL = "island_battery_icon_conditional"
         const val KEY_ISLAND_BATTERY_ONLY_LOW = "island_battery_only_low"
         const val KEY_ISLAND_BATTERY_PEEK_ALERTS = "island_battery_peek_alerts"
+        const val KEY_ISLAND_BATTERY_CHARGING_STYLE = "island_battery_charging_style"
+        const val ISLAND_CHARGING_STYLE_MINIMAL = "minimal"
+        const val ISLAND_CHARGING_STYLE_COMPACT = "compact"
+        const val ISLAND_CHARGING_STYLE_EXPANDED = "expanded"
         const val KEY_ISLAND_DEVICES_BATTERY_ONLY_LOW = "island_devices_battery_only_low"
         const val KEY_ISLAND_EXPANDED_SCALE = "island_expanded_scale"
         const val KEY_ISLAND_CAROUSEL_SCALE = "island_carousel_scale"
@@ -323,6 +327,9 @@ class IslandSettings(
         const val KEY_ISLAND_SIGNAL_SHOW_MODE = "island_signal_show_mode"
         const val KEY_ISLAND_SHOW_SOUND_MODE = "island_show_sound_mode"
         const val KEY_ISLAND_SOUND_MODE_KEEP_ICON = "island_sound_mode_keep_icon"
+        const val KEY_ISLAND_SOUND_MODE_STYLE = "island_sound_mode_style"
+        const val ISLAND_SOUND_MODE_STYLE_MINIMAL = "minimal"
+        const val ISLAND_SOUND_MODE_STYLE_COMPACT = "compact"
         const val KEY_ISLAND_SHOW_ALARM = "island_show_alarm"
         const val KEY_ISLAND_TIME_BATTERY_LAUNCHER_ONLY = "island_time_battery_launcher_only"
         const val KEY_ISLAND_CALENDAR_LAUNCHER_ONLY = "island_calendar_launcher_only"
@@ -457,6 +464,10 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"
+        const val KEY_ISLAND_NOTIF_BUBBLE_GESTURE = "island_notif_bubble_gesture"
+        const val ISLAND_NOTIF_BUBBLE_NEVER = "never"
+        const val ISLAND_NOTIF_BUBBLE_LONG_PRESS = "long_press"
+        const val ISLAND_NOTIF_BUBBLE_TAP = "tap"
         const val KEY_ISLAND_NOTIF_DISMISSAL_UNDO = "island_notif_dismissal_undo"
         const val KEY_ISLAND_NOTIF_DISMISS_ELASTICITY = "island_notif_dismiss_elasticity"
         const val KEY_ISLAND_NOTIF_PREVIEW_LINES = "island_notif_preview_lines"
@@ -1116,6 +1127,13 @@ class IslandSettings(
     fun isIslandBatteryPeekAlertsEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_PEEK_ALERTS, true)
     fun setIslandBatteryPeekAlertsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_PEEK_ALERTS, enabled)
 
+    fun getIslandBatteryChargingStyle(): String =
+        when (val style = getString(KEY_ISLAND_BATTERY_CHARGING_STYLE, null)) {
+            ISLAND_CHARGING_STYLE_MINIMAL, ISLAND_CHARGING_STYLE_EXPANDED -> style
+            else -> ISLAND_CHARGING_STYLE_COMPACT
+        }
+    fun setIslandBatteryChargingStyle(style: String) = putString(KEY_ISLAND_BATTERY_CHARGING_STYLE, style)
+
     fun getIslandBatteryStyle(): String =
         getString(KEY_ISLAND_BATTERY_STYLE, ISLAND_BATTERY_STYLE_RING) ?: ISLAND_BATTERY_STYLE_RING
     fun setIslandBatteryStyle(value: String) = putString(KEY_ISLAND_BATTERY_STYLE, value)
@@ -1261,6 +1279,10 @@ class IslandSettings(
 
     fun isIslandSoundModeKeepIconEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, true)
     fun setIslandSoundModeKeepIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, enabled)
+
+    fun getIslandSoundModeStyle(): String =
+        getString(KEY_ISLAND_SOUND_MODE_STYLE, null)?.takeIf { it == ISLAND_SOUND_MODE_STYLE_MINIMAL } ?: ISLAND_SOUND_MODE_STYLE_COMPACT
+    fun setIslandSoundModeStyle(style: String) = putString(KEY_ISLAND_SOUND_MODE_STYLE, style)
 
     fun isIslandShowAlarmEnabled(): Boolean = getBoolean(KEY_ISLAND_SHOW_ALARM, false)
     fun setIslandShowAlarmEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SHOW_ALARM, enabled)
@@ -1598,6 +1620,9 @@ class IslandSettings(
     fun isIslandNotifSummariesEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SUMMARIES, false)
     fun setIslandNotifSummariesEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SUMMARIES, enabled)
 
+    fun getIslandNotifBubbleGesture(): String =
+        getString(KEY_ISLAND_NOTIF_BUBBLE_GESTURE, ISLAND_NOTIF_BUBBLE_NEVER) ?: ISLAND_NOTIF_BUBBLE_NEVER
+    fun setIslandNotifBubbleGesture(gesture: String) = putString(KEY_ISLAND_NOTIF_BUBBLE_GESTURE, gesture)
     fun isIslandNotifTapToExpandEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_TAP_TO_EXPAND, false)
     fun setIslandNotifTapToExpandEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_TAP_TO_EXPAND, enabled)
 

@@ -13,13 +13,15 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.duo.DuoController
+import com.sameerasw.island.utils.BiometricPromptDetector
 import com.sameerasw.island.utils.BubbleWindowDetector
+import com.sameerasw.island.utils.KeyguardShadeWatcher
+import com.sameerasw.island.utils.UnlockGrace
 import com.sameerasw.island.utils.VolumePanelDetector
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -37,8 +39,8 @@ class IslandAccessibilityService : AccessibilityService() {
     private val resolvingPackage = AtomicBoolean(false)
     private val recheckShade = Runnable { requestWindowScan() }
 
-    @Volatile
-    private var lastUnlockAt = 0L
+    private val unlockGrace = UnlockGrace(windowHandler, ::requestWindowScan)
+    private val keyguardShade by lazy { KeyguardShadeWatcher(this, windowHandler, ::requestWindowScan) }
 
     private val settings by lazy { IslandSettings(this) }
     private var dismissed = false
@@ -51,16 +53,18 @@ class IslandAccessibilityService : AccessibilityService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> duo?.setScreenOff(false)
+                Intent.ACTION_SCREEN_ON -> {
+                    unlockGrace.onScreenOn(keyguardManager.isKeyguardLocked)
+                    duo?.setScreenOff(false)
+                }
                 Intent.ACTION_SCREEN_OFF -> {
+                    keyguardShade.reset()
                     setShadeExpanded(false)
                     duo?.setScreenOff(true)
                 }
                 Intent.ACTION_USER_PRESENT -> {
-                    lastUnlockAt = SystemClock.elapsedRealtime()
+                    unlockGrace.onUserPresent()
                     duo?.onUserPresent()
-                    windowHandler.removeCallbacks(recheckShade)
-                    windowHandler.postDelayed(recheckShade, UNLOCK_SHADE_GRACE_MS + 100)
                 }
             }
         }
@@ -81,6 +85,7 @@ class IslandAccessibilityService : AccessibilityService() {
                 onCameraOccupiedChanged = { duo?.setIslandVisible(it) }
                 onExpandedChanged = { duo?.setIslandExpanded(it) }
                 onLauncherChanged = { duo?.setOnLauncher(it) }
+                onTouchOutside = { if (powerManager.isInteractive && keyguardManager.isKeyguardLocked) keyguardShade.onTouch() }
             }
         }
         duo?.restart() ?: run {
@@ -151,6 +156,10 @@ class IslandAccessibilityService : AccessibilityService() {
         coordinator?.openHub()
     }
 
+    fun showSwipeHint(shown: Boolean, expandsApp: Boolean, proximity: Float) {
+        coordinator?.showSwipeHint(shown, expandsApp, proximity)
+    }
+
     fun showDismissed() {
         coordinator?.showDismissed()
     }
@@ -188,9 +197,13 @@ class IslandAccessibilityService : AccessibilityService() {
         val snapshot = runCatching { windows }.getOrNull().orEmpty()
         val fullscreen = runCatching { isFullscreen(snapshot) }.getOrNull()
         val shadeExpanded = runCatching {
-            powerManager.isInteractive && !keyguardManager.isKeyguardLocked &&
-                SystemClock.elapsedRealtime() - lastUnlockAt > UNLOCK_SHADE_GRACE_MS &&
-                isShadeVisible(snapshot)
+            val locked = keyguardManager.isKeyguardLocked
+            val unlocking = unlockGrace.isActive(
+                locked,
+                snapshot.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused },
+            )
+            powerManager.isInteractive &&
+                if (locked) keyguardShade.isOpen else !unlocking && isShadeVisible(snapshot)
         }.getOrDefault(false)
         uiHandler.post {
             fullscreen?.let {
@@ -215,7 +228,7 @@ class IslandAccessibilityService : AccessibilityService() {
             val titled = SHADE_WINDOW_TITLES.any { title.contains(it, ignoreCase = true) }
             window.getBoundsInScreen(bounds)
             bounds.height() >= screenHeight * (if (titled) 0.2f else 0.4f) &&
-                (titled || !BubbleWindowDetector.isBubbleWindow(window))
+                (titled || !BubbleWindowDetector.isBubbleWindow(window) && !BiometricPromptDetector.isBiometricPrompt(this, window))
         }
     }
 
@@ -230,7 +243,6 @@ class IslandAccessibilityService : AccessibilityService() {
 
     companion object {
         private val SHADE_WINDOW_TITLES = listOf("NotificationShade", "Notification shade", "Quick settings", "QuickSettings")
-        private const val UNLOCK_SHADE_GRACE_MS = 1500L
         private const val SHADE_RECHECK_MS = 300L
 
         @Volatile
