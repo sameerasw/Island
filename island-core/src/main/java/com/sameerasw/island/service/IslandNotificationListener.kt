@@ -72,6 +72,9 @@ open class IslandNotificationListener : NotificationListenerService() {
         fun onNotificationAlertPosted(alert: ActiveNotificationAlert)
         fun onNotificationAlertRemoved(key: String)
         fun onNotificationAlertsInvalidated() {}
+
+        // Anything in the shade came or went, including what never alerts
+        fun onActiveNotificationsChanged() {}
     }
 
     companion object {
@@ -159,6 +162,11 @@ open class IslandNotificationListener : NotificationListenerService() {
         fun notifyAlertsInvalidated() {
             val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
             listenersCopy.forEach { it.onNotificationAlertsInvalidated() }
+        }
+
+        private fun notifyActiveChanged() {
+            val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
+            listenersCopy.forEach { it.onActiveNotificationsChanged() }
         }
 
         fun dismissSilentNotifications() {
@@ -261,6 +269,7 @@ open class IslandNotificationListener : NotificationListenerService() {
         ChargingAssistantRepository.clear()
         notifyNavigationListeners(null)
         notifyProgressListeners(emptyList())
+        notifyActiveChanged()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -281,6 +290,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     ): Boolean? {
         if (isHiddenOwn(sbn) || !hasReadableExtras(sbn)) return null
 
+        notifyActiveChanged()
         LiveUpdateSnoozer.onPosted(this, sbn)
         if (isEssentialsDuplicate(sbn)) {
             dropDuplicate(sbn.key)
@@ -334,6 +344,7 @@ open class IslandNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        notifyActiveChanged()
         if (LiveUpdateSnoozer.isSnoozedByUs(sbn.key)) return
         NotificationRepostFilter.forget(sbn.key)
         CallStateRepository.onCallNotificationRemoved(sbn.key)
@@ -946,15 +957,37 @@ open class IslandNotificationListener : NotificationListenerService() {
     }
 
     private fun hubAlertOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
+        val outline = hubOutlineOf(sbn, rankingMap) ?: return null
+        return extractNotificationAlert(sbn)?.copy(
+            isSilent = outline.isSilent,
+            blockedByDnd = outline.blockedByDnd,
+            ongoing = outline.ongoing,
+            isConversation = isConversationNotification(sbn, rankingMap),
+            categoryId = outline.categoryId,
+            hubOnly = true,
+            timestamp = outline.timestamp,
+        )
+    }
+
+    // What the filters need to know about a hub entry, without loading its texts and pictures
+    private fun hubOutlineOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
         if (isHiddenOwn(sbn) || !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
         if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn) || isSuppressedByBubble(sbn)) return null
         if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 && !isStandaloneSummary(sbn)) return null
+        val title = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TITLE_BIG)
+            .firstNotNullOfOrNull { key -> sbn.notification.extras?.getCharSequence(key)?.toString()?.trim()?.takeIf(String::isNotBlank) }
+            ?: return null
         val silent = isSilentNotification(sbn, rankingMap)
-        return extractNotificationAlert(sbn)?.copy(
+        return ActiveNotificationAlert(
+            key = sbn.key,
+            packageName = sbn.packageName,
+            title = title,
+            text = "",
+            icon = null,
+            contentIntent = null,
             isSilent = silent,
             blockedByDnd = isBlockedByDnd(sbn, rankingMap),
             ongoing = sbn.isOngoing && (!silent || LiveUpdateSnoozer.isLiveUpdate(sbn)),
-            isConversation = isConversationNotification(sbn, rankingMap),
             categoryId = categoryOf(sbn, rankingMap)?.id,
             hubOnly = true,
             timestamp = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis(),
@@ -1006,6 +1039,13 @@ open class IslandNotificationListener : NotificationListenerService() {
         runOffMain {
             val alerts = safeActiveNotifications().orEmpty().mapNotNull { hubAlertOf(it, null) }.sortedByDescending { it.timestamp }
             alertHandler.post { onResult(alerts) }
+        }
+    }
+
+    fun hubOutlinesAsync(onResult: (List<ActiveNotificationAlert>) -> Unit) {
+        runOffMain {
+            val outlines = safeActiveNotifications().orEmpty().mapNotNull { hubOutlineOf(it, null) }
+            alertHandler.post { onResult(outlines) }
         }
     }
 

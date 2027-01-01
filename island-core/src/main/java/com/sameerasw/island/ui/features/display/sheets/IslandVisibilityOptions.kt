@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.IslandHost
 import com.sameerasw.island.R
@@ -59,11 +61,16 @@ fun IslandVisibilityOptions(
             modifier = Modifier.link("lock_mode"),
             selected = lockMode,
             options =
-                listOf(
+                listOfNotNull(
                     IslandSettings.ISLAND_LOCK_ALWAYS to stringResource(R.string.island_lock_mode_always),
                     IslandSettings.ISLAND_LOCK_UNLOCKED to stringResource(R.string.island_device_state_unlocked),
                     IslandSettings.ISLAND_LOCK_UNLOCKED_KEYGUARD to stringResource(R.string.island_lock_mode_unlocked_keyguard),
                     IslandSettings.ISLAND_LOCK_LOCKED to stringResource(R.string.island_device_state_locked),
+                    // Notifications waiting for there to be none would never show
+                    (IslandSettings.ISLAND_LOCK_NO_NOTIFICATIONS to stringResource(R.string.island_lock_mode_no_notifications))
+                        .takeIf { entryId != "notifications" },
+                    (IslandSettings.ISLAND_LOCK_IDLE to stringResource(R.string.island_lock_mode_idle))
+                        .takeIf { entryId != "notifications" },
                 ),
             onSelected = {
                 lockMode = it
@@ -240,7 +247,8 @@ internal fun IslandModeDropdownItem(
                     Text(
                         text = options.firstOrNull { it.first == selected }?.second ?: options.first().second,
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 200.dp).padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }
                 SegmentedDropdownMenu(

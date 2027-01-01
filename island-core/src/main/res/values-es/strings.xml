@@ -363,6 +363,8 @@
     <string name="island_lock_mode_title">Mostrar cuando</string>
     <string name="island_lock_mode_always">Siempre</string>
     <string name="island_lock_mode_unlocked_keyguard">Desbloqueado en la pantalla de bloqueo</string>
+    <string name="island_lock_mode_no_notifications">Sin notificaciones pendientes</string>
+    <string name="island_lock_mode_idle">Sin notificaciones ni actividades en vivo</string>
     <string name="island_device_state_unlocked">Desbloqueado</string>
     <string name="island_gesture_visuals_hint">Activa la Hora y la batería para ver los cambios en volumen, brillo y modo de sonido en la isla.</string>
     <string name="island_notif_queue_title">Cola de notificaciones</string>

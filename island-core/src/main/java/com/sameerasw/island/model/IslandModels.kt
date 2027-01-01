@@ -153,6 +153,9 @@ object IslandChips {
     )
 
     val bubbleable = items - "media"
+
+    // Things going on right now, unlike the ones that can sit in the island for hours
+    val liveActivities = setOf("call", "progress", "flashlight", "navigation", "timer", "media")
 }
 
 data class OutlineEffect(val color: Color, val style: Style, val shadow: Boolean = false) {
