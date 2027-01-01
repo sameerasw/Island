@@ -7,10 +7,17 @@ import org.junit.Test
 class ChargingDetailsTest {
     @Test
     fun readsMicroampsAndMilliampsWithEitherSign() {
-        assertEquals(2500, currentToMa(2_500_000))
-        assertEquals(2500, currentToMa(-2_500_000))
-        assertEquals(2500, currentToMa(2500))
-        assertEquals(2500, currentToMa(-2500))
+        assertEquals(2500, CurrentScale().toMa(2_500_000))
+        assertEquals(2500, CurrentScale().toMa(-2_500_000))
+        assertEquals(2500, CurrentScale().toMa(2500))
+        assertEquals(2500, CurrentScale().toMa(-2500))
+    }
+
+    @Test
+    fun keepsReadingMicroampsForSmallValues() {
+        val scale = CurrentScale()
+        scale.toMa(2_500_000)
+        assertEquals(6, scale.toMa(6000))
     }
 
     @Test

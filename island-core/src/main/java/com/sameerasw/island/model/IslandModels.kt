@@ -48,8 +48,6 @@ class CompactCell(
     // Shown only when this item is alone in a centred compact island, on the side opposite its cells.
     val soloOnly: Boolean = false,
     val edgePadded: Boolean = false,
-    val chip: Boolean = false,
-    val chipColor: Color? = null,
     val content: @Composable () -> Unit,
 )
 
@@ -72,7 +70,6 @@ class LineContent(
     val condensed: Boolean = false,
     val counter: Boolean = false,
     val inlineText: String? = null,
-    // Replaces the usual inline peek cells, and always peeks inline
     val peekCells: List<CompactCell>? = null,
 ) {
     val start: String = start.singleLine()
