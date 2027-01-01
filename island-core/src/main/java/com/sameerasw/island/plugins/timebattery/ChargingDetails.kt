@@ -21,6 +21,8 @@ data class ChargingDetails(
     val powerW: Float? get() = if (currentMa != null && voltageMv != null) currentMa / 1000f * (voltageMv / 1000f) else null
 }
 
+private val currentScale = CurrentScale()
+
 fun readChargingDetails(context: Context, settled: Boolean = true): ChargingDetails? {
     val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
     val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
@@ -38,7 +40,7 @@ fun readChargingDetails(context: Context, settled: Boolean = true): ChargingDeta
         } else {
             null
         },
-        currentMa = manager?.property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.let { if (drawing) currentToMa(it) else 0 },
+        currentMa = manager?.property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.let { if (drawing) currentScale.toMa(it) else 0 },
         voltageMv = voltageToMv(intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)),
         temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0).takeIf { it != 0 }?.let { it / 10f },
         sourceRes = when (plugged) {
@@ -54,9 +56,14 @@ fun readChargingDetails(context: Context, settled: Boolean = true): ChargingDeta
 private fun BatteryManager.property(id: Int): Int? =
     runCatching { getIntProperty(id) }.getOrNull()?.takeIf { it != Int.MIN_VALUE }
 
-internal fun currentToMa(raw: Int): Int {
-    val amount = abs(raw)
-    return if (amount < MAX_PLAUSIBLE_MA) amount else amount / 1000
+internal class CurrentScale {
+    private var microamps = false
+
+    fun toMa(raw: Int): Int {
+        val amount = abs(raw)
+        if (amount >= MAX_PLAUSIBLE_MA) microamps = true
+        return if (microamps) amount / 1000 else amount
+    }
 }
 
 internal fun voltageToMv(raw: Int): Int? = when {

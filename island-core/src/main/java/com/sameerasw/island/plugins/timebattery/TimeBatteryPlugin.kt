@@ -20,7 +20,6 @@ import android.provider.AlarmClock
 import android.os.PowerManager
 import android.text.format.DateFormat
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
@@ -103,7 +102,6 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         render()
     }
 
-    // Set while the expanded charging card is wanted
     private var chargingDetails: ChargingDetails? = null
     private var chargingShown = false
     private val endCharging = Runnable {
@@ -375,12 +373,6 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                 },
             ),
         )
-        val batteryIndicator: @Composable (Color) -> Unit = { color ->
-            when {
-                iconStyle -> BatteryGlyph(batteryLevel, color, showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
-                else -> BatteryRing(batteryLevel, color, showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
-            }
-        }
         val batteryItem = IslandItem(
             key = BATTERY_KEY,
             priority = IslandPriority.BATTERY,
@@ -391,15 +383,15 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
             outlineEffect = effect,
             companionOnly = settings.isIslandBatteryIconConditional() && stateColor == null && System.currentTimeMillis() >= peekUntil,
             compact = listOf(
-                CompactCell("battery") { batteryIndicator(displayColor ?: islandAccent()) },
+                CompactCell("battery") {
+                    when {
+                        iconStyle -> BatteryGlyph(batteryLevel, displayColor ?: islandAccent(), showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
+                        else -> BatteryRing(batteryLevel, displayColor ?: islandAccent(), showLevel = showLevel, charging = isCharging && statusIcon, powerSave = isSaving && statusIcon, limited = isLimited && statusIcon)
+                    }
+                },
             ),
             line = lineReason?.let { reason ->
                 val (label, showShield) = peekLine(reason)
-                val endSlot: (@Composable () -> Unit)? = if (showShield) {
-                    { IslandIcon(R.drawable.rounded_shield_filled_24, size = 18.dp, tint = islandAccent()) }
-                } else {
-                    null
-                }
                 LineContent(
                     icon = {
                         when {
@@ -409,18 +401,18 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                     },
                     start = "$batteryLevel%",
                     end = label,
-                    endSlot = endSlot,
+                    endSlot = if (showShield) {
+                        { IslandIcon(R.drawable.rounded_shield_filled_24, size = 18.dp, tint = islandAccent()) }
+                    } else {
+                        null
+                    },
                     peekCells = if (reason == PeekReason.Charging) {
                         chargingPeekCells(
                             style = settings.getIslandBatteryChargingStyle(),
-                            chips = settings.getIslandChipOverride(BATTERY_KEY) == true,
-                            inlinePeek = settings.isIslandInlinePeekEnabled(),
                             level = batteryLevel,
-                            label = label,
                             limited = isLimited,
-                            color = displayColor,
-                            endSlot = endSlot,
-                            battery = batteryIndicator,
+                            tint = displayColor,
+                            chips = settings.getIslandChipOverride(BATTERY_KEY) == true,
                         )
                     } else {
                         null
@@ -439,7 +431,6 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                 outlineEffect = effect,
                 compact = listOf(CompactCell(CHARGING_KEY) {}),
                 compactVisible = false,
-                // Solid black, so the camera never shows
                 expandedSurfaceStyle = ExpandedSurfaceStyle.Default,
                 expanded = ExpandedContent { scope -> ChargingExpanded(details, displayColor, scope) },
                 onOpen = ::openBatterySettings,

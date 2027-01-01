@@ -101,7 +101,7 @@ class IslandControllerTest {
                 icon = {},
                 start = "30%",
                 end = "Charging",
-                peekCells = listOf(CompactCell("charging.icon", chip = true) {}, CompactCell("charging.level", chip = true) {}),
+                peekCells = listOf(CompactCell("charging.icon") {}, CompactCell("charging.level") {}),
             ),
             inlinePeek = true,
         )
