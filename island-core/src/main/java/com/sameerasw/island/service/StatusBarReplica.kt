@@ -37,6 +37,7 @@ import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.duo.DuoContrast
+import com.sameerasw.island.plugins.signal.SignalPlugin
 import com.sameerasw.island.plugins.timebattery.BatteryStatus
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
@@ -60,6 +61,7 @@ internal class StatusBarReplicaState {
     var batteryStatusIcon by mutableStateOf(true)
     var cellLevel by mutableStateOf<Int?>(null)
     var wifiLevel by mutableStateOf<Int?>(null)
+    var mobileModeShown by mutableStateOf(false)
     var iconColor by mutableStateOf<Color?>(null)
     var timeOnRight by mutableStateOf(false)
     var theme by mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
@@ -217,8 +219,14 @@ internal class StatusBarReplica(
 
     private fun readNetwork() {
         val airplane = Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
-        state.cellLevel = cellLevel.takeIf { !airplane && telephony?.simState == TelephonyManager.SIM_STATE_READY }
-        state.wifiLevel = NetworkUtil.underlyingWifi(connectivity)?.let { NetworkUtil.wifiLevel(wifi, it) }
+        val wifiLevel = NetworkUtil.underlyingWifi(connectivity)?.let { NetworkUtil.wifiLevel(wifi, it) }
+        val mobileLevel = cellLevel.takeIf {
+            wifiLevel == null && !airplane && telephony?.simState == TelephonyManager.SIM_STATE_READY
+        }
+        val lowOnly = settings.isIslandSignalLowOnlyEnabled()
+        state.wifiLevel = wifiLevel?.takeUnless { lowOnly && it > SignalPlugin.LOW_LEVEL }
+        state.cellLevel = mobileLevel?.takeUnless { lowOnly && it > SignalPlugin.LOW_LEVEL }
+        state.mobileModeShown = settings.isIslandSignalShowModeEnabled()
     }
 
     private val receiver = object : BroadcastReceiver() {

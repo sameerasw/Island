@@ -33,8 +33,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 data class SignalStatus(val wifiLevel: Int?, val mobileLevel: Int, val label: String?)
 
+data class MobileMode(val label: String?, val allowed: Boolean)
+
 object IslandSignalState {
     val current = MutableStateFlow<SignalStatus?>(null)
+    val mobile = MutableStateFlow(MobileMode(null, true))
 }
 
 class SignalPlugin : BaseIslandPlugin() {
@@ -97,6 +100,7 @@ class SignalPlugin : BaseIslandPlugin() {
         }
         unregisterTelephony()
         IslandSignalState.current.value = null
+        IslandSignalState.mobile.value = MobileMode(null, true)
     }
 
     override fun refresh() = render()
@@ -268,6 +272,10 @@ class SignalPlugin : BaseIslandPlugin() {
 
     private fun render() {
         IslandSignalState.current.value = activeStatus()
+        if (ctx != null) {
+            val mode = modeLabel(rawDataType())
+            IslandSignalState.mobile.value = MobileMode(mode, category(mode) in settings.getIslandSignalNetworkTypes())
+        }
         if (ctx == null || settings.isIslandStatusBarReplicateEnabled() || !settings.isIslandShowNetworkEnabled() || !(settings.isIslandShowSignalEnabled() || settings.isIslandSignalWifiEnabled())) {
             publish(null)
             return
@@ -327,6 +335,6 @@ class SignalPlugin : BaseIslandPlugin() {
 
     companion object {
         const val KEY = "signal"
-        private const val LOW_LEVEL = 1
+        internal const val LOW_LEVEL = 1
     }
 }

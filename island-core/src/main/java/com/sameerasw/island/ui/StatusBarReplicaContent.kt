@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.plugins.signal.IslandSignalState
 import com.sameerasw.island.plugins.signal.SignalBars
 import com.sameerasw.island.plugins.signal.WifiBars
 import com.sameerasw.island.service.StatusBarReplicaState
@@ -104,7 +106,10 @@ private fun Clock(state: StatusBarReplicaState) {
 private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
     val tint = state.iconColor ?: content
     val dim = tint.copy(alpha = DIM_ALPHA)
-    state.cellLevel?.let { SignalBars(it, tint, null, dim = dim) }
+    val mobile by IslandSignalState.mobile.collectAsState()
+    state.cellLevel?.takeIf { mobile.allowed }?.let {
+        SignalBars(it, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim)
+    }
     state.wifiLevel?.let { WifiBars(it, tint, dim = dim) }
     val battery = state.battery ?: return
     val color = state.batteryColor ?: tint
