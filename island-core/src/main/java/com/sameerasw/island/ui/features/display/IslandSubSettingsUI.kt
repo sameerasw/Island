@@ -1785,6 +1785,19 @@ fun IslandNotificationSettingsUI(
         }
 
         IslandSettingsSection(R.string.island_notif_section_in_island) {
+            if (viewModel.isIslandSecondaryBubble.value) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_bubble_24,
+                    title = stringResource(R.string.island_media_bubble_title),
+                    modifier = Modifier.link("notif_bubble"),
+                    isChecked = viewModel.isIslandNotifBubble.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandNotifBubble(checked)
+                    },
+                )
+            }
+
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_queue_title),

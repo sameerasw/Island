@@ -1169,7 +1169,7 @@ class IslandCoordinator(
             pulseOffsetY = settings.getIslandPulseShadowOffsetY().coerceIn(-8f, 16f).dp,
             pulseOpacity = settings.getIslandPulseShadowOpacity().coerceIn(0.1f, 1f),
             pulseDurationMs = settings.getIslandPulseShadowDurationMs().coerceIn(300f, 4000f).toInt(),
-            queueInline = !settings.isIslandSecondaryBubbleEnabled(),
+            queueInline = !(settings.isIslandSecondaryBubbleEnabled() && settings.isIslandNotifBubbleEnabled()),
             bubbleOnRight = settings.getIslandSecondaryBubbleSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT,
             splitBubbles = settings.isIslandSecondaryBubbleEnabled() && settings.isIslandSecondaryBubbleSplitEnabled(),
             iconColorCustom = if (iconCustomMode && !iconMaterialYou) {
@@ -1195,6 +1195,7 @@ class IslandCoordinator(
         controller.balanceCompact = settings.isIslandBalanceCompactEnabled()
         controller.persistentOrder = settings.isIslandPersistentOrderEnabled()
         controller.secondaryBubbleEnabled = settings.isIslandSecondaryBubbleEnabled()
+        controller.notificationBubbleEnabled = settings.isIslandNotifBubbleEnabled()
         controller.secondaryBubbleMax = settings.getIslandNotifHubIcons()
         controller.expandedBubbles = settings.isIslandLiveUpdatesExpandedEnabled()
         controller.bubbleOnRight = settings.getIslandSecondaryBubbleSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
@@ -1522,6 +1523,7 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_SWIPE_SWITCH_BUBBLES,
             IslandSettings.KEY_ISLAND_LIVE_UPDATES_EXPANDED,
             IslandSettings.KEY_ISLAND_SECONDARY_BUBBLE,
+            IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
             IslandSettings.KEY_ISLAND_USE_AUTO_DETECT,
             IslandSettings.KEY_ISLAND_CAMERA_OFFSET_X,
             IslandSettings.KEY_ISLAND_CAMERA_OFFSET_Y,

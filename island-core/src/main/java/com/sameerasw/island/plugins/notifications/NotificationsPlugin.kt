@@ -68,6 +68,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_THEMED_BUBBLE,
         IslandSettings.KEY_ISLAND_THEMED_APP_ICONS,
         IslandSettings.KEY_ISLAND_NOTIF_QUEUE,
+        IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
         IslandSettings.KEY_ISLAND_NOTIF_BUBBLE_GESTURE,
         IslandSettings.KEY_ISLAND_NOTIF_SHOW_TIME,
@@ -947,7 +948,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val minimal = minimal()
         val waitingRow = alerts.filter { a -> waitingAlerts.any { it === a } }.asReversed()
         val waiting = if (minimal) waitingRow.map { stackIconFor(it, current = false) } else emptyList()
-        val inlineQueue = minimal && waiting.isNotEmpty() && !settings.isIslandSecondaryBubbleEnabled()
+        val inlineQueue = minimal && waiting.isNotEmpty() &&
+            !(settings.isIslandSecondaryBubbleEnabled() && settings.isIslandNotifBubbleEnabled())
         val bubble = when {
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,

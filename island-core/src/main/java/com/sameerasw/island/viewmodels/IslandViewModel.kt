@@ -164,6 +164,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandSecondaryBubbleSplit = mutableStateOf(false)
     val islandLiveOrder = mutableStateOf(IslandSettings.ISLAND_LIVE_ORDER_RECENT)
     val isIslandNotifSkipSilent = mutableStateOf(true)
+    val isIslandNotifBubble = mutableStateOf(true)
     val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
@@ -387,6 +388,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandSecondaryBubbleSplit.value = settings.isIslandSecondaryBubbleSplitEnabled()
         islandLiveOrder.value = settings.getIslandLiveOrder()
         isIslandNotifSkipSilent.value = settings.isIslandNotifSkipSilentEnabled()
+        isIslandNotifBubble.value = settings.isIslandNotifBubbleEnabled()
         isIslandNotifShowTime.value = settings.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settings.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settings.isIslandNotifFilterAppsEnabled()
@@ -1134,6 +1136,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandMediaBubbleFillArt(enabled: Boolean) {
         isIslandMediaBubbleFillArt.value = enabled
         settings.setIslandMediaBubbleFillArtEnabled(enabled)
+    }
+
+    fun setIslandNotifBubble(enabled: Boolean) {
+        isIslandNotifBubble.value = enabled
+        settings.setIslandNotifBubbleEnabled(enabled)
     }
 
     fun setIslandMediaWidePill(enabled: Boolean) {

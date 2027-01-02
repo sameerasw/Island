@@ -478,6 +478,7 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"
+        const val KEY_ISLAND_NOTIF_BUBBLE = "island_notif_bubble"
         const val KEY_ISLAND_NOTIF_BUBBLE_GESTURE = "island_notif_bubble_gesture"
         const val ISLAND_NOTIF_BUBBLE_NEVER = "never"
         const val ISLAND_NOTIF_BUBBLE_LONG_PRESS = "long_press"
@@ -1685,6 +1686,9 @@ class IslandSettings(
 
     fun isIslandSecondaryBubbleSplitEnabled(): Boolean = getBoolean(KEY_ISLAND_SECONDARY_BUBBLE_SPLIT, false)
     fun setIslandSecondaryBubbleSplitEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SECONDARY_BUBBLE_SPLIT, enabled)
+
+    fun isIslandNotifBubbleEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_BUBBLE, true)
+    fun setIslandNotifBubbleEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_BUBBLE, enabled)
 
     fun isIslandNotifSkipSilentEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, true)
     fun setIslandNotifSkipSilentEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, enabled)
