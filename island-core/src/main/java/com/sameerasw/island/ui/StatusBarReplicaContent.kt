@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui
 
+import androidx.compose.foundation.background
 import com.sameerasw.island.plugins.notifications.StatusBarNotificationIcons
 import com.sameerasw.island.plugins.notifications.StatusBarNotificationIcon
 import androidx.compose.ui.unit.sp
@@ -59,8 +60,9 @@ private const val WIFI_DP = 18f
 private const val GLYPH_DP = 31f
 private const val RING_LEVEL_DP = 24f
 private const val RING_DP = 18f
-private const val NOTIFICATION_DP = 16f
+private const val NOTIFICATION_DP = 14f
 private const val OVERFLOW_DP = 20f
+private const val OVERFLOW_DOT_DP = 5f
 private const val MAX_NOTIFICATIONS = 8
 private val ISLAND_CLEARANCE = 4.dp
 private const val PUSHED_OUT_FRACTION = 0.5f
@@ -160,7 +162,7 @@ private fun Side(
 private class StatusIconsPlan(val network: Boolean, val battery: Boolean, val shown: Int, val reservedDp: Float)
 
 private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableDp: Float): StatusIconsPlan {
-    val scale = state.fontScale * state.growth
+    val scale = state.fontScale
     fun slot(width: Float) = width * scale + SPACING_DP
     val network = (if (state.cellLevel != null) slot(SIGNAL_DP) else 0f) + (if (state.wifiLevel != null) slot(WIFI_DP) else 0f)
     val batteryWidth = when {
@@ -169,7 +171,11 @@ private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableD
         else -> slot(if (state.batteryLevelShown) RING_LEVEL_DP else RING_DP)
     }
     val icon = slot(NOTIFICATION_DP)
-    val more = slot(OVERFLOW_DP)
+    val more = when (state.overflow) {
+        IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> slot(OVERFLOW_DOT_DP)
+        IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> 0f
+        else -> slot(OVERFLOW_DP)
+    }
     val all = count.coerceAtMost(MAX_NOTIFICATIONS)
     val tail = if (all < count) more else 0f
     val reserved = (network + batteryWidth).takeIf { it > 0f } ?: (icon + more)
@@ -185,7 +191,7 @@ private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableD
 private fun Scaled(state: StatusBarReplicaState, content: @Composable () -> Unit) {
     val base = LocalDensity.current
     val limit = with(base) { state.contentPx.toDp() }
-    val density = Density(base.density * state.fontScale * state.growth, base.fontScale / (state.fontScale * state.growth))
+    val density = Density(base.density * state.fontScale, base.fontScale / state.fontScale)
     Box(Modifier.heightIn(max = limit).fitHeight()) {
         CompositionLocalProvider(LocalDensity provides density, content = content)
     }
@@ -226,7 +232,15 @@ private fun StatusIcons(
         }
     }
     if (overflow > 0 && notifications.isNotEmpty()) {
-        Scaled(state) { Text("+$overflow", style = IslandTextStyles.compact.copy(fontSize = 11.sp, color = tint), maxLines = 1, softWrap = false) }
+        when (state.overflow) {
+            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> Scaled(state) {
+                Box(Modifier.size(OVERFLOW_DOT_DP.dp).background(tint, CircleShape))
+            }
+            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> Unit
+            else -> Scaled(state) {
+                Text("+$overflow", style = IslandTextStyles.compact.copy(fontSize = 12.sp, color = tint), maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 

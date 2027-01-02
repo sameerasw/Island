@@ -663,6 +663,28 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val number = stringResource(R.string.island_notif_hub_overflow_number)
+                    val dot = stringResource(R.string.island_notif_hub_overflow_dot)
+                    val none = stringResource(R.string.island_notif_hub_overflow_none)
+                    InlineChoice(
+                        title = R.string.island_notif_hub_overflow_title,
+                        link = "statusbar_replicate_overflow",
+                        items = listOf(
+                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER,
+                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT,
+                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE,
+                        ),
+                        selected = viewModel.islandStatusBarReplicateOverflow.value,
+                        label = {
+                            when (it) {
+                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> dot
+                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> none
+                                else -> number
+                            }
+                        },
+                        onSelected = viewModel::setIslandStatusBarReplicateOverflow,
+                    )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_unread_24,
                     title = stringResource(R.string.island_replicate_system_notifications_title),
@@ -674,6 +696,7 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                         viewModel.setIslandStatusBarSystemNotifications(checked)
                     },
                 )
+                }
             }
 
             val left = stringResource(R.string.island_camera_position_left)

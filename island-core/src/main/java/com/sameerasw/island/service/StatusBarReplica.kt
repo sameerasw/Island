@@ -72,7 +72,7 @@ internal class StatusBarReplicaState {
     var topPx by mutableStateOf(0)
     var heightPx by mutableStateOf(0)
     var contentPx by mutableStateOf(0)
-    var growth by mutableStateOf(1f)
+    var overflow by mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     var fontScale by mutableStateOf(1f)
     var sidePaddingPx by mutableStateOf(0)
     var pushToEnds by mutableStateOf(false)
@@ -114,7 +114,6 @@ internal class StatusBarReplica(
         state.topPx = geometry.surfaceTop.roundToInt()
         state.heightPx = geometry.compactHeight.roundToInt()
         state.contentPx = geometry.contentSize.roundToInt()
-        state.growth = if (geometry.diameter > 0f) (geometry.contentSize / geometry.diameter).coerceAtLeast(1f) else 1f
         state.sidePaddingPx = sidePadding()
         val rect = Rect(0, 0, screenWidth, state.topPx + state.heightPx * 2)
         if (view == null) {
@@ -176,6 +175,7 @@ internal class StatusBarReplica(
     fun refresh() {
         if (view == null) return
         state.items = settings.getIslandStatusBarReplicateItems()
+        state.overflow = settings.getIslandStatusBarReplicateOverflow()
         state.timeOnRight = settings.getIslandStatusBarReplicateTimeSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
         state.theme = settings.getIslandStatusBarReplicateTheme()
         state.fontScale = settings.getIslandRenderFontScale()

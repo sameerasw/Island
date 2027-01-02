@@ -97,6 +97,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandStatusBarReplicate = mutableStateOf(false)
     val islandStatusBarReplicateItems = mutableStateOf(emptySet<String>())
     val isIslandStatusBarSystemNotifications = mutableStateOf(false)
+    val islandStatusBarReplicateOverflow = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
     val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
     val islandStatusBarReplicateTheme = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
@@ -326,6 +327,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
         islandStatusBarReplicateItems.value = settings.getIslandStatusBarReplicateItems()
         isIslandStatusBarSystemNotifications.value = settings.isIslandStatusBarSystemNotificationsEnabled()
+        islandStatusBarReplicateOverflow.value = settings.getIslandStatusBarReplicateOverflow()
         isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
         islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
         islandStatusBarReplicateTheme.value = settings.getIslandStatusBarReplicateTheme()
@@ -1001,6 +1003,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         val items = if (shown) islandStatusBarReplicateItems.value + item else islandStatusBarReplicateItems.value - item
         islandStatusBarReplicateItems.value = items
         settings.setIslandStatusBarReplicateItems(items)
+    }
+
+    fun setIslandStatusBarReplicateOverflow(value: String) {
+        islandStatusBarReplicateOverflow.value = value
+        settings.setIslandStatusBarReplicateOverflow(value)
     }
 
     fun setIslandStatusBarSystemNotifications(enabled: Boolean) {
