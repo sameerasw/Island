@@ -428,7 +428,7 @@
     <string name="app_color_variant_soft">Мягкий</string>
     <string name="haptic_mode_disabled">Выключено</string>
     <string name="haptic_mode_enabled">Включено</string>
-    <string name="haptic_mode_stronger">Повышенный</string>
+    <string name="haptic_mode_stronger">Повышенные</string>
     <string name="label_app_language">Язык</string>
     <string name="label_default_tab">Вкладка по умолчанию</string>
     <string name="label_haptics_title">Тактильные ощущения</string>
@@ -441,7 +441,7 @@
     <string name="label_ui_design">Дизайн интерфейса</string>
     <string name="label_use_blur">Использовать размытие</string>
     <string name="setting_app_color_title">Цвет приложения</string>
-    <string name="setting_pitch_black_theme_title">Темная тема</string>
+    <string name="setting_pitch_black_theme_title">Темный фон (AMOLED)</string>
     <string name="setting_swipe_tabs_title">Переключение вкладок свайпом</string>
     <string name="setting_use_system_font_title">Системный шрифт</string>
     <string name="settings_section_customizations">Кастомизация</string>
@@ -524,13 +524,13 @@
     <string name="island_notif_hub_icons_auto">Авто</string>
     <string name="island_otp_dismiss">Закрыть</string>
     <string name="diy_action_flashlight_toggle">Переключить фонарик</string>
-    <string name="diy_action_media_play_pause">Воспроизведение / пауза</string>
+    <string name="diy_action_media_play_pause">Пауза/Воспроизведение</string>
     <string name="diy_action_media_next">Следующий трек</string>
     <string name="diy_action_media_previous">Предыдущий трек</string>
-    <string name="diy_action_like_current_song">Поставить лайк текущему треку</string>
-    <string name="diy_action_cycle_sound_modes">Режимы звука цикла</string>
+    <string name="diy_action_like_current_song">Лайк текущему треку</string>
+    <string name="diy_action_cycle_sound_modes">Переключить режим звука</string>
     <string name="diy_action_open_camera">Открыть камеру</string>
-    <string name="diy_action_ai_assistant">ИИ-ассистент</string>
+    <string name="diy_action_ai_assistant">Ассистент/Gemini</string>
     <string name="diy_action_screen_off">Выключить экран</string>
     <string name="diy_action_take_screenshot">Сделать снимок экрана</string>
     <string name="diy_action_open_app">Открыть приложение</string>

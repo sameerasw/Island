@@ -256,21 +256,21 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="toast_search_history_cleared">Search history cleared</string>
     <string name="content_desc_developer_avatar">Developer avatar</string>
     <string name="tab_plugins">Plugins</string>
-    <string name="app_color_variant_bright">Bright</string>
-    <string name="app_color_variant_neutral">Neutral</string>
-    <string name="app_color_variant_soft">Soft</string>
+    <string name="app_color_variant_bright">Cerah</string>
+    <string name="app_color_variant_neutral">Netral</string>
+    <string name="app_color_variant_soft">Halus</string>
     <string name="haptic_mode_disabled">Disabled</string>
     <string name="haptic_mode_enabled">Enabled</string>
     <string name="haptic_mode_stronger">Lebih kuat</string>
     <string name="label_app_language">Bahasa</string>
     <string name="label_default_tab">Tab bawaan</string>
-    <string name="label_haptics_title">Haptics</string>
-    <string name="label_marquee_speed">Text scroll speed</string>
-    <string name="label_motion_blur">Motion blur</string>
+    <string name="label_haptics_title">Getaran</string>
+    <string name="label_marquee_speed">Kecepatan gulir teks</string>
+    <string name="label_motion_blur">Efek blur gerakan</string>
     <string name="label_motion_blur_amount">Amount</string>
-    <string name="label_ripple_animation">Ripple animation</string>
+    <string name="label_ripple_animation">Efek animasi riak air</string>
     <string name="label_seasonal_effects">Efek musiman</string>
-    <string name="label_toolbar">Kostumisasi toolbar</string>
+    <string name="label_toolbar">Sesuaikan bilah alat</string>
     <string name="label_ui_design">Desain UI</string>
     <string name="label_use_blur">Gunakan blur</string>
     <string name="setting_app_color_title">Warna aplikasi</string>
@@ -333,7 +333,7 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="duo_adaptive_contrast_title">Kontras adaptif</string>
     <string name="config_gallery_browse">Browse the Gallery</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
-    <string name="action_copy_link">Copy link</string>
+    <string name="action_copy_link">Salin tautan</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
     <string name="island_notif_filter_mode_include">Only selected</string>
@@ -368,4 +368,6 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="duo_section_size">Ukuran</string>
     <string name="duo_section_outline">Garis luar dan bayangan</string>
     <string name="duo_theme_title">Tema sistem yang diharapkan</string>
+    <string name="btn_export_config">Ekspor Konfigurasi</string>
+    <string name="btn_import_config">Impor Konfigurasi</string>
 </resources>

@@ -486,7 +486,7 @@
     <string name="duo_adaptive_contrast_title">Uyarlanabilir kontrast</string>
     <string name="config_gallery_browse">Browse the Gallery</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
-    <string name="action_copy_link">Copy link</string>
+    <string name="action_copy_link">Bağlantıyı kopyala</string>
     <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
     <string name="link_copied">Link copied to clipboard</string>
     <string name="island_notif_filter_mode_include">Only selected</string>

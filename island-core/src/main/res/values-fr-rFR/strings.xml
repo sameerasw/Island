@@ -19,14 +19,14 @@
     <string name="perm_notif_policy_title">Accès au mode \"Ne pas déranger\"</string>
     <string name="action_select_apps">Sélectionner des applis</string>
     <string name="qs_tile_already_added">Déjà ajouté</string>
-    <string name="on">Activer</string>
-    <string name="off">Désactiver</string>
+    <string name="on">Activé</string>
+    <string name="off">Désactivé</string>
     <string name="content_desc_drag_reorder">Glissez pour réorganiser</string>
     <string name="sound_mode_sound">Sonnerie</string>
     <string name="sound_mode_vibrate">Vibreur</string>
     <string name="sound_mode_silent">Silencieux</string>
     <string name="icon_vpn">RPV (VPN)</string>
-    <string name="feat_flashlight_title">Lampe de poche</string>
+    <string name="feat_flashlight_title">Lampe-torche</string>
     <string name="feat_qs_tiles_title">Blocs des Réglages rapides</string>
     <string name="perm_accessibility_title">Service d\'accessibilité</string>
     <string name="perm_write_settings_title">Modifier les paramètres système</string>

@@ -78,7 +78,7 @@
     <string name="duo_action_horizontal_slide_volume">音量</string>
     <string name="duo_action_horizontal_slide_track">切换曲目</string>
     <string name="duo_action_horizontal_slide_track_desc">仅在播放时起效</string>
-    <string name="island_hide_on_shade_title">下拉狀態列時隱藏</string>
+    <string name="island_hide_on_shade_title">下拉状态栏时隐藏</string>
     <string name="island_font_scale_title">字体大小</string>
     <string name="island_border_outline_dynamic_title">自适应(随播放专辑主题色同步变化)</string>
     <string name="island_border_outline_hide_expanded_title">灵动岛展开后隐藏边框</string>
@@ -88,10 +88,10 @@
     <string name="duo_battery_low_color_title">低于20％</string>
     <string name="duo_battery_critical_color_title">低于10％</string>
     <string name="duo_battery_power_save_color_title">省电模式</string>
-    <string name="island_brief_title">日曆</string>
+    <string name="island_brief_title">日历</string>
     <string name="island_like_while_playing_title">播放时点赞</string>
     <string name="island_secondary_bubble_title">次级气泡（消息环）</string>
-    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_title">将实时活动移至 %1$s</string>
     <string name="island_show_in_bubble_title">在气泡中显示</string>
     <string name="island_brief_only_title">仅在简报中显示</string>
     <string name="island_swipe_switch_bubbles_title">滑动切换气泡</string>
@@ -109,7 +109,7 @@
     <string name="island_show_when_title">在什么时候显示</string>
     <string name="island_show_when_unlocked">解锁时</string>
     <string name="island_hide_in_owner_app_title">打开应用时隐藏</string>
-    <string name="island_hide_media_in_owner_app_title">Hide media player inside the app</string>
+    <string name="island_hide_media_in_owner_app_title">在媒体播放器内部隐藏</string>
     <string name="island_tap_to_open_expanded_title">Tap to open when expanded</string>
     <string name="island_dismiss_on_outside_title">点击外部区域时关闭</string>
     <string name="island_preview_stage_title">预览</string>
@@ -213,7 +213,7 @@
     <string name="island_starlink_offline">Offline</string>
     <string name="duo_section_actions">手勢操作</string>
     <string name="island_brief_show_alarm_title">顯示即將到來的事情</string>
-    <string name="island_brief_event_count_title">Calendar events</string>
+    <string name="island_brief_event_count_title">日历事件</string>
     <string name="island_max_items_title">显示最大项目数量</string>
     <string name="duo_section_what_to_show">顯示</string>
     <string name="island_live_updates_title">下載進度</string>
@@ -227,7 +227,7 @@
     <string name="island_device_state_locked">已锁定</string>
     <string name="island_device_state_keep_until_dismiss_title">保持显示直到关闭锁屏</string>
     <string name="island_lock_mode_title">显示时机</string>
-    <string name="island_lock_mode_always">始终</string>
+    <string name="island_lock_mode_always">总是开启</string>
     <string name="island_lock_mode_unlocked_keyguard">在锁屏上已解锁</string>
     <string name="island_device_state_unlocked">已解锁</string>
     <string name="island_border_outline_title">边缘轮廓</string>
@@ -304,9 +304,9 @@
     <string name="island_section_statusbar">Statusbar</string>
     <string name="island_hide_live_updates_title">动态隐藏实时更新</string>
     <string name="island_hide_icons_title">动态隐藏状态栏图标</string>
-    <string name="island_hide_icon_system">System icons</string>
-    <string name="island_hide_icon_notifications">Notification icons</string>
-    <string name="island_hide_icon_clock">Clock</string>
+    <string name="island_hide_icon_system">系统图标</string>
+    <string name="island_hide_icon_notifications">信息图标</string>
+    <string name="island_hide_icon_clock">时钟</string>
     <string name="island_dynamic_hide_status_bar_title">展开时隐藏所有内容</string>
     <string name="island_suppress_system_heads_up_title">隐藏系统的通知（横幅通知）</string>
     <string name="duo_action_long_press_title">長按</string>
@@ -348,7 +348,7 @@
     <string name="label_app_language">语言</string>
     <string name="label_default_tab">默认标签页</string>
     <string name="label_haptics_title">触控震动</string>
-    <string name="label_marquee_speed">Text scroll speed</string>
+    <string name="label_marquee_speed">文本滚动速度</string>
     <string name="label_motion_blur">动态模糊</string>
     <string name="label_motion_blur_amount">強度</string>
     <string name="label_ripple_animation">涟漪效果</string>
@@ -448,4 +448,17 @@
     <string name="duo_section_size">大小</string>
     <string name="duo_section_outline">轮廓与阴影</string>
     <string name="duo_theme_title">预期系统主题</string>
+    <string name="status_glance_calendar_timeframe_title">显示即将发生的事件范围</string>
+    <string name="island_section_hiding">隐藏</string>
+    <string name="island_hide_in_fullscreen_title">在全屏时隐藏</string>
+    <string name="island_expanded_timeout_title">展开超时</string>
+    <string name="island_expanded_timeout_desc">恢复之前的持续时间（数值为0时表示不限时）</string>
+    <string name="island_show_when_screen_on">屏幕开启时</string>
+    <string name="island_call_show_expanded">展开</string>
+    <string name="island_call_show_compact">压缩</string>
+    <string name="island_preview_ring_title">显示对齐提示</string>
+    <string name="island_secondary_bubbles_count_title">次级气泡个数</string>
+    <string name="island_secondary_bubble_side_title">次级气泡放置位置</string>
+    <string name="island_notif_condensed_info_title">瞥视风格</string>
+    <string name="island_notif_peek_style_full">更宽</string>
 </resources>

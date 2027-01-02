@@ -279,18 +279,18 @@
     <string name="label_app_language">Język </string>
     <string name="label_default_tab">Domyślna karta </string>
     <string name="label_haptics_title">Haptyka</string>
-    <string name="label_marquee_speed">Text scroll speed</string>
+    <string name="label_marquee_speed">Prędkość przewijania tekstu</string>
     <string name="label_motion_blur">Rozmycie ruchu </string>
     <string name="label_motion_blur_amount">Ilość</string>
     <string name="label_ripple_animation">Efekt fali</string>
     <string name="label_seasonal_effects">Efekty sezonowe</string>
-    <string name="label_toolbar">Customize toolbar</string>
+    <string name="label_toolbar">Edytuj pasek narzędzi</string>
     <string name="label_ui_design">UI design</string>
     <string name="label_use_blur">Użyj rozmycia</string>
     <string name="setting_app_color_title">App color</string>
     <string name="setting_pitch_black_theme_title">Czarny motyw</string>
     <string name="setting_swipe_tabs_title">Przesuwaj między kartami </string>
-    <string name="setting_use_system_font_title">Use system font</string>
+    <string name="setting_use_system_font_title">Użyj czcionki systemowej</string>
     <string name="settings_section_customizations">Customizations</string>
     <string name="toolbar_show_tab_names">Show tab names</string>
     <string name="ui_design_experimental_info">Custom UI styles are experimental and might not be perfect</string>
@@ -382,4 +382,5 @@
     <string name="duo_section_size">Rozmiar</string>
     <string name="duo_section_outline">Obrys i cień</string>
     <string name="duo_theme_title">Oczekiwany motyw systemu</string>
+    <string name="settings_section_permissions">Uprawnienia</string>
 </resources>
