@@ -401,9 +401,6 @@ class IslandCoordinator(
         }
         controller.onStateChanged = { state ->
             reportCameraOccupied(state.stage != IslandStage.Hidden && !(state.stage == IslandStage.Compact && state.arrangement.visibleItems.isEmpty()))
-            statusBarReplica.setCollapsed(
-                state.stage == IslandStage.Line || state.stage == IslandStage.Expanded || controller.isInlinePeeking,
-            )
             publishSideLimits()
             syncReplicaIsland()
             reportDismissed(controller.isDismissed && state.stage == IslandStage.Hidden)
@@ -1247,7 +1244,7 @@ class IslandCoordinator(
             left = minOf(left, it.left + offset)
             right = maxOf(right, it.right + offset)
         }
-        statusBarReplica.setIsland(left, right)
+        statusBarReplica.setIsland(left, right, !empty && islandBounds != null)
     }
 
     private fun onReplicaEdges(leftEnd: Int, rightStart: Int) {

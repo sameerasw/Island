@@ -68,7 +68,6 @@ internal class StatusBarReplicaState {
     var systemNight by mutableStateOf(false)
     var backdropLight by mutableStateOf<Boolean?>(null)
     var hidden by mutableStateOf(false)
-    var collapsed by mutableStateOf(false)
     var topPx by mutableStateOf(0)
     var heightPx by mutableStateOf(0)
     var contentPx by mutableStateOf(0)
@@ -79,6 +78,7 @@ internal class StatusBarReplicaState {
     var screenWidthPx by mutableStateOf(0)
     var islandLeftPx by mutableStateOf(0)
     var islandRightPx by mutableStateOf(0)
+    var islandShown by mutableStateOf(false)
 }
 
 internal class StatusBarReplica(
@@ -145,12 +145,8 @@ internal class StatusBarReplica(
         state.hidden = hidden
     }
 
-    fun setCollapsed(collapsed: Boolean) {
-        state.collapsed = collapsed
-    }
-
-    fun setIsland(left: Int, right: Int) {
-        if (state.collapsed) return
+    fun setIsland(left: Int, right: Int, shown: Boolean) {
+        state.islandShown = shown
         state.islandLeftPx = left
         state.islandRightPx = right
     }
@@ -204,7 +200,7 @@ internal class StatusBarReplica(
     }
 
     private fun backdropArea(out: Rect): Boolean {
-        if (state.hidden || state.collapsed) return false
+        if (state.hidden) return false
         out.set(0, state.topPx, screenWidth, state.topPx + state.heightPx)
         return true
     }

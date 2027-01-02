@@ -43,6 +43,7 @@ import kotlin.math.roundToInt
 
 private const val DIM_ALPHA = 0.3f
 private const val COLOR_FADE_MS = 450
+private val ISLAND_CLEARANCE = 4.dp
 
 @Composable
 internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasured: (left: Boolean, width: Int) -> Unit) {
@@ -55,21 +56,16 @@ internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasure
         else -> systemTint
     }
     val content by animateColorAsState(target, motionTween(COLOR_FADE_MS), label = "statusBarReplicaColor")
-    val away by animateFloatAsState(
-        if (state.hidden || state.collapsed) 1f else 0f,
-        IslandMotion.float(),
-        label = "statusBarReplicaAway",
-    )
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Ltr,
         LocalIslandTextColor provides content,
         LocalIslandChipInk provides content,
     ) {
         Box(Modifier.fillMaxSize()) {
-            Side(state, left = true, away = { away }, onSideMeasured, Modifier.align(Alignment.TopStart)) {
+            Side(state, left = true, onSideMeasured, Modifier.align(Alignment.TopStart)) {
                 if (state.timeOnRight) StatusIcons(state, content) else Clock(state)
             }
-            Side(state, left = false, away = { away }, onSideMeasured, Modifier.align(Alignment.TopEnd)) {
+            Side(state, left = false, onSideMeasured, Modifier.align(Alignment.TopEnd)) {
                 if (state.timeOnRight) Clock(state) else StatusIcons(state, content)
             }
         }
@@ -80,7 +76,6 @@ internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasure
 private fun Side(
     state: StatusBarReplicaState,
     left: Boolean,
-    away: () -> Float,
     onSideMeasured: (Boolean, Int) -> Unit,
     modifier: Modifier,
     content: @Composable RowScope.() -> Unit,
@@ -89,15 +84,22 @@ private fun Side(
     val height = with(density) { state.heightPx.toDp() }
     var width by remember { mutableIntStateOf(0) }
     val room = if (left) state.islandLeftPx else state.screenWidthPx - state.islandRightPx
-    val target = if (state.pushToEnds) state.sidePaddingPx else maxOf(state.sidePaddingPx, (room - width) / 2)
+    val target = if (state.pushToEnds || !state.islandShown) state.sidePaddingPx else maxOf(state.sidePaddingPx, (room - width) / 2)
     val inset by animateFloatAsState(target.toFloat(), IslandMotion.float(), label = "statusBarReplicaInset")
+    val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
+    val fits = width == 0 || room >= state.sidePaddingPx + width + clearance
+    val away by animateFloatAsState(
+        if (state.hidden || !fits) 1f else 0f,
+        IslandMotion.float(),
+        label = "statusBarReplicaAway",
+    )
     val direction = if (left) 1 else -1
     Row(
         modifier
             .offset { IntOffset(inset.roundToInt() * direction, state.topPx) }
             .height(height)
             .graphicsLayer {
-                val progress = away().coerceIn(0f, 1f)
+                val progress = away.coerceIn(0f, 1f)
                 translationX = -(size.width + inset) * progress * direction
                 alpha = 1f - progress
             }
