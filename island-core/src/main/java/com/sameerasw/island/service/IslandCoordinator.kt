@@ -193,6 +193,9 @@ class IslandCoordinator(
         RemoteProvidersPlugin(),
     ) + IslandHost.current.extras.plugins()
 
+    private var activePlugins: List<IslandPlugin> = plugins
+    private var barOnly = false
+
     private var scope: CoroutineScope? = null
     private var geometry: CameraGeometry? = null
     private val spec = MutableStateFlow(IslandLayoutSpec())
@@ -228,6 +231,9 @@ class IslandCoordinator(
             isLandscape && !settings.isIslandKeepOnLandscapeEnabled()
         }
     private val isContentSuppressed: Boolean
+        get() = barOnly || isBaseSuppressed
+
+    private val isBaseSuppressed: Boolean
         get() = isWindowSuppressed ||
             when (settings.getIslandShowWhen()) {
                 IslandSettings.ISLAND_SHOW_WHEN_ALWAYS -> false
@@ -260,7 +266,7 @@ class IslandCoordinator(
         val duoTakesTap = settings.isDuoOnlyWhenIslandDismissed() &&
             !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
         val wanted = alwaysGesturesActive() || (controller.isDismissed && !duoTakesTap && !gesturesBlockedByOrientation())
-        windowHost.setAlwaysGestures(running && wanted && !isContentSuppressed)
+        windowHost.setAlwaysGestures(running && !barOnly && wanted && !isContentSuppressed)
     }
 
     fun showDismissed() {
@@ -284,7 +290,7 @@ class IslandCoordinator(
             pokeStillness()
             controller.onUserInteraction()
             val focused = controller.state.value.focusedKey
-            plugins.forEach { it.onUserInteraction(focused) }
+            activePlugins.forEach { it.onUserInteraction(focused) }
         }
 
         override fun onHold(held: Boolean) {
@@ -339,7 +345,7 @@ class IslandCoordinator(
         if (!running) return
         applySuppression()
         applyVisibilityRules()
-        plugins.forEach { it.onScreenStateChanged() }
+        activePlugins.forEach { it.onScreenStateChanged() }
     }
 
     private fun isDisplayDozingOrOff(): Boolean =
@@ -455,7 +461,7 @@ class IslandCoordinator(
     }
 
     fun showSwipeHint(shown: Boolean, expandsApp: Boolean, proximity: Float) {
-        mainHandler.post { plugins.filterIsInstance<SwipeHintPlugin>().forEach { it.show(shown, expandsApp, proximity) } }
+        mainHandler.post { activePlugins.filterIsInstance<SwipeHintPlugin>().forEach { it.show(shown, expandsApp, proximity) } }
     }
 
     fun openBriefIfEnabled() {
@@ -476,23 +482,25 @@ class IslandCoordinator(
     fun onBridgeChanged() {
         updateState()
         mainHandler.post { if (running) statusBarReplica.renewContrast() }
-        mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
+        mainHandler.post { if (running) activePlugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
         mainHandler.post { IslandNotificationListener.instance?.refreshEssentialsDuplicates() }
     }
 
     fun refreshPlugin(id: String) {
-        mainHandler.post { plugins.filter { it.id == id }.forEach { it.refresh() } }
+        mainHandler.post { activePlugins.filter { it.id == id }.forEach { it.refresh() } }
     }
 
     fun updateState() {
         mainHandler.post {
             if (!settings.isIslandEnabled()) controller.restoreIsland()
-            val shouldRun = settings.isIslandEnabled() && !isWindowSuppressed
+            val wantsBarOnly = settings.isIslandStatusBarOnly()
+            val shouldRun = (settings.isIslandEnabled() || wantsBarOnly) && !isWindowSuppressed
+            if (shouldRun && running && wantsBarOnly != barOnly) stop()
             if (shouldRun) start() else stop(animate = true)
             if (running) {
                 applyConfig()
                 applySuppression()
-                plugins.forEach { it.refresh() }
+                activePlugins.forEach { it.refresh() }
             }
         }
     }
@@ -519,13 +527,13 @@ class IslandCoordinator(
     }
 
     private fun setStill(still: Boolean) {
-        if (IslandStillness.set(still) && running) plugins.forEach { it.refresh() }
+        if (IslandStillness.set(still) && running) activePlugins.forEach { it.refresh() }
     }
 
     private val holdTick: Runnable = object : Runnable {
         override fun run() {
             val focused = controller.state.value.focusedKey
-            plugins.forEach { it.onUserInteraction(focused) }
+            activePlugins.forEach { it.onUserInteraction(focused) }
             mainHandler.postDelayed(this, HOLD_TICK_MS)
         }
     }
@@ -734,7 +742,7 @@ class IslandCoordinator(
 
     private var attachRetries = 0
     private val attachRetry = Runnable {
-        if (!running && settings.isIslandEnabled() && !isWindowSuppressed) start()
+        if (!running && (settings.isIslandEnabled() || settings.isIslandStatusBarOnly()) && !isWindowSuppressed) start()
     }
 
     private fun scheduleAttachRetry() {
@@ -764,6 +772,8 @@ class IslandCoordinator(
         }
         if (running) return
         running = true
+        barOnly = settings.isIslandStatusBarOnly()
+        activePlugins = if (barOnly) plugins.filter { it.id in BAR_ONLY_PLUGINS } else plugins
         service.contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, animationScaleObserver)
         revealing = true
         controller.setSuppressed(true)
@@ -779,6 +789,18 @@ class IslandCoordinator(
         }
         applyConfig()
         val geo = geometry ?: return
+        if (barOnly) {
+            if (!statusBarReplica.isAttached) {
+                running = false
+                revealing = false
+                newScope.cancel()
+                scope = null
+                scheduleAttachRetry()
+                return
+            }
+            startPlugins(newScope)
+            return
+        }
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
@@ -811,6 +833,14 @@ class IslandCoordinator(
             scheduleAttachRetry()
             return
         }
+        startPlugins(newScope)
+        controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
+        newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
+        if (settings.shouldSuppressSystemHeadsUp()) SystemBridge.current.suppressHeadsUp(true)
+        applyPreviewStage()
+    }
+
+    private fun startPlugins(newScope: CoroutineScope) {
         attachRetries = 0
         mainHandler.postDelayed(endReveal, REVEAL_DELAY_MS)
         val context = IslandPluginContext(
@@ -825,7 +855,7 @@ class IslandCoordinator(
         )
         latestItems.clear()
         userPriorities = resolvePriorities()
-        plugins.forEach { plugin ->
+        activePlugins.forEach { plugin ->
             plugin.start(context)
             newScope.launch { plugin.items.collect { publishItems(plugin.id, it) } }
         }
@@ -839,12 +869,8 @@ class IslandCoordinator(
             controller.state
                 .map { it.stage to it.focusedKey }
                 .distinctUntilChanged()
-                .collect { (stage, key) -> plugins.forEach { it.onFocusChanged(stage, key) } }
+                .collect { (stage, key) -> activePlugins.forEach { it.onFocusChanged(stage, key) } }
         }
-        controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
-        newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
-        if (settings.shouldSuppressSystemHeadsUp()) SystemBridge.current.suppressHeadsUp(true)
-        applyPreviewStage()
     }
 
     private val endQueuePreview = Runnable {
@@ -999,7 +1025,7 @@ class IslandCoordinator(
         controller.setItems(PREVIEW_SOURCE, emptyList())
         mainHandler.removeCallbacks(endQueuePreview)
         controller.setItems(QUEUE_PREVIEW_SOURCE, emptyList())
-        plugins.forEach {
+        activePlugins.forEach {
             it.stop()
             controller.setItems(it.id, emptyList())
         }
@@ -1232,7 +1258,7 @@ class IslandCoordinator(
         if (lockChanged && !locked) replicaUnlockedAt = SystemClock.uptimeMillis()
         val settling = SystemClock.uptimeMillis() - replicaUnlockedAt < REPLICA_UNLOCK_WINDOW_MS
         statusBarReplica.setHidden(
-            locked || isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen,
+            locked || isBaseSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen,
             revealDelayMs = if (settling) REPLICA_UNLOCK_DELAY_MS else 0L,
         )
         if (lockChanged) {
@@ -1410,7 +1436,7 @@ class IslandCoordinator(
         val contentSuppressed = isContentSuppressed
         if (contentSuppressed != lastContentSuppressed) {
             lastContentSuppressed = contentSuppressed
-            plugins.forEach { it.onSuppressionChanged(contentSuppressed) }
+            activePlugins.forEach { it.onSuppressionChanged(contentSuppressed) }
         }
         controller.setSuppressed(contentSuppressed || revealing || hiding)
         windowHost.setInteractionsDisabled(
@@ -1426,9 +1452,9 @@ class IslandCoordinator(
             listOfNotNull(state.sideBubble, state.splitBubble).size
 
     private fun syncStatusBar() {
-        val dynamic = settings.getBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, false)
-        val compact = settings.getBoolean(IslandSettings.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR, false)
-        val selective = settings.getBoolean(IslandSettings.KEY_ISLAND_HIDE_ICONS_ENABLED, false)
+        val dynamic = settings.getBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, false) && !barOnly
+        val compact = settings.getBoolean(IslandSettings.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR, false) && !barOnly
+        val selective = settings.getBoolean(IslandSettings.KEY_ISLAND_HIDE_ICONS_ENABLED, false) && !barOnly
         val replicated = statusBarReplica.isShowing
         if (!dynamic && !compact && !selective && !replicated) {
             IslandStatusBarHider.restore(service)
@@ -1467,6 +1493,7 @@ class IslandCoordinator(
         key ?: return
         val baseKey = key.substringBefore('@')
         if (VISIBILITY_PREFIXES.any { baseKey.startsWith(it) }) applyVisibilityRules()
+        if (baseKey == IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE && !settings.isIslandEnabled()) updateState()
         when (baseKey) {
             IslandSettings.KEY_ISLAND_ENABLED, IslandSettings.KEY_ISLAND_KEEP_ON_LANDSCAPE,
             IslandSettings.KEY_ISLAND_KEEP_IN_FULLSCREEN, IslandSettings.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
@@ -1502,7 +1529,7 @@ class IslandCoordinator(
         if (running) {
             statusBarReplica.refresh()
             if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
-            plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
+            activePlugins.filter { key in it.settingKeys }.forEach { it.refresh() }
         }
     }
 
@@ -1645,6 +1672,7 @@ class IslandCoordinator(
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private val BAR_ONLY_PLUGINS = setOf("notifications", "signal")
         private val HEADS_UP_KEYS = setOf(
             IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
             IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,

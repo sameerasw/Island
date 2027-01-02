@@ -403,6 +403,7 @@ fun IslandMainScreen(
                                         when (tabs[page]) {
                                             IslandTab.PLUGINS -> IslandPluginsUI(viewModel, onOpenPage = { navigation.navigate(IslandRoute.Page(it)) })
                                             IslandTab.BEHAVIOR -> BehaviorTab(
+                                                viewModel = viewModel,
                                                 selectedPage = (route as? IslandRoute.Page)?.id.takeIf { paneLayout != null },
                                                 onOpenPage = { navigation.navigate(IslandRoute.Page(it)) },
                                             )

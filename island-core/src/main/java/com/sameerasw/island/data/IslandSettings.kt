@@ -1567,8 +1567,10 @@ class IslandSettings(
     fun isIslandSystemHandlingNotifications(): Boolean =
         isIslandReplicated(ISLAND_STATUSBAR_ITEM_NOTIFICATIONS) && isIslandStatusBarSystemNotificationsEnabled()
 
+    fun isIslandStatusBarOnly(): Boolean = !isIslandEnabled() && isIslandStatusBarReplicateEnabled()
+
     fun shouldSuppressSystemHeadsUp(): Boolean =
-        isIslandSuppressSystemHeadsUpEnabled() && !isIslandSystemHandlingNotifications()
+        isIslandEnabled() && isIslandSuppressSystemHeadsUpEnabled() && !isIslandSystemHandlingNotifications()
 
     fun getIslandStatusBarReplicateOverflow(): String =
         getString(KEY_ISLAND_STATUSBAR_REPLICATE_OVERFLOW, null) ?: ISLAND_STATUSBAR_OVERFLOW_NUMBER

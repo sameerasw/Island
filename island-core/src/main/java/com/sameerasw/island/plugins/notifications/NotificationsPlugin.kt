@@ -478,7 +478,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun inStatusBar() = settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS)
 
-    private fun systemHandles() = settings.isIslandSystemHandlingNotifications()
+    private fun systemHandles() = settings.isIslandSystemHandlingNotifications() || !settings.isIslandEnabled()
 
     private fun syncShadeHost() {
         val wanted = shadeHost.takeUnless { systemHandles() }

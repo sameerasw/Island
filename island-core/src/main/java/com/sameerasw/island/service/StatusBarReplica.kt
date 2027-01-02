@@ -113,6 +113,8 @@ internal class StatusBarReplica(
     private var wantsHidden = true
     private val reveal = Runnable { state.hidden = false }
 
+    val isAttached: Boolean get() = view != null
+
     val isShowing: Boolean get() = view != null && !wantsHidden
 
     fun show(geometry: CameraGeometry, wrapper: @Composable (@Composable () -> Unit) -> Unit) {

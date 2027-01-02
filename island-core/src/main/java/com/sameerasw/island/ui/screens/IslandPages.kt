@@ -31,7 +31,7 @@ fun IslandSettingsPage(place: LinkPlace, link: List<String> = emptyList(), onOpe
                         DuoTab(viewModel)
                     } else {
                         Column {
-                            BehaviorTab(selectedPage = null, onOpenPage = onOpenPage)
+                            BehaviorTab(viewModel, selectedPage = null, onOpenPage = onOpenPage)
                             IslandPluginsUI(viewModel, onOpenPage = onOpenPage)
                         }
                     }
