@@ -142,9 +142,6 @@ class IslandCoordinator(
     private var replicaLocked = false
     private var replicaUnlockedAt = -REPLICA_UNLOCK_WINDOW_MS
     private var islandBounds: IntRect? = null
-    private var islandExtraLeft = 0
-    private var islandExtraRight = 0
-    private val settleIslandExtras = Runnable { measureIslandExtras() }
 
     private val controller = IslandController(
         scheduler = DelayScheduler { delayMs, action ->
@@ -1017,7 +1014,6 @@ class IslandCoordinator(
         CompactSideLimits.set(Int.MAX_VALUE, Int.MAX_VALUE)
         windowHost.detach()
         IslandSurfaceBridge.frameListener = null
-        mainHandler.removeCallbacks(settleIslandExtras)
         statusBarReplica.detach()
         replicaEdges = null
         IslandShade.onOpenChanged = null
@@ -1218,7 +1214,7 @@ class IslandCoordinator(
 
     private fun applyStatusBarReplica(geo: CameraGeometry) {
         if (running && settings.isIslandStatusBarReplicateEnabled()) {
-            IslandSurfaceBridge.frameListener = ::onIslandFrame
+            IslandSurfaceBridge.frameListener = ::syncReplicaIsland
             statusBarReplica.show(geo) { content -> IslandThemed { content() } }
             syncReplicaVisibility()
             syncReplicaIsland()
@@ -1250,29 +1246,7 @@ class IslandCoordinator(
 
     private fun onIslandBounds(bounds: IntRect) {
         windowHost.onTargetBoundsChanged(bounds)
-        islandBounds = bounds
-        scheduleIslandExtras()
-        syncReplicaIsland()
-    }
-
-    private fun onIslandFrame() {
-        scheduleIslandExtras()
-        syncReplicaIsland()
-    }
-
-    private fun scheduleIslandExtras() {
-        mainHandler.removeCallbacks(settleIslandExtras)
-        mainHandler.postDelayed(settleIslandExtras, ISLAND_SETTLE_MS)
-    }
-
-    private fun measureIslandExtras() {
-        val geo = geometry ?: return
-        if (controller.state.value.stage != IslandStage.Compact) return
-        val bounds = islandBounds ?: return
-        val surface = IslandSurfaceBridge.bounds ?: return
-        val offset = islandDrawViewport(geo).left
-        islandExtraLeft = (surface.left.roundToInt() - bounds.left).coerceAtLeast(0)
-        islandExtraRight = (bounds.right - surface.right.roundToInt()).coerceAtLeast(0)
+        islandBounds = bounds.takeIf { controller.state.value.stage == IslandStage.Compact }
         syncReplicaIsland()
     }
 
@@ -1290,13 +1264,16 @@ class IslandCoordinator(
             left = minOf(left, surface.left.roundToInt() + offset)
             right = maxOf(right, surface.right.roundToInt() + offset)
         }
-        val bubbled = surface != null && (state.sideBubble != null || state.splitBubble != null)
+        val bounds = islandBounds?.takeIf {
+            surface != null && state.stage == IslandStage.Compact && (state.sideBubble != null || state.splitBubble != null)
+        }
+        val offset = islandDrawViewport(geo).left
         statusBarReplica.setIsland(
             left,
             right,
             shown = surface != null,
-            extraLeft = if (bubbled) islandExtraLeft else 0,
-            extraRight = if (bubbled) islandExtraRight else 0,
+            extraLeft = if (bounds == null) 0 else (left - offset - bounds.left).coerceAtLeast(0),
+            extraRight = if (bounds == null) 0 else (bounds.right - (right - offset)).coerceAtLeast(0),
         )
     }
 
@@ -1676,7 +1653,6 @@ class IslandCoordinator(
         )
         private const val REPLICA_UNLOCK_WINDOW_MS = 1500L
         private const val REPLICA_UNLOCK_DELAY_MS = 600L
-        private const val ISLAND_SETTLE_MS = 400L
         private const val MIN_CELL_SPACING_DP = 4f
         private const val TYPICAL_CONTENT_FRACTION = 0.7f
     }
