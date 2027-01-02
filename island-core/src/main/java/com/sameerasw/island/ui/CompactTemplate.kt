@@ -71,6 +71,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Constraints
 import com.sameerasw.island.model.CompactCell
+import com.sameerasw.island.plugins.media.MediaPlugin
 import com.sameerasw.island.state.IslandUiState
 
 private fun Modifier.stackGestures(key: String, onTap: () -> Unit, onLongPress: () -> Unit): Modifier =
@@ -451,9 +452,11 @@ fun CompactTemplate(
             if (unit != null && unit.chipColor == null) contentHeights[unit.cells[0].cell.key]?.let { contentHeightOf[p] = it }
         }
         val siblingGap = spacing / 2
+        val mediaGap = maxOf(spacing, MEDIA_CELL_SPACING.roundToPx())
         fun gapAfter(list: List<Placeable>, i: Int) = when {
             i >= list.lastIndex -> spacing
             list[i] in chipPlaceables && list[i + 1] in chipPlaceables -> chipGap
+            itemOf[list[i]] == MediaPlugin.ITEM_KEY && itemOf[list[i + 1]] == MediaPlugin.ITEM_KEY -> mediaGap
             itemOf[list[i]] != null && itemOf[list[i]] == itemOf[list[i + 1]] -> siblingGap
             else -> spacing
         }
@@ -552,6 +555,8 @@ fun CompactTemplate(
 internal const val OPTICAL_INSET_RATIO = 0.15f
 
 private val MIN_CELL_SPACING = 4.dp
+
+private val MEDIA_CELL_SPACING = 8.dp
 
 internal const val NOTIFICATION_QUEUE_CELL = "notif.queue"
 
