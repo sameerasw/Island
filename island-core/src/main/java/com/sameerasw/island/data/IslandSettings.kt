@@ -292,6 +292,8 @@ class IslandSettings(
         const val KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES = "island_statusbar_replicate_switch_sides"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_MAX_ICONS = "island_statusbar_replicate_max_icons"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE = "island_statusbar_replicate_icon_size"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_GROUP_APPS = "island_statusbar_replicate_group_apps"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_CHAT_ICONS = "island_statusbar_replicate_chat_icons"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
@@ -1580,6 +1582,12 @@ class IslandSettings(
 
     fun getIslandStatusBarReplicateIconSize(): Float = getFloat(KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE, 14f).coerceIn(10f, 20f)
     fun setIslandStatusBarReplicateIconSize(value: Float) = putFloat(KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE, value)
+
+    fun isIslandStatusBarGroupAppsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_GROUP_APPS, true)
+    fun setIslandStatusBarGroupAppsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_GROUP_APPS, enabled)
+
+    fun isIslandStatusBarChatIconsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_CHAT_ICONS, true)
+    fun setIslandStatusBarChatIconsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_CHAT_ICONS, enabled)
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 

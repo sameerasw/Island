@@ -74,6 +74,8 @@ object IslandLinks {
                 "statusbar_replicate_time_side",
                 "statusbar_replicate_theme",
                 "statusbar_replicate_items",
+                "statusbar_replicate_group_apps",
+                "statusbar_replicate_chat_icons",
                 "statusbar_replicate_max_icons",
                 "statusbar_replicate_icon_size",
                 "statusbar_replicate_overflow",

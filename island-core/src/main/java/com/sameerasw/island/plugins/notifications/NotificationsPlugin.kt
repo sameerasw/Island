@@ -74,6 +74,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_QUEUE,
         IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
         IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_GROUP_APPS,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_CHAT_ICONS,
         IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS,
         IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
@@ -488,12 +490,24 @@ class NotificationsPlugin : BaseIslandPlugin() {
         StatusBarNotificationIcons.icons.value = if (!inStatusBar()) {
             emptyList()
         } else {
-            hubEntries().map { it.lead }.distinctBy { it.packageName }.mapNotNull { alert ->
-                val glyph = alert.smallIcon ?: alert.themedIcon
-                val image = glyph ?: alert.appIcon ?: alert.icon ?: return@mapNotNull null
-                StatusBarNotificationIcon(alert.packageName, image.asImageBitmap(), tintable = glyph != null)
-            }
+            statusBarIcons()
         }
+    }
+
+    private fun statusBarIcons(): List<StatusBarNotificationIcon> {
+        val grouped = settings.isIslandStatusBarGroupAppsEnabled()
+        val chatIcons = settings.isIslandStatusBarChatIconsEnabled() && !(concealed() && hidesChatPictures())
+        fun chatOf(alert: ActiveNotificationAlert) = alert.chatIcon.takeIf { chatIcons && alert.isConversation }
+        return hubEntries().flatMap { it.alerts }
+            .sortedByDescending { chatOf(it) != null }
+            .distinctBy { if (grouped && chatOf(it) == null) it.packageName else it.key }
+            .mapNotNull { alert ->
+                val chat = chatOf(alert)
+                val glyph = alert.smallIcon ?: alert.themedIcon
+                val image = chat ?: glyph ?: alert.appIcon ?: alert.icon ?: return@mapNotNull null
+                val key = if (grouped && chat == null) alert.packageName else alert.key
+                StatusBarNotificationIcon(key, image.asImageBitmap(), tintable = chat == null && glyph != null)
+            }
     }
 
     private fun maxQueue() = if (hub()) HUB_MAX_QUEUE else MAX_QUEUE

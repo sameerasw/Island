@@ -704,6 +704,26 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                         },
                         onSelected = viewModel::setIslandStatusBarReplicateOverflow,
                     )
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_widgets_24,
+                        title = stringResource(R.string.island_replicate_group_apps_title),
+                        modifier = Modifier.link("statusbar_replicate_group_apps"),
+                        isChecked = viewModel.isIslandStatusBarGroupApps.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandStatusBarGroupApps(checked)
+                        },
+                    )
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_person_24,
+                        title = stringResource(R.string.island_replicate_chat_icons_title),
+                        modifier = Modifier.link("statusbar_replicate_chat_icons"),
+                        isChecked = viewModel.isIslandStatusBarChatIcons.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandStatusBarChatIcons(checked)
+                        },
+                    )
                     ConfigSliderItem(
                         title = stringResource(R.string.island_replicate_max_icons_title),
                         modifier = Modifier.link("statusbar_replicate_max_icons"),

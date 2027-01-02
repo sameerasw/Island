@@ -98,6 +98,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandStatusBarReplicateItems = mutableStateOf(emptySet<String>())
     val isIslandStatusBarSystemNotifications = mutableStateOf(false)
     val isIslandStatusBarSwitchSides = mutableStateOf(false)
+    val isIslandStatusBarGroupApps = mutableStateOf(true)
+    val isIslandStatusBarChatIcons = mutableStateOf(true)
     val islandStatusBarReplicateMaxIcons = mutableIntStateOf(8)
     val islandStatusBarReplicateIconSize = mutableFloatStateOf(14f)
     val islandStatusBarReplicateOverflow = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
@@ -331,6 +333,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandStatusBarReplicateItems.value = settings.getIslandStatusBarReplicateItems()
         isIslandStatusBarSystemNotifications.value = settings.isIslandStatusBarSystemNotificationsEnabled()
         isIslandStatusBarSwitchSides.value = settings.isIslandStatusBarSwitchSidesEnabled()
+        isIslandStatusBarGroupApps.value = settings.isIslandStatusBarGroupAppsEnabled()
+        isIslandStatusBarChatIcons.value = settings.isIslandStatusBarChatIconsEnabled()
         islandStatusBarReplicateMaxIcons.intValue = settings.getIslandStatusBarReplicateMaxIcons()
         islandStatusBarReplicateIconSize.floatValue = settings.getIslandStatusBarReplicateIconSize()
         islandStatusBarReplicateOverflow.value = settings.getIslandStatusBarReplicateOverflow()
@@ -1024,6 +1028,16 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarReplicateIconSize(value: Float) {
         islandStatusBarReplicateIconSize.floatValue = value
         settings.setIslandStatusBarReplicateIconSize(value)
+    }
+
+    fun setIslandStatusBarGroupApps(enabled: Boolean) {
+        isIslandStatusBarGroupApps.value = enabled
+        settings.setIslandStatusBarGroupAppsEnabled(enabled)
+    }
+
+    fun setIslandStatusBarChatIcons(enabled: Boolean) {
+        isIslandStatusBarChatIcons.value = enabled
+        settings.setIslandStatusBarChatIconsEnabled(enabled)
     }
 
     fun setIslandStatusBarSwitchSides(enabled: Boolean) {
