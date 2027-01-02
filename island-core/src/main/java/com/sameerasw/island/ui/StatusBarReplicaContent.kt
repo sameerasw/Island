@@ -1,5 +1,15 @@
 package com.sameerasw.island.ui
 
+import com.sameerasw.island.plugins.notifications.StatusBarNotificationIcons
+import com.sameerasw.island.plugins.notifications.StatusBarNotificationIcon
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.key
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.animateColorAsState
@@ -8,7 +18,6 @@ import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,6 +53,15 @@ import kotlin.math.roundToInt
 
 private const val DIM_ALPHA = 0.3f
 private const val COLOR_FADE_MS = 450
+private const val SPACING_DP = 5f
+private const val SIGNAL_DP = 16f
+private const val WIFI_DP = 18f
+private const val GLYPH_DP = 31f
+private const val RING_LEVEL_DP = 24f
+private const val RING_DP = 18f
+private const val NOTIFICATION_DP = 16f
+private const val OVERFLOW_DP = 20f
+private const val MAX_NOTIFICATIONS = 8
 private val ISLAND_CLEARANCE = 4.dp
 private const val PUSHED_OUT_FRACTION = 0.5f
 
@@ -64,12 +82,8 @@ internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasure
         LocalIslandChipInk provides content,
     ) {
         Box(Modifier.fillMaxSize()) {
-            Side(state, left = true, onSideMeasured, Modifier.align(Alignment.TopStart)) {
-                if (state.timeOnRight) StatusIcons(state, content) else Clock(state)
-            }
-            Side(state, left = false, onSideMeasured, Modifier.align(Alignment.TopEnd)) {
-                if (state.timeOnRight) Clock(state) else StatusIcons(state, content)
-            }
+            Side(state, left = true, content, onSideMeasured, Modifier.align(Alignment.TopStart))
+            Side(state, left = false, content, onSideMeasured, Modifier.align(Alignment.TopEnd))
         }
     }
 }
@@ -78,9 +92,9 @@ internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasure
 private fun Side(
     state: StatusBarReplicaState,
     left: Boolean,
+    color: Color,
     onSideMeasured: (Boolean, Int) -> Unit,
     modifier: Modifier,
-    content: @Composable RowScope.() -> Unit,
 ) {
     val density = LocalDensity.current
     val height = with(density) { state.heightPx.toDp() }
@@ -102,6 +116,16 @@ private fun Side(
     val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
     val pushed = if (width == 0) 0f else ((padding + width + clearance - room) / (width * PUSHED_OUT_FRACTION)).coerceIn(0f, 1f)
     val direction = if (left) 1 else -1
+    val clock = left != state.timeOnRight
+    val icons by StatusBarNotificationIcons.icons.collectAsState()
+    val notifications = if (IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in state.items) icons else emptyList()
+    val freeRoom = if (state.pushToEnds || !state.islandShown) room else minOf(leftRoom, rightRoom)
+    val plan = if (clock || notifications.isEmpty()) {
+        null
+    } else {
+        with(density) { planStatusIcons(state, notifications.size, (freeRoom - padding - clearance).toDp().value) }
+    }
+    val reserveCap = plan?.let { with(density) { it.reservedDp.dp.roundToPx() } } ?: Int.MAX_VALUE
     Row(
         modifier
             .offset { IntOffset(inset.roundToInt() * direction, state.topPx) }
@@ -113,12 +137,48 @@ private fun Side(
             }
             .onSizeChanged {
                 width = it.width
-                onSideMeasured(left, it.width + state.sidePaddingPx)
+                onSideMeasured(left, minOf(it.width, reserveCap) + state.sidePaddingPx)
             },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+    ) {
+        if (clock) {
+            if (IslandSettings.ISLAND_STATUSBAR_ITEM_TIME in state.items) Clock(state)
+        } else {
+            StatusIcons(
+                state,
+                color,
+                network = plan?.network ?: true,
+                battery = plan?.battery ?: true,
+                notifications = notifications.take(plan?.shown ?: 0),
+                overflow = notifications.size - (plan?.shown ?: notifications.size),
+            )
+        }
+    }
+}
+
+private class StatusIconsPlan(val network: Boolean, val battery: Boolean, val shown: Int, val reservedDp: Float)
+
+private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableDp: Float): StatusIconsPlan {
+    val scale = state.fontScale * state.growth
+    fun slot(width: Float) = width * scale + SPACING_DP
+    val network = (if (state.cellLevel != null) slot(SIGNAL_DP) else 0f) + (if (state.wifiLevel != null) slot(WIFI_DP) else 0f)
+    val batteryWidth = when {
+        IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY !in state.items || state.battery == null -> 0f
+        state.batteryGlyph -> slot(GLYPH_DP)
+        else -> slot(if (state.batteryLevelShown) RING_LEVEL_DP else RING_DP)
+    }
+    val icon = slot(NOTIFICATION_DP)
+    val more = slot(OVERFLOW_DP)
+    val all = count.coerceAtMost(MAX_NOTIFICATIONS)
+    val tail = if (all < count) more else 0f
+    val reserved = (network + batteryWidth).takeIf { it > 0f } ?: (icon + more)
+    return when {
+        network + batteryWidth + all * icon + tail <= availableDp -> StatusIconsPlan(true, true, all, reserved)
+        batteryWidth + all * icon + tail <= availableDp -> StatusIconsPlan(false, true, all, reserved)
+        all * icon + tail <= availableDp -> StatusIconsPlan(false, false, all, reserved)
+        else -> StatusIconsPlan(false, false, ((availableDp - more) / icon).toInt().coerceIn(1, all), reserved)
+    }
 }
 
 @Composable
@@ -137,14 +197,41 @@ private fun Clock(state: StatusBarReplicaState) {
 }
 
 @Composable
-private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
+private fun StatusIcons(
+    state: StatusBarReplicaState,
+    content: Color,
+    network: Boolean,
+    battery: Boolean,
+    notifications: List<StatusBarNotificationIcon>,
+    overflow: Int,
+) {
     val tint = blended(state.iconColor, content)
     val dim = tint.copy(alpha = DIM_ALPHA)
     val mobile by IslandSignalState.mobile.collectAsState()
-    state.cellLevel?.takeIf { mobile.allowed }?.let {
+    state.cellLevel?.takeIf { network && mobile.allowed }?.let {
         Scaled(state) { SignalBars(it, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim) }
     }
-    state.wifiLevel?.let { Scaled(state) { WifiBars(it, tint, dim = dim) } }
+    state.wifiLevel?.takeIf { network }?.let { Scaled(state) { WifiBars(it, tint, dim = dim) } }
+    if (battery && IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY in state.items) BatteryStatusIcon(state, tint)
+    notifications.forEach { icon ->
+        key(icon.key) {
+            Scaled(state) {
+                Image(
+                    icon.image,
+                    contentDescription = null,
+                    colorFilter = if (icon.tintable) ColorFilter.tint(tint) else null,
+                    modifier = Modifier.size(NOTIFICATION_DP.dp).clip(CircleShape.takeUnless { icon.tintable } ?: RectangleShape),
+                )
+            }
+        }
+    }
+    if (overflow > 0 && notifications.isNotEmpty()) {
+        Scaled(state) { Text("+$overflow", style = IslandTextStyles.compact.copy(fontSize = 11.sp, color = tint), maxLines = 1, softWrap = false) }
+    }
+}
+
+@Composable
+private fun BatteryStatusIcon(state: StatusBarReplicaState, tint: Color) {
     val battery = state.battery ?: return
     val color = blended(state.batteryColor, tint)
     val charging = battery.charging && state.batteryStatusIcon

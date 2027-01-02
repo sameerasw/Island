@@ -361,3 +361,5 @@ island_statusbar_replicate_theme
 island_media_wide_pill
 island_statusbar_replicate_push_ends
 island_notif_bubble
+island_statusbar_replicate_items
+island_statusbar_replicate_system_notifications

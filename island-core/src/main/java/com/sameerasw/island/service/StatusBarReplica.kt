@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 
 internal class StatusBarReplicaState {
     var time by mutableStateOf("")
+    var items by mutableStateOf(emptySet<String>())
     var battery by mutableStateOf<BatteryStatus?>(null)
     var batteryColor by mutableStateOf<Color?>(null)
     var batteryGlyph by mutableStateOf(false)
@@ -174,6 +175,7 @@ internal class StatusBarReplica(
 
     fun refresh() {
         if (view == null) return
+        state.items = settings.getIslandStatusBarReplicateItems()
         state.timeOnRight = settings.getIslandStatusBarReplicateTimeSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
         state.theme = settings.getIslandStatusBarReplicateTheme()
         state.fontScale = settings.getIslandRenderFontScale()
@@ -255,7 +257,8 @@ internal class StatusBarReplica(
             wifiLevel == null && !airplane && telephony?.simState == TelephonyManager.SIM_STATE_READY
         }
         val lowOnly = settings.isIslandSignalLowOnlyEnabled()
-        val shown = settings.isIslandShowNetworkEnabled()
+        val shown = settings.isIslandShowNetworkEnabled() &&
+            IslandSettings.ISLAND_STATUSBAR_ITEM_NETWORK in settings.getIslandStatusBarReplicateItems()
         state.wifiLevel = wifiLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
         state.cellLevel = mobileLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
         state.mobileModeShown = settings.isIslandSignalShowModeEnabled()

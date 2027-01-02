@@ -846,7 +846,7 @@ class IslandCoordinator(
         }
         controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
         newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
-        if (settings.isIslandSuppressSystemHeadsUpEnabled()) SystemBridge.current.suppressHeadsUp(true)
+        if (settings.shouldSuppressSystemHeadsUp()) SystemBridge.current.suppressHeadsUp(true)
         applyPreviewStage()
     }
 
@@ -1463,8 +1463,12 @@ class IslandCoordinator(
         val crowdedCompact = compact && state.stage == IslandStage.Compact && complicationCount(state) >= 2
         val flags = mutableSetOf<String>()
         if (replicated) {
-            flags += StatusBarManager.FLAG_SYSTEM_ICONS
-            flags += StatusBarManager.FLAG_CLOCK
+            val items = settings.getIslandStatusBarReplicateItems()
+            if (IslandSettings.ISLAND_STATUSBAR_ITEM_TIME in items) flags += StatusBarManager.FLAG_CLOCK
+            if (IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY in items || IslandSettings.ISLAND_STATUSBAR_ITEM_NETWORK in items) {
+                flags += StatusBarManager.FLAG_SYSTEM_ICONS
+            }
+            if (IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in items) flags += StatusBarManager.FLAG_NOTIFICATION_ICONS
         }
         if (peekOrExpanded || crowdedCompact) {
             flags += StatusBarManager.FLAG_SYSTEM_ICONS
@@ -1513,9 +1517,10 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_PREVIEW_RING -> if (running) applyPreviewRing()
             IslandSettings.KEY_ISLAND_PREVIEW_STAGE -> applyPreviewStage()
             IslandSettings.KEY_ISLAND_SUPPRESS_SYSTEM_HEADS_UP ->
-                if (running) SystemBridge.current.suppressHeadsUp(settings.isIslandSuppressSystemHeadsUpEnabled())
+                if (running) SystemBridge.current.suppressHeadsUp(settings.shouldSuppressSystemHeadsUp())
             in CONFIG_KEYS -> if (running) applyConfig()
         }
+        if (running && baseKey in HEADS_UP_KEYS) SystemBridge.current.suppressHeadsUp(settings.shouldSuppressSystemHeadsUp())
         if (baseKey in LIVE_UPDATE_HIDING_KEYS) LiveUpdateSnoozer.onSettingChanged()
         if (baseKey in ESSENTIALS_CARD_KEYS) IslandNotificationListener.instance?.refreshEssentialsDuplicates()
         if (running) {
@@ -1657,11 +1662,18 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_STATUSBAR_AWARE_WIDTH,
             IslandSettings.KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS,
             IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS,
         )
         private const val STATUS_BAR_POLL_MS = 1000L
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private val HEADS_UP_KEYS = setOf(
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS,
+        )
         private const val REPLICA_UNLOCK_WINDOW_MS = 1500L
         private const val REPLICA_UNLOCK_DELAY_MS = 600L
         private const val ISLAND_SETTLE_MS = 400L

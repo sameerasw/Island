@@ -57,6 +57,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
     override val settingKeys = setOf(
         IslandSettings.KEY_ISLAND_SHOW_TIME_BATTERY,
         IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
         IslandSettings.KEY_ISLAND_TIME_SHOW_SECONDS,
         IslandSettings.KEY_ISLAND_TIME_FORMAT,
         IslandSettings.KEY_ISLAND_TIME_PERIOD,
@@ -334,7 +335,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         if (left) closeCharging()
     }
 
-    private fun batteryEnabled() = settings.isIslandShowBatteryEnabled() || settings.isIslandStatusBarReplicateEnabled()
+    private fun batteryEnabled() = settings.isIslandShowBatteryEnabled() || settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY)
 
     private fun peekLine(reason: PeekReason): Pair<String, Boolean> = when (reason) {
         PeekReason.Charging -> context.getString(if (shielded) R.string.island_battery_charge_limited else R.string.island_battery_charging) to shielded
@@ -360,7 +361,8 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
         val isCharging = charging
         val isSaving = powerSave
         val isLimited = shielded
-        val replicated = settings.isIslandStatusBarReplicateEnabled()
+        val timeReplicated = settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_TIME)
+        val batteryReplicated = settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY)
         val stateColor = stateColor()
         val displayColor = stateColor ?: idleColor()
         val statusIcon = settings.isIslandBatteryStatusIconEnabled()
@@ -409,7 +411,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
             placement = CompactPlacement.Pinned,
             outlineAccent = displayColor,
             outlineEffect = effect,
-            compactVisible = !replicated,
+            compactVisible = !batteryReplicated,
             companionOnly = settings.isIslandBatteryIconConditional() && stateColor == null && System.currentTimeMillis() >= peekUntil,
             compact = listOf(
                 CompactCell("battery") {
@@ -471,7 +473,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
                 batteryLevel <= settings.getDuoBatteryLowLevel() ||
                 System.currentTimeMillis() < peekUntil
             )
-        publish(listOfNotNull(timeItem.takeIf { showTime && !replicated }, batteryItem.takeIf { showBattery }, chargingItem))
+        publish(listOfNotNull(timeItem.takeIf { showTime && !timeReplicated }, batteryItem.takeIf { showBattery }, chargingItem))
     }
 
     private fun openBatterySettings() {

@@ -278,6 +278,13 @@ class IslandSettings(
         const val KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE = "island_statusbar_replicate_time_side"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_THEME = "island_statusbar_replicate_theme"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS = "island_statusbar_replicate_push_ends"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS = "island_statusbar_replicate_items"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS = "island_statusbar_replicate_system_notifications"
+        const val ISLAND_STATUSBAR_ITEM_TIME = "time"
+        const val ISLAND_STATUSBAR_ITEM_BATTERY = "battery"
+        const val ISLAND_STATUSBAR_ITEM_NETWORK = "network"
+        const val ISLAND_STATUSBAR_ITEM_NOTIFICATIONS = "notifications"
+        const val ISLAND_STATUSBAR_ITEMS_DEFAULT = "time,battery,network"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
@@ -1536,6 +1543,23 @@ class IslandSettings(
 
     fun isIslandStatusBarReplicatePushEndsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, false)
     fun setIslandStatusBarReplicatePushEndsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, enabled)
+
+    fun getIslandStatusBarReplicateItems(): Set<String> =
+        (getString(KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS, null) ?: ISLAND_STATUSBAR_ITEMS_DEFAULT)
+            .split(",").filterTo(LinkedHashSet()) { it.isNotBlank() }
+    fun setIslandStatusBarReplicateItems(items: Set<String>) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS, items.joinToString(","))
+
+    fun isIslandReplicated(item: String): Boolean = isIslandStatusBarReplicateEnabled() && item in getIslandStatusBarReplicateItems()
+
+    fun isIslandStatusBarSystemNotificationsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS, false)
+    fun setIslandStatusBarSystemNotificationsEnabled(enabled: Boolean) =
+        putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS, enabled)
+
+    fun isIslandSystemHandlingNotifications(): Boolean =
+        isIslandReplicated(ISLAND_STATUSBAR_ITEM_NOTIFICATIONS) && isIslandStatusBarSystemNotificationsEnabled()
+
+    fun shouldSuppressSystemHeadsUp(): Boolean =
+        isIslandSuppressSystemHeadsUpEnabled() && !isIslandSystemHandlingNotifications()
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 

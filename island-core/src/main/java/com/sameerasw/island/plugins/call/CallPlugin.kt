@@ -92,7 +92,7 @@ class CallPlugin : BaseIslandPlugin() {
         if (!headsUpReleased) return
         headsUpReleased = false
         try {
-            if (settings.isIslandSuppressSystemHeadsUpEnabled()) SystemBridge.current.suppressHeadsUp(true)
+            if (settings.shouldSuppressSystemHeadsUp()) SystemBridge.current.suppressHeadsUp(true)
         } catch (_: Exception) {
         }
     }

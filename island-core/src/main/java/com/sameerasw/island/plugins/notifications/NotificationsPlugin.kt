@@ -1,5 +1,6 @@
 package com.sameerasw.island.plugins.notifications
 
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.sameerasw.island.utils.AppBubble
@@ -71,6 +72,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_THEMED_BUBBLE,
         IslandSettings.KEY_ISLAND_THEMED_APP_ICONS,
         IslandSettings.KEY_ISLAND_NOTIF_QUEUE,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_SYSTEM_NOTIFICATIONS,
         IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
         IslandSettings.KEY_ISLAND_NOTIF_BUBBLE_GESTURE,
@@ -428,7 +432,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     override fun onStart() {
-        IslandShade.host = shadeHost
+        syncShadeHost()
         if (!registered) {
             IslandNotificationListener.addNotificationAlertListener(listener)
             registered = true
@@ -441,6 +445,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         held.clear()
         ShadeSummaries.clear()
         IslandShade.host = null
+        StatusBarNotificationIcons.icons.value = emptyList()
         if (registered) {
             IslandNotificationListener.removeNotificationAlertListener(listener)
             registered = false
@@ -454,6 +459,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     override fun refresh() {
         if (ctx == null) return
+        syncShadeHost()
         if (!settings.isIslandShowNotificationsEnabled()) {
             clearAll()
             return
@@ -466,7 +472,29 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
     }
 
-    private fun hub() = settings.isIslandNotifHubEnabled() && settings.isIslandShowNotificationsEnabled()
+    private fun hub() = (settings.isIslandNotifHubEnabled() || inStatusBar()) && settings.isIslandShowNotificationsEnabled()
+
+    private fun inStatusBar() = settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS)
+
+    private fun systemHandles() = settings.isIslandSystemHandlingNotifications()
+
+    private fun syncShadeHost() {
+        val wanted = shadeHost.takeUnless { systemHandles() }
+        if (wanted == null) IslandShade.close()
+        IslandShade.host = wanted
+    }
+
+    private fun publishStatusBarIcons() {
+        StatusBarNotificationIcons.icons.value = if (!inStatusBar()) {
+            emptyList()
+        } else {
+            hubEntries().map { it.lead }.distinctBy { it.packageName }.mapNotNull { alert ->
+                val glyph = alert.smallIcon ?: alert.themedIcon
+                val image = glyph ?: alert.appIcon ?: alert.icon ?: return@mapNotNull null
+                StatusBarNotificationIcon(alert.packageName, image.asImageBitmap(), tintable = glyph != null)
+            }
+        }
+    }
 
     private fun maxQueue() = if (hub()) HUB_MAX_QUEUE else MAX_QUEUE
 
@@ -593,8 +621,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun onPosted(alert: ActiveNotificationAlert) {
         val c = ctx ?: return
-        if (alert.hubOnly) {
-            if (hub()) addSilently(alert)
+        if (alert.hubOnly || systemHandles()) {
+            if (hub()) addSilently(alert.copy(hubOnly = true))
             return
         }
         if (c.isContentSuppressed() || lockedOut() || !settings.isIslandShowNotificationsEnabled() || !passesFilters(alert)) {
@@ -917,6 +945,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun render() {
+        publishStatusBarIcons()
+        if (systemHandles()) {
+            publish(null)
+            return
+        }
         updateSummaries()
         syncShade()
         if (IslandShade.isOpen && hideListed) {
@@ -951,9 +984,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val minimal = minimal()
         val waitingRow = alerts.filter { a -> waitingAlerts.any { it === a } }.asReversed()
         val waiting = if (minimal) waitingRow.map { stackIconFor(it, current = false) } else emptyList()
-        val inlineQueue = minimal && waiting.isNotEmpty() &&
+        val inlineQueue = !inStatusBar() && minimal && waiting.isNotEmpty() &&
             !(settings.isIslandSecondaryBubbleEnabled() && settings.isIslandNotifBubbleEnabled())
         val bubble = when {
+            inStatusBar() -> null
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
                 icons = waiting,
@@ -983,7 +1017,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     onClearAll = { dismissEverything() },
                     onSnoozeAll = if (snoozeAvailable()) ({ minutes: Int -> snoozeCurrent(minutes) }) else null,
                     sideBubble = bubble,
-                    compactVisible = minimal || bubble == null,
+                    compactVisible = !inStatusBar() && (minimal || bubble == null),
                     leadingCell = if (inlineQueue) queueCell(waiting) else null,
                     queue = next?.let {
                         QueueInfo(

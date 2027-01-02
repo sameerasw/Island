@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display
 
+import androidx.compose.material3.ModalBottomSheet
 import android.os.Build
 import android.view.WindowManager
 import android.widget.Toast
@@ -645,6 +646,36 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
         exit = shrinkVertically() + fadeOut(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            var showItems by remember { mutableStateOf(false) }
+            if (showItems) StatusBarItemsBottomSheet(viewModel) { showItems = false }
+            IconToggleItem(
+                iconRes = R.drawable.rounded_widgets_24,
+                title = stringResource(R.string.island_replicate_items_title),
+                modifier = Modifier.link("statusbar_replicate_items", LinkOpener.CLICK),
+                showToggle = false,
+                onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    showItems = true
+                },
+            )
+            AnimatedVisibility(
+                visible = IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in viewModel.islandStatusBarReplicateItems.value,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_notifications_unread_24,
+                    title = stringResource(R.string.island_replicate_system_notifications_title),
+                    description = stringResource(R.string.island_replicate_system_notifications_description),
+                    modifier = Modifier.link("statusbar_replicate_system_notifications"),
+                    isChecked = viewModel.isIslandStatusBarSystemNotifications.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandStatusBarSystemNotifications(checked)
+                    },
+                )
+            }
+
             val left = stringResource(R.string.island_camera_position_left)
             val right = stringResource(R.string.island_camera_position_right)
             InlineChoice(
@@ -691,6 +722,41 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                     viewModel.setIslandStatusBarReplicatePushEnds(checked)
                 },
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StatusBarItemsBottomSheet(viewModel: IslandViewModel, onDismissRequest: () -> Unit) {
+    val view = LocalView.current
+    val items = listOf(
+        Triple(IslandSettings.ISLAND_STATUSBAR_ITEM_TIME, R.string.island_show_time_title, R.drawable.rounded_timer_24),
+        Triple(IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY, R.string.island_show_battery_title, R.drawable.rounded_battery_android_0_24),
+        Triple(IslandSettings.ISLAND_STATUSBAR_ITEM_NETWORK, R.string.island_show_network_title, R.drawable.rounded_android_wifi_3_bar_24),
+        Triple(IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS, R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
+    )
+    ModalBottomSheet(onDismissRequest = onDismissRequest) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TranslatableText(
+                stringResId = R.string.island_replicate_items_title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+            RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+                items.forEach { (item, title, icon) ->
+                    IconToggleItem(
+                        iconRes = icon,
+                        title = stringResource(title),
+                        isChecked = item in viewModel.islandStatusBarReplicateItems.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandStatusBarReplicateItem(item, checked)
+                        },
+                    )
+                }
+            }
         }
     }
 }
