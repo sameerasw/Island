@@ -1260,9 +1260,8 @@ class IslandCoordinator(
         var right = (geo.centerX + half).roundToInt()
         val surface = IslandSurfaceBridge.bounds?.takeUnless { empty || it.width() <= 0f }
         if (surface != null) {
-            val offset = islandDrawViewport(geo).left
-            left = minOf(left, surface.left.roundToInt() + offset)
-            right = maxOf(right, surface.right.roundToInt() + offset)
+            left = minOf(left, surface.left.roundToInt())
+            right = maxOf(right, surface.right.roundToInt())
         }
         val bounds = islandBounds?.takeIf {
             surface != null && state.stage == IslandStage.Compact && (state.sideBubble != null || state.splitBubble != null)

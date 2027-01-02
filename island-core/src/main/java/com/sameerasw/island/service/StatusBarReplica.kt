@@ -42,6 +42,7 @@ import com.sameerasw.island.plugins.timebattery.BatteryStatus
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
 import com.sameerasw.island.plugins.timebattery.readBatteryStatus
+import com.sameerasw.island.state.CameraAnchor
 import com.sameerasw.island.state.CameraGeometry
 import com.sameerasw.island.state.IslandStillness
 import com.sameerasw.island.ui.StatusBarReplicaContent
@@ -83,6 +84,9 @@ internal class StatusBarReplicaState {
     var islandLeftPx by mutableStateOf(0)
     var islandRightPx by mutableStateOf(0)
     var islandShown by mutableStateOf(false)
+    var cameraSide by mutableStateOf(0)
+    var leftWidthPx by mutableStateOf(0)
+    var rightWidthPx by mutableStateOf(0)
     var islandExtraLeftPx by mutableStateOf(0)
     var islandExtraRightPx by mutableStateOf(0)
 }
@@ -113,6 +117,11 @@ internal class StatusBarReplica(
 
     fun show(geometry: CameraGeometry, wrapper: @Composable (@Composable () -> Unit) -> Unit) {
         screenWidth = geometry.screenWidth
+        state.cameraSide = when (geometry.anchor) {
+            CameraAnchor.Start -> -1
+            CameraAnchor.End -> 1
+            CameraAnchor.Center -> 0
+        }
         state.screenWidthPx = screenWidth
         state.topPx = geometry.surfaceTop.roundToInt()
         state.heightPx = geometry.compactHeight.roundToInt()
@@ -221,7 +230,18 @@ internal class StatusBarReplica(
 
     private fun reportEdges() {
         if (leftWidth == 0 || rightWidth == 0) return
-        handler.post { if (view != null) onEdges(leftWidth, screenWidth - rightWidth) }
+        val side = state.cameraSide
+        val leftEnd = when {
+            side < 0 -> 0
+            side > 0 -> leftWidth + rightWidth
+            else -> leftWidth
+        }
+        val rightStart = when {
+            side < 0 -> screenWidth - leftWidth - rightWidth
+            side > 0 -> screenWidth
+            else -> screenWidth - rightWidth
+        }
+        handler.post { if (view != null) onEdges(leftEnd, rightStart) }
     }
 
     private fun backdropArea(out: Rect): Boolean {

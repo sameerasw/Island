@@ -124,19 +124,38 @@ private fun Side(
     val hiding by animateFloatAsState(if (state.hidden) 1f else 0f, IslandMotion.float(), label = "statusBarReplicaHiding")
     val leftRoom = state.islandLeftPx - extraLeft
     val rightRoom = state.screenWidthPx - state.islandRightPx - extraRight
-    val room = if (left) leftRoom else rightRoom
     val padding = state.sidePaddingPx
-    val centered = maxOf(padding.toFloat(), (minOf(leftRoom, rightRoom) - width) / 2f)
-    val inset = padding + (centered - padding) * centering
     val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
-    val pushed = if (width == 0) 0f else ((padding + width + clearance - room) / (width * PUSHED_OUT_FRACTION)).coerceIn(0f, 1f)
-    val direction = if (left) 1 else -1
     val clock = left != state.timeOnRight
+    val corner = state.cameraSide != 0
+    val onCamera = corner && left == (state.cameraSide < 0)
+    val islandFar = if (state.cameraSide < 0) {
+        state.islandRightPx + extraRight
+    } else {
+        state.screenWidthPx - state.islandLeftPx + extraLeft
+    }
+    val beyondIsland = state.screenWidthPx - islandFar - clearance
+    val otherWidth = if (left) state.rightWidthPx else state.leftWidthPx
+    val room = when {
+        !corner -> if (left) leftRoom else rightRoom
+        clock -> beyondIsland
+        else -> beyondIsland - otherWidth - clearance - (if (onCamera) padding else 0)
+    }
+    val centered = maxOf(padding.toFloat(), ((if (corner) room else minOf(leftRoom, rightRoom)) - width) / 2f)
+    val inset = if (onCamera) (islandFar + clearance).toFloat() else padding + (centered - padding) * centering
+    val needed = if (onCamera) width else padding + width + if (corner) 0 else clearance
+    val pushed = if (width == 0) 0f else ((needed - room) / (width * PUSHED_OUT_FRACTION)).coerceIn(0f, 1f)
+    val direction = if (left) 1 else -1
     val icons by StatusBarNotificationIcons.icons.collectAsState()
     val notifications = if (IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in state.items) icons else emptyList()
-    val centred = !state.pushToEnds && state.islandShown
+    val centred = !state.pushToEnds && state.islandShown && !corner
     val freeRoom = if (centred) minOf(leftRoom, rightRoom) else room
-    val systemRoom = if (centred || !clock) freeRoom else if (left) rightRoom else leftRoom
+    val systemRoom = when {
+        corner -> if (clock) beyondIsland - width - clearance else room
+        centred || !clock -> freeRoom
+        left -> rightRoom
+        else -> leftRoom
+    }
     val plan = if (notifications.isEmpty()) {
         null
     } else {
@@ -150,7 +169,7 @@ private fun Side(
     }
     var movedBattery = false
     var movedNetwork = false
-    if (clock && state.switchSides && plan != null) {
+    if (clock && !corner && state.switchSides && plan != null) {
         var free = with(density) { (freeRoom - padding - clearance - clockWidth).toDp().value } - SPACING_DP
         val battery = batterySlot(state)
         movedBattery = !plan.battery && battery > 0f && battery <= free
@@ -169,11 +188,12 @@ private fun Side(
             .height(height)
             .graphicsLayer {
                 val progress = maxOf(hiding, pushed).coerceIn(0f, 1f)
-                translationX = -(size.width + inset) * progress * direction
+                translationX = if (onCamera) 0f else -(size.width + inset) * progress * direction
                 alpha = 1f - progress
             }
             .onSizeChanged {
                 width = it.width
+                if (left) state.leftWidthPx = it.width else state.rightWidthPx = it.width
                 onSideMeasured(left, minOf(it.width, reserveCap) + state.sidePaddingPx)
             },
         verticalAlignment = Alignment.CenterVertically,
