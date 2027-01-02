@@ -190,7 +190,7 @@ private fun QueueOverflowDot(size: Dp) {
 }
 
 @Composable
-private fun QueueOverflowCounter(count: Int, size: Dp) {
+internal fun QueueOverflowCounter(count: Int, size: Dp) {
     Box(
         Modifier
             .size(size)

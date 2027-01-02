@@ -1061,7 +1061,7 @@ private fun IslandRootContent(
         if (spec.growDirection > 0) surfaceLeft(width) + width + bubbleGapPx else surfaceLeft(width) - bubbleGapPx - queueWidthLive()
     val inlineQueueIcons = queuedIcons.ifEmpty { lastQueuedIcons }
     val inlineQueue = LineLeading(
-        width = stackOverlapWidth(inlineQueueIcons.size, spec.cellSize),
+        width = spec.cellSize,
     ) {
         val tapToAdvance = Modifier.pointerInput(Unit) {
             detectTapGestures {
@@ -1069,7 +1069,7 @@ private fun IslandRootContent(
                 if (currentState.focused?.queue != null) actions.onAdvance() else lastQueuedIcons.firstOrNull()?.onSelect?.invoke()
             }
         }
-        IslandStackOverlap(inlineQueueIcons, spec.cellSize, modifier = tapToAdvance)
+        Box(tapToAdvance) { QueueOverflowCounter(inlineQueueIcons.size, spec.cellSize) }
     }
     val lineInsetActive = queueShown && stage == IslandStage.Line
     val lineInset = if (lineInsetActive) queueWidth + spec.contentGap else 0.dp
