@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,7 @@ import kotlin.math.roundToInt
 private const val DIM_ALPHA = 0.3f
 private const val COLOR_FADE_MS = 450
 private val ISLAND_CLEARANCE = 4.dp
+private const val PUSHED_OUT_FRACTION = 0.5f
 
 @Composable
 internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasured: (left: Boolean, width: Int) -> Unit) {
@@ -83,23 +85,26 @@ private fun Side(
     val density = LocalDensity.current
     val height = with(density) { state.heightPx.toDp() }
     var width by remember { mutableIntStateOf(0) }
-    val room = if (left) state.islandLeftPx else state.screenWidthPx - state.islandRightPx
-    val target = if (state.pushToEnds || !state.islandShown) state.sidePaddingPx else maxOf(state.sidePaddingPx, (room - width) / 2)
-    val inset by animateFloatAsState(target.toFloat(), IslandMotion.float(), label = "statusBarReplicaInset")
-    val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
-    val fits = width == 0 || room >= state.sidePaddingPx + width + clearance
-    val away by animateFloatAsState(
-        if (state.hidden || !fits) 1f else 0f,
+    val extra by animateIntAsState(if (left) state.islandExtraLeftPx else state.islandExtraRightPx, label = "statusBarReplicaExtra")
+    val centering by animateFloatAsState(
+        if (state.pushToEnds || !state.islandShown) 0f else 1f,
         IslandMotion.float(),
-        label = "statusBarReplicaAway",
+        label = "statusBarReplicaCentering",
     )
+    val hiding by animateFloatAsState(if (state.hidden) 1f else 0f, IslandMotion.float(), label = "statusBarReplicaHiding")
+    val room = (if (left) state.islandLeftPx else state.screenWidthPx - state.islandRightPx) - extra
+    val padding = state.sidePaddingPx
+    val centered = maxOf(padding.toFloat(), (room - width) / 2f)
+    val inset = padding + (centered - padding) * centering
+    val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
+    val pushed = if (width == 0) 0f else ((padding + width + clearance - room) / (width * PUSHED_OUT_FRACTION)).coerceIn(0f, 1f)
     val direction = if (left) 1 else -1
     Row(
         modifier
             .offset { IntOffset(inset.roundToInt() * direction, state.topPx) }
             .height(height)
             .graphicsLayer {
-                val progress = away.coerceIn(0f, 1f)
+                val progress = maxOf(hiding, pushed).coerceIn(0f, 1f)
                 translationX = -(size.width + inset) * progress * direction
                 alpha = 1f - progress
             }

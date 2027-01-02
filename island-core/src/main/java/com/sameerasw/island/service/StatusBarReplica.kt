@@ -79,6 +79,8 @@ internal class StatusBarReplicaState {
     var islandLeftPx by mutableStateOf(0)
     var islandRightPx by mutableStateOf(0)
     var islandShown by mutableStateOf(false)
+    var islandExtraLeftPx by mutableStateOf(0)
+    var islandExtraRightPx by mutableStateOf(0)
 }
 
 internal class StatusBarReplica(
@@ -145,8 +147,10 @@ internal class StatusBarReplica(
         state.hidden = hidden
     }
 
-    fun setIsland(left: Int, right: Int, shown: Boolean) {
+    fun setIsland(left: Int, right: Int, shown: Boolean, extraLeft: Int, extraRight: Int) {
         state.islandShown = shown
+        state.islandExtraLeftPx = extraLeft
+        state.islandExtraRightPx = extraRight
         state.islandLeftPx = left
         state.islandRightPx = right
     }

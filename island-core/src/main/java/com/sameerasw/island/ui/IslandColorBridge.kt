@@ -39,6 +39,9 @@ object IslandSurfaceBridge {
     var listener: (() -> Unit)? = null
 
     @Volatile
+    var frameListener: (() -> Unit)? = null
+
+    @Volatile
     var outlineFade: Float = 0f
         private set
 
@@ -58,5 +61,6 @@ object IslandSurfaceBridge {
         bounds = android.graphics.RectF(left, top, right, bottom)
         corner = cornerPx
         runCatching { listener?.invoke() }
+        runCatching { frameListener?.invoke() }
     }
 }

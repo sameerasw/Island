@@ -140,6 +140,9 @@ class IslandCoordinator(
     private val statusBarReplica by lazy { StatusBarReplica(service, wm, settings, ::onReplicaEdges) }
     private var replicaEdges: Pair<Int, Int>? = null
     private var islandBounds: IntRect? = null
+    private var islandExtraLeft = 0
+    private var islandExtraRight = 0
+    private val settleIslandExtras = Runnable { measureIslandExtras() }
 
     private val controller = IslandController(
         scheduler = DelayScheduler { delayMs, action ->
@@ -1011,6 +1014,8 @@ class IslandCoordinator(
         controller.compactBubbleWidth = { cells, _ -> cells.toFloat() }
         CompactSideLimits.set(Int.MAX_VALUE, Int.MAX_VALUE)
         windowHost.detach()
+        IslandSurfaceBridge.frameListener = null
+        mainHandler.removeCallbacks(settleIslandExtras)
         statusBarReplica.detach()
         replicaEdges = null
         IslandShade.onOpenChanged = null
@@ -1211,10 +1216,12 @@ class IslandCoordinator(
 
     private fun applyStatusBarReplica(geo: CameraGeometry) {
         if (running && settings.isIslandStatusBarReplicateEnabled()) {
+            IslandSurfaceBridge.frameListener = ::onIslandFrame
             statusBarReplica.show(geo) { content -> IslandThemed { content() } }
             syncReplicaVisibility()
             syncReplicaIsland()
         } else {
+            IslandSurfaceBridge.frameListener = null
             statusBarReplica.detach()
             replicaEdges = null
         }
@@ -1228,6 +1235,28 @@ class IslandCoordinator(
     private fun onIslandBounds(bounds: IntRect) {
         windowHost.onTargetBoundsChanged(bounds)
         islandBounds = bounds
+        scheduleIslandExtras()
+        syncReplicaIsland()
+    }
+
+    private fun onIslandFrame() {
+        scheduleIslandExtras()
+        syncReplicaIsland()
+    }
+
+    private fun scheduleIslandExtras() {
+        mainHandler.removeCallbacks(settleIslandExtras)
+        mainHandler.postDelayed(settleIslandExtras, ISLAND_SETTLE_MS)
+    }
+
+    private fun measureIslandExtras() {
+        val geo = geometry ?: return
+        if (controller.state.value.stage != IslandStage.Compact) return
+        val bounds = islandBounds ?: return
+        val surface = IslandSurfaceBridge.bounds ?: return
+        val offset = islandDrawViewport(geo).left
+        islandExtraLeft = (surface.left.roundToInt() - bounds.left).coerceAtLeast(0)
+        islandExtraRight = (bounds.right - surface.right.roundToInt()).coerceAtLeast(0)
         syncReplicaIsland()
     }
 
@@ -1239,12 +1268,20 @@ class IslandCoordinator(
         val half = maxOf(geo.cameraSlotWidth, geo.diameter) / 2f
         var left = (geo.centerX - half).roundToInt()
         var right = (geo.centerX + half).roundToInt()
-        islandBounds?.takeUnless { empty }?.let {
+        val surface = IslandSurfaceBridge.bounds?.takeUnless { empty || it.width() <= 0f }
+        if (surface != null) {
             val offset = islandDrawViewport(geo).left
-            left = minOf(left, it.left + offset)
-            right = maxOf(right, it.right + offset)
+            left = minOf(left, surface.left.roundToInt() + offset)
+            right = maxOf(right, surface.right.roundToInt() + offset)
         }
-        statusBarReplica.setIsland(left, right, !empty && islandBounds != null)
+        val bubbled = surface != null && (state.sideBubble != null || state.splitBubble != null)
+        statusBarReplica.setIsland(
+            left,
+            right,
+            shown = surface != null,
+            extraLeft = if (bubbled) islandExtraLeft else 0,
+            extraRight = if (bubbled) islandExtraRight else 0,
+        )
     }
 
     private fun onReplicaEdges(leftEnd: Int, rightStart: Int) {
@@ -1609,6 +1646,7 @@ class IslandCoordinator(
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private const val ISLAND_SETTLE_MS = 400L
         private const val MIN_CELL_SPACING_DP = 4f
         private const val TYPICAL_CONTENT_FRACTION = 0.7f
     }
