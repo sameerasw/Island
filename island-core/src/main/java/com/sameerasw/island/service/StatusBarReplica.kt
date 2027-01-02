@@ -42,6 +42,7 @@ import com.sameerasw.island.plugins.timebattery.BatteryStatus
 import com.sameerasw.island.plugins.timebattery.batteryIdleColor
 import com.sameerasw.island.plugins.timebattery.batteryStateColor
 import com.sameerasw.island.plugins.timebattery.readBatteryStatus
+import com.sameerasw.island.state.CameraAnchor
 import com.sameerasw.island.state.CameraGeometry
 import com.sameerasw.island.state.IslandStillness
 import com.sameerasw.island.ui.StatusBarReplicaContent
@@ -54,6 +55,10 @@ import kotlin.math.roundToInt
 
 internal class StatusBarReplicaState {
     var time by mutableStateOf("")
+    var items by mutableStateOf(emptySet<String>())
+    var switchSides by mutableStateOf(false)
+    var maxIcons by mutableStateOf(8)
+    var iconSizeDp by mutableStateOf(14f)
     var battery by mutableStateOf<BatteryStatus?>(null)
     var batteryColor by mutableStateOf<Color?>(null)
     var batteryGlyph by mutableStateOf(false)
@@ -71,7 +76,7 @@ internal class StatusBarReplicaState {
     var topPx by mutableStateOf(0)
     var heightPx by mutableStateOf(0)
     var contentPx by mutableStateOf(0)
-    var growth by mutableStateOf(1f)
+    var overflow by mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     var fontScale by mutableStateOf(1f)
     var sidePaddingPx by mutableStateOf(0)
     var pushToEnds by mutableStateOf(false)
@@ -79,6 +84,9 @@ internal class StatusBarReplicaState {
     var islandLeftPx by mutableStateOf(0)
     var islandRightPx by mutableStateOf(0)
     var islandShown by mutableStateOf(false)
+    var cameraSide by mutableStateOf(0)
+    var leftWidthPx by mutableStateOf(0)
+    var rightWidthPx by mutableStateOf(0)
     var islandExtraLeftPx by mutableStateOf(0)
     var islandExtraRightPx by mutableStateOf(0)
 }
@@ -105,15 +113,21 @@ internal class StatusBarReplica(
     private var wantsHidden = true
     private val reveal = Runnable { state.hidden = false }
 
+    val isAttached: Boolean get() = view != null
+
     val isShowing: Boolean get() = view != null && !wantsHidden
 
     fun show(geometry: CameraGeometry, wrapper: @Composable (@Composable () -> Unit) -> Unit) {
         screenWidth = geometry.screenWidth
+        state.cameraSide = when (geometry.anchor) {
+            CameraAnchor.Start -> -1
+            CameraAnchor.End -> 1
+            CameraAnchor.Center -> 0
+        }
         state.screenWidthPx = screenWidth
         state.topPx = geometry.surfaceTop.roundToInt()
         state.heightPx = geometry.compactHeight.roundToInt()
         state.contentPx = geometry.contentSize.roundToInt()
-        state.growth = if (geometry.diameter > 0f) (geometry.contentSize / geometry.diameter).coerceAtLeast(1f) else 1f
         state.sidePaddingPx = sidePadding()
         val rect = Rect(0, 0, screenWidth, state.topPx + state.heightPx * 2)
         if (view == null) {
@@ -174,6 +188,11 @@ internal class StatusBarReplica(
 
     fun refresh() {
         if (view == null) return
+        state.items = settings.getIslandStatusBarReplicateItems()
+        state.overflow = settings.getIslandStatusBarReplicateOverflow()
+        state.switchSides = settings.isIslandStatusBarSwitchSidesEnabled()
+        state.maxIcons = settings.getIslandStatusBarReplicateMaxIcons()
+        state.iconSizeDp = settings.getIslandStatusBarReplicateIconSize()
         state.timeOnRight = settings.getIslandStatusBarReplicateTimeSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
         state.theme = settings.getIslandStatusBarReplicateTheme()
         state.fontScale = settings.getIslandRenderFontScale()
@@ -213,7 +232,18 @@ internal class StatusBarReplica(
 
     private fun reportEdges() {
         if (leftWidth == 0 || rightWidth == 0) return
-        handler.post { if (view != null) onEdges(leftWidth, screenWidth - rightWidth) }
+        val side = state.cameraSide
+        val leftEnd = when {
+            side < 0 -> 0
+            side > 0 -> leftWidth + rightWidth
+            else -> leftWidth
+        }
+        val rightStart = when {
+            side < 0 -> screenWidth - leftWidth - rightWidth
+            side > 0 -> screenWidth
+            else -> screenWidth - rightWidth
+        }
+        handler.post { if (view != null) onEdges(leftEnd, rightStart) }
     }
 
     private fun backdropArea(out: Rect): Boolean {
@@ -255,7 +285,8 @@ internal class StatusBarReplica(
             wifiLevel == null && !airplane && telephony?.simState == TelephonyManager.SIM_STATE_READY
         }
         val lowOnly = settings.isIslandSignalLowOnlyEnabled()
-        val shown = settings.isIslandShowNetworkEnabled()
+        val shown = settings.isIslandShowNetworkEnabled() &&
+            IslandSettings.ISLAND_STATUSBAR_ITEM_NETWORK in settings.getIslandStatusBarReplicateItems()
         state.wifiLevel = wifiLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
         state.cellLevel = mobileLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
         state.mobileModeShown = settings.isIslandSignalShowModeEnabled()

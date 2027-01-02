@@ -95,6 +95,14 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
     val isIslandStatusBarReplicate = mutableStateOf(false)
+    val islandStatusBarReplicateItems = mutableStateOf(emptySet<String>())
+    val isIslandStatusBarSystemNotifications = mutableStateOf(false)
+    val isIslandStatusBarSwitchSides = mutableStateOf(false)
+    val isIslandStatusBarGroupApps = mutableStateOf(true)
+    val isIslandStatusBarChatIcons = mutableStateOf(true)
+    val islandStatusBarReplicateMaxIcons = mutableIntStateOf(8)
+    val islandStatusBarReplicateIconSize = mutableFloatStateOf(14f)
+    val islandStatusBarReplicateOverflow = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
     val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
     val islandStatusBarReplicateTheme = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
@@ -322,6 +330,14 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settings.isIslandStatusBarIgnoreNotificationsEnabled()
         isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
+        islandStatusBarReplicateItems.value = settings.getIslandStatusBarReplicateItems()
+        isIslandStatusBarSystemNotifications.value = settings.isIslandStatusBarSystemNotificationsEnabled()
+        isIslandStatusBarSwitchSides.value = settings.isIslandStatusBarSwitchSidesEnabled()
+        isIslandStatusBarGroupApps.value = settings.isIslandStatusBarGroupAppsEnabled()
+        isIslandStatusBarChatIcons.value = settings.isIslandStatusBarChatIconsEnabled()
+        islandStatusBarReplicateMaxIcons.intValue = settings.getIslandStatusBarReplicateMaxIcons()
+        islandStatusBarReplicateIconSize.floatValue = settings.getIslandStatusBarReplicateIconSize()
+        islandStatusBarReplicateOverflow.value = settings.getIslandStatusBarReplicateOverflow()
         isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
         islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
         islandStatusBarReplicateTheme.value = settings.getIslandStatusBarReplicateTheme()
@@ -991,6 +1007,47 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarReplicate(enabled: Boolean) {
         isIslandStatusBarReplicate.value = enabled
         settings.setIslandStatusBarReplicateEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicateItem(item: String, shown: Boolean) {
+        val items = if (shown) islandStatusBarReplicateItems.value + item else islandStatusBarReplicateItems.value - item
+        islandStatusBarReplicateItems.value = items
+        settings.setIslandStatusBarReplicateItems(items)
+    }
+
+    fun setIslandStatusBarReplicateOverflow(value: String) {
+        islandStatusBarReplicateOverflow.value = value
+        settings.setIslandStatusBarReplicateOverflow(value)
+    }
+
+    fun setIslandStatusBarReplicateMaxIcons(value: Int) {
+        islandStatusBarReplicateMaxIcons.intValue = value
+        settings.setIslandStatusBarReplicateMaxIcons(value)
+    }
+
+    fun setIslandStatusBarReplicateIconSize(value: Float) {
+        islandStatusBarReplicateIconSize.floatValue = value
+        settings.setIslandStatusBarReplicateIconSize(value)
+    }
+
+    fun setIslandStatusBarGroupApps(enabled: Boolean) {
+        isIslandStatusBarGroupApps.value = enabled
+        settings.setIslandStatusBarGroupAppsEnabled(enabled)
+    }
+
+    fun setIslandStatusBarChatIcons(enabled: Boolean) {
+        isIslandStatusBarChatIcons.value = enabled
+        settings.setIslandStatusBarChatIconsEnabled(enabled)
+    }
+
+    fun setIslandStatusBarSwitchSides(enabled: Boolean) {
+        isIslandStatusBarSwitchSides.value = enabled
+        settings.setIslandStatusBarSwitchSidesEnabled(enabled)
+    }
+
+    fun setIslandStatusBarSystemNotifications(enabled: Boolean) {
+        isIslandStatusBarSystemNotifications.value = enabled
+        settings.setIslandStatusBarSystemNotificationsEnabled(enabled)
     }
 
     fun setIslandStatusBarReplicatePushEnds(enabled: Boolean) {

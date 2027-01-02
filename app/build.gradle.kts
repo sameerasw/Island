@@ -94,8 +94,8 @@ android {
         applicationId = "com.sameerasw.island"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.9"
+        versionCode = 10
+        versionName = "0.10"
 
         buildConfigField("boolean", "DEV_BUILD", "false")
     }

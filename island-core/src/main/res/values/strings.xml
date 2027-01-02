@@ -129,6 +129,17 @@
     <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
     <string name="island_replicate_time_placement_title">Time placement</string>
     <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_section_statusbar_layout">Layout</string>
+    <string name="island_section_notification_icons">Notification icons</string>
+    <string name="island_replicate_group_apps_title">Group apps</string>
+    <string name="island_replicate_chat_icons_title">Priority chat icons</string>
+    <string name="island_replicate_max_icons_title">Max notification icons</string>
+    <string name="island_replicate_icon_size_title">Notification icon size</string>
+    <string name="island_section_custom_statusbar">Custom statusbar</string>
+    <string name="island_replicate_switch_sides_title">Switch sides when overflow</string>
+    <string name="island_replicate_items_title">Statusbar items</string>
+    <string name="island_replicate_system_notifications_title">Let system handle notifications</string>
+    <string name="island_replicate_system_notifications_description">Only show icons</string>
     <string name="island_replicate_push_ends_title">Push items towards the ends</string>
     <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_max_items_title">Max items to show</string>

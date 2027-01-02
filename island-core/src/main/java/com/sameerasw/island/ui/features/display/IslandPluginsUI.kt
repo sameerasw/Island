@@ -122,7 +122,9 @@ fun IslandPluginsUI(
             }
         }
     }
-    val replicated = viewModel.isIslandStatusBarReplicate.value
+    val replicatedItems = viewModel.islandStatusBarReplicateItems.value.takeIf { viewModel.isIslandStatusBarReplicate.value }.orEmpty()
+    val timeReplicated = IslandSettings.ISLAND_STATUSBAR_ITEM_TIME in replicatedItems
+    val batteryReplicated = IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY in replicatedItems
     val lockedMessage = stringResource(R.string.island_replicate_locked_toast)
     val showLockedToast: () -> Unit = { Toast.makeText(context, lockedMessage, Toast.LENGTH_SHORT).show() }
     val requestFor: (String, IslandPermission) -> Unit = { id, permission ->
@@ -302,8 +304,8 @@ fun IslandPluginsUI(
                             modifier = link,
                             iconRes = R.drawable.rounded_schedule_24,
                             title = stringResource(R.string.island_show_time_title),
-                            isChecked = replicated || viewModel.isIslandShowTimeBattery.value,
-                            locked = replicated,
+                            isChecked = timeReplicated || viewModel.isIslandShowTimeBattery.value,
+                            locked = timeReplicated,
                             onDisabledClick = showLockedToast,
                             onCheckedChange = { checked ->
                                 HapticUtil.performVirtualKeyHaptic(view)
@@ -317,8 +319,8 @@ fun IslandPluginsUI(
                             iconRes = R.drawable.rounded_battery_android_0_24,
                             title = stringResource(R.string.island_show_battery_title),
                             usesEssentials = true,
-                            isChecked = replicated || viewModel.isIslandShowBattery.value,
-                            locked = replicated,
+                            isChecked = batteryReplicated || viewModel.isIslandShowBattery.value,
+                            locked = batteryReplicated,
                             onDisabledClick = showLockedToast,
                             onCheckedChange = { checked ->
                                 HapticUtil.performVirtualKeyHaptic(view)

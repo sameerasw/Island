@@ -46,6 +46,7 @@ class SignalPlugin : BaseIslandPlugin() {
     override val settingKeys = setOf(
         IslandSettings.KEY_ISLAND_SHOW_NETWORK,
         IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE_ITEMS,
         IslandSettings.KEY_ISLAND_SHOW_SIGNAL,
         IslandSettings.KEY_ISLAND_SIGNAL_NETWORK_TYPES,
         IslandSettings.KEY_ISLAND_SIGNAL_SHOW_MODE,
@@ -276,7 +277,7 @@ class SignalPlugin : BaseIslandPlugin() {
             val mode = modeLabel(rawDataType())
             IslandSignalState.mobile.value = MobileMode(mode, category(mode) in settings.getIslandSignalNetworkTypes())
         }
-        if (ctx == null || settings.isIslandStatusBarReplicateEnabled() || !settings.isIslandShowNetworkEnabled() || !(settings.isIslandShowSignalEnabled() || settings.isIslandSignalWifiEnabled())) {
+        if (ctx == null || settings.isIslandReplicated(IslandSettings.ISLAND_STATUSBAR_ITEM_NETWORK) || !settings.isIslandShowNetworkEnabled() || !(settings.isIslandShowSignalEnabled() || settings.isIslandSignalWifiEnabled())) {
             publish(null)
             return
         }
