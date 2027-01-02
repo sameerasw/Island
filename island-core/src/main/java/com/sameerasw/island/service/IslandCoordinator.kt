@@ -20,6 +20,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -138,6 +139,7 @@ class IslandCoordinator(
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
     private val statusBarReplica by lazy { StatusBarReplica(service, wm, settings, ::onReplicaEdges) }
     private var replicaEdges: Pair<Int, Int>? = null
+    private var islandBounds: IntRect? = null
 
     private val controller = IslandController(
         scheduler = DelayScheduler { delayMs, action ->
@@ -403,6 +405,7 @@ class IslandCoordinator(
                 state.stage == IslandStage.Line || state.stage == IslandStage.Expanded || controller.isInlinePeeking,
             )
             publishSideLimits()
+            syncReplicaIsland()
             reportDismissed(controller.isDismissed && state.stage == IslandStage.Hidden)
         }
         settings.setIslandPreviewRingEnabled(false)
@@ -791,7 +794,7 @@ class IslandCoordinator(
             IslandThemed { layoutSpec ->
                 val ring by showRing.collectAsState()
                 IslandRoot(
-                    state, layoutSpec, actions, windowHost::onTargetBoundsChanged,
+                    state, layoutSpec, actions, ::onIslandBounds,
                     registerCollapseAnimator = { controller.collapseAnimator = it },
                     showCameraRing = ring,
                     cameraGeometry = geometry,
@@ -1212,6 +1215,7 @@ class IslandCoordinator(
         if (running && settings.isIslandStatusBarReplicateEnabled()) {
             statusBarReplica.show(geo) { content -> IslandThemed { content() } }
             syncReplicaVisibility()
+            syncReplicaIsland()
         } else {
             statusBarReplica.detach()
             replicaEdges = null
@@ -1221,6 +1225,28 @@ class IslandCoordinator(
 
     private fun syncReplicaVisibility() {
         statusBarReplica.setHidden(isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen)
+    }
+
+    private fun onIslandBounds(bounds: IntRect) {
+        windowHost.onTargetBoundsChanged(bounds)
+        islandBounds = bounds
+        syncReplicaIsland()
+    }
+
+    private fun syncReplicaIsland() {
+        val geo = geometry ?: return
+        val state = controller.state.value
+        val empty = state.stage == IslandStage.Hidden || (state.stage == IslandStage.Compact &&
+            state.arrangement.visibleItems.isEmpty() && state.sideBubble == null && state.splitBubble == null)
+        val half = maxOf(geo.cameraSlotWidth, geo.diameter) / 2f
+        var left = (geo.centerX - half).roundToInt()
+        var right = (geo.centerX + half).roundToInt()
+        islandBounds?.takeUnless { empty }?.let {
+            val offset = islandDrawViewport(geo).left
+            left = minOf(left, it.left + offset)
+            right = maxOf(right, it.right + offset)
+        }
+        statusBarReplica.setIsland(left, right)
     }
 
     private fun onReplicaEdges(leftEnd: Int, rightStart: Int) {

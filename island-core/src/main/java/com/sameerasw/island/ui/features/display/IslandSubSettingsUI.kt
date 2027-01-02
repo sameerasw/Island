@@ -680,6 +680,17 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                 },
                 onSelected = viewModel::setIslandStatusBarReplicateTheme,
             )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_arrows_outward_24,
+                title = stringResource(R.string.island_replicate_push_ends_title),
+                modifier = Modifier.link("statusbar_replicate_push_ends"),
+                isChecked = viewModel.isIslandStatusBarReplicatePushEnds.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandStatusBarReplicatePushEnds(checked)
+                },
+            )
         }
     }
 }

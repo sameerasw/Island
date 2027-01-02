@@ -95,6 +95,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
     val isIslandStatusBarReplicate = mutableStateOf(false)
+    val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
     val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
     val islandStatusBarReplicateTheme = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
     val isIslandSecondaryBubble = mutableStateOf(true)
@@ -320,6 +321,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settings.isIslandStatusBarIgnoreNotificationsEnabled()
         isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
+        isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
         islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
         islandStatusBarReplicateTheme.value = settings.getIslandStatusBarReplicateTheme()
         isIslandSecondaryBubble.value = settings.isIslandSecondaryBubbleEnabled()
@@ -987,6 +989,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarReplicate(enabled: Boolean) {
         isIslandStatusBarReplicate.value = enabled
         settings.setIslandStatusBarReplicateEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicatePushEnds(enabled: Boolean) {
+        isIslandStatusBarReplicatePushEnds.value = enabled
+        settings.setIslandStatusBarReplicatePushEndsEnabled(enabled)
     }
 
     fun setIslandStatusBarReplicateTimeSide(side: String) {

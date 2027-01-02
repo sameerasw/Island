@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +37,7 @@ import com.sameerasw.island.service.StatusBarReplicaState
 import com.sameerasw.island.ui.components.BatteryGlyph
 import com.sameerasw.island.ui.components.BatteryRing
 import com.sameerasw.island.ui.components.LocalIslandChipInk
+import kotlin.math.roundToInt
 
 private const val DIM_ALPHA = 0.3f
 private const val COLOR_FADE_MS = 450
@@ -84,18 +85,24 @@ private fun Side(
 ) {
     val density = LocalDensity.current
     val height = with(density) { state.heightPx.toDp() }
-    val padding = with(density) { state.sidePaddingPx.toDp() }
+    var width by remember { mutableIntStateOf(0) }
+    val room = if (left) state.islandLeftPx else state.screenWidthPx - state.islandRightPx
+    val target = if (state.pushToEnds) state.sidePaddingPx else maxOf(state.sidePaddingPx, (room - width) / 2)
+    val inset by animateFloatAsState(target.toFloat(), IslandMotion.float(), label = "statusBarReplicaInset")
+    val direction = if (left) 1 else -1
     Row(
         modifier
-            .offset { IntOffset(0, state.topPx) }
+            .offset { IntOffset(inset.roundToInt() * direction, state.topPx) }
             .height(height)
             .graphicsLayer {
                 val progress = away().coerceIn(0f, 1f)
-                translationX = size.width * progress * if (left) -1f else 1f
+                translationX = -(size.width + inset) * progress * direction
                 alpha = 1f - progress
             }
-            .onSizeChanged { onSideMeasured(left, it.width) }
-            .padding(start = if (left) padding else 0.dp, end = if (left) 0.dp else padding),
+            .onSizeChanged {
+                width = it.width
+                onSideMeasured(left, it.width + state.sidePaddingPx)
+            },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

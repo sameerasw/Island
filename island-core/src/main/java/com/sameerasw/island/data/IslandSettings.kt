@@ -277,6 +277,7 @@ class IslandSettings(
         const val KEY_ISLAND_STATUSBAR_REPLICATE = "island_statusbar_replicate"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE = "island_statusbar_replicate_time_side"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_THEME = "island_statusbar_replicate_theme"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS = "island_statusbar_replicate_push_ends"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
@@ -1531,6 +1532,9 @@ class IslandSettings(
     fun getIslandStatusBarReplicateTheme(): String =
         getString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, null) ?: ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM
     fun setIslandStatusBarReplicateTheme(theme: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, theme)
+
+    fun isIslandStatusBarReplicatePushEndsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, false)
+    fun setIslandStatusBarReplicatePushEndsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, enabled)
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 
