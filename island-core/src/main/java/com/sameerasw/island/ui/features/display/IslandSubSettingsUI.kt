@@ -83,6 +83,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 const val ISLAND_PLACEMENT_FEATURE_ID = "Island placement"
+const val ISLAND_STATUSBAR_FEATURE_ID = "Island statusbar"
 const val ISLAND_SECONDARY_BUBBLES_FEATURE_ID = "Island secondary bubbles"
 const val ISLAND_NOTCH_FEATURE_ID = "Island notch"
 const val ISLAND_VISUALS_FEATURE_ID = "Island visuals"
@@ -94,6 +95,7 @@ const val ISLAND_MEDIA_FEATURE_ID = "Island media"
 const val ISLAND_BRIEF_FEATURE_ID = "Island brief"
 
 val ISLAND_SUB_PAGE_IDS = setOf(
+    ISLAND_STATUSBAR_FEATURE_ID,
     ISLAND_PLACEMENT_FEATURE_ID,
     ISLAND_SECONDARY_BUBBLES_FEATURE_ID,
     ISLAND_NOTCH_FEATURE_ID,
@@ -105,6 +107,9 @@ val ISLAND_SUB_PAGE_IDS = setOf(
     ISLAND_MEDIA_FEATURE_ID,
     ISLAND_BRIEF_FEATURE_ID,
 )
+
+internal val ISLAND_STATUSBAR_PAGE =
+    Triple(ISLAND_STATUSBAR_FEATURE_ID, R.string.island_section_custom_statusbar, R.drawable.rounded_signal_cellular_alt_24)
 
 internal val ISLAND_SUB_PAGES = listOf(
     Triple(ISLAND_PLACEMENT_FEATURE_ID, R.string.island_section_placement, R.drawable.rounded_center_focus_strong_24),
@@ -615,12 +620,26 @@ fun IslandPlacementSettingsUI(
                     )
                 }
             }
-            RoundedCardContainer(
-                spacing = 2.dp,
-                cornerRadius = 24.dp,
-            ) {
-                ReplicateStatusBarSettings(viewModel)
-            }
+        }
+    }
+}
+
+@Composable
+fun IslandStatusBarSettingsUI(
+    viewModel: IslandViewModel,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RoundedCardContainer(
+            spacing = 2.dp,
+            cornerRadius = 24.dp,
+        ) {
+            ReplicateStatusBarSettings(viewModel)
         }
     }
 }

@@ -10,6 +10,7 @@ import com.sameerasw.island.ui.features.display.ISLAND_NOTCH_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_SECONDARY_BUBBLES_FEATURE_ID
+import com.sameerasw.island.ui.features.display.ISLAND_STATUSBAR_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_VISUALS_FEATURE_ID
 
 // Shared links use these names, so they can't change
@@ -20,6 +21,7 @@ enum class LinkPlace(val slug: String, val tab: IslandTab, val route: IslandRout
     MEDIA("media", IslandTab.PLUGINS, IslandRoute.Page(ISLAND_MEDIA_FEATURE_ID)),
     PAGES("pages", IslandTab.BEHAVIOR),
     PLACEMENT("placement", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_PLACEMENT_FEATURE_ID)),
+    STATUSBAR("statusbar", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_STATUSBAR_FEATURE_ID)),
     SECONDARY_BUBBLES("secondary_bubbles", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_SECONDARY_BUBBLES_FEATURE_ID)),
     NOTCH("notch", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_NOTCH_FEATURE_ID)),
     VISUALS("visuals", IslandTab.BEHAVIOR, IslandRoute.Page(ISLAND_VISUALS_FEATURE_ID)),
@@ -66,7 +68,17 @@ object IslandLinks {
     private val movedFromPlacement =
         listOf("secondary_bubble", "secondary_bubble_side", "secondary_bubbles_count", "move_live_activities", "live_order")
             .associateWith { LinkPlace.SECONDARY_BUBBLES.slug } +
-            listOf("bond_edge", "bond_scale", "always_bond", "bond_keep_gap").associateWith { LinkPlace.NOTCH.slug }
+            listOf("bond_edge", "bond_scale", "always_bond", "bond_keep_gap").associateWith { LinkPlace.NOTCH.slug } +
+            listOf(
+                "statusbar_replicate",
+                "statusbar_replicate_time_side",
+                "statusbar_replicate_theme",
+                "statusbar_replicate_items",
+                "statusbar_replicate_overflow",
+                "statusbar_replicate_switch_sides",
+                "statusbar_replicate_system_notifications",
+                "statusbar_replicate_push_ends",
+            ).associateWith { LinkPlace.STATUSBAR.slug }
 
     fun segmentOf(key: String): String = key.replace(unsafe, "-").take(MAX_SEGMENT)
 
