@@ -629,6 +629,11 @@ fun IslandStatusBarSettingsUI(
     viewModel: IslandViewModel,
     modifier: Modifier = Modifier,
 ) {
+    val view = LocalView.current
+    var showItems by remember { mutableStateOf(false) }
+    if (showItems) StatusBarItemsBottomSheet(viewModel) { showItems = false }
+    val notifications = IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in viewModel.islandStatusBarReplicateItems.value
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -639,187 +644,184 @@ fun IslandStatusBarSettingsUI(
             spacing = 2.dp,
             cornerRadius = 24.dp,
         ) {
-            ReplicateStatusBarSettings(viewModel)
-        }
-    }
-}
-
-@Composable
-private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
-    val view = LocalView.current
-    IconToggleItem(
-        iconRes = R.drawable.rounded_signal_cellular_alt_24,
-        title = stringResource(R.string.island_replicate_statusbar_title),
-        description = stringResource(R.string.island_replicate_statusbar_description),
-        modifier = Modifier.link("statusbar_replicate"),
-        isChecked = viewModel.isIslandStatusBarReplicate.value,
-        onCheckedChange = { checked ->
-            HapticUtil.performVirtualKeyHaptic(view)
-            viewModel.setIslandStatusBarReplicate(checked)
-        },
-    )
-
-    AnimatedVisibility(
-        visible = viewModel.isIslandStatusBarReplicate.value,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            var showItems by remember { mutableStateOf(false) }
-            if (showItems) StatusBarItemsBottomSheet(viewModel) { showItems = false }
             IconToggleItem(
-                iconRes = R.drawable.rounded_widgets_24,
-                title = stringResource(R.string.island_replicate_items_title),
-                modifier = Modifier.link("statusbar_replicate_items", LinkOpener.CLICK),
-                showToggle = false,
-                onClick = {
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    showItems = true
-                },
-            )
-            AnimatedVisibility(
-                visible = IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in viewModel.islandStatusBarReplicateItems.value,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    val number = stringResource(R.string.island_notif_hub_overflow_number)
-                    val dot = stringResource(R.string.island_notif_hub_overflow_dot)
-                    val none = stringResource(R.string.island_notif_hub_overflow_none)
-                    InlineChoice(
-                        title = R.string.island_notif_hub_overflow_title,
-                        link = "statusbar_replicate_overflow",
-                        items = listOf(
-                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER,
-                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT,
-                            IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE,
-                        ),
-                        selected = viewModel.islandStatusBarReplicateOverflow.value,
-                        label = {
-                            when (it) {
-                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> dot
-                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> none
-                                else -> number
-                            }
-                        },
-                        onSelected = viewModel::setIslandStatusBarReplicateOverflow,
-                    )
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_widgets_24,
-                        title = stringResource(R.string.island_replicate_group_apps_title),
-                        modifier = Modifier.link("statusbar_replicate_group_apps"),
-                        isChecked = viewModel.isIslandStatusBarGroupApps.value,
-                        onCheckedChange = { checked ->
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandStatusBarGroupApps(checked)
-                        },
-                    )
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_person_24,
-                        title = stringResource(R.string.island_replicate_chat_icons_title),
-                        modifier = Modifier.link("statusbar_replicate_chat_icons"),
-                        isChecked = viewModel.isIslandStatusBarChatIcons.value,
-                        onCheckedChange = { checked ->
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandStatusBarChatIcons(checked)
-                        },
-                    )
-                    ConfigSliderItem(
-                        title = stringResource(R.string.island_replicate_max_icons_title),
-                        modifier = Modifier.link("statusbar_replicate_max_icons"),
-                        value = viewModel.islandStatusBarReplicateMaxIcons.intValue.toFloat(),
-                        onValueChange = {
-                            HapticUtil.performUIHaptic(view)
-                            viewModel.setIslandStatusBarReplicateMaxIcons(it.roundToInt())
-                        },
-                        valueRange = 2f..10f,
-                        increment = 1f,
-                        iconRes = R.drawable.rounded_notifications_unread_24,
-                        valueFormatter = { "${it.roundToInt()}" },
-                    )
-                    ConfigSliderItem(
-                        title = stringResource(R.string.island_replicate_icon_size_title),
-                        modifier = Modifier.link("statusbar_replicate_icon_size"),
-                        value = viewModel.islandStatusBarReplicateIconSize.floatValue,
-                        onValueChange = {
-                            HapticUtil.performUIHaptic(view)
-                            viewModel.setIslandStatusBarReplicateIconSize(it.roundToInt().toFloat())
-                        },
-                        valueRange = 10f..20f,
-                        increment = 1f,
-                        iconRes = R.drawable.rounded_format_size_24,
-                        valueFormatter = { "${it.roundToInt()} dp" },
-                    )
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_swipe_right_alt_24,
-                        title = stringResource(R.string.island_replicate_switch_sides_title),
-                        modifier = Modifier.link("statusbar_replicate_switch_sides"),
-                        isChecked = viewModel.isIslandStatusBarSwitchSides.value,
-                        onCheckedChange = { checked ->
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandStatusBarSwitchSides(checked)
-                        },
-                    )
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_notifications_unread_24,
-                    title = stringResource(R.string.island_replicate_system_notifications_title),
-                    description = stringResource(R.string.island_replicate_system_notifications_description),
-                    modifier = Modifier.link("statusbar_replicate_system_notifications"),
-                    isChecked = viewModel.isIslandStatusBarSystemNotifications.value,
-                    onCheckedChange = { checked ->
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        viewModel.setIslandStatusBarSystemNotifications(checked)
-                    },
-                )
-                }
-            }
-
-            val left = stringResource(R.string.island_camera_position_left)
-            val right = stringResource(R.string.island_camera_position_right)
-            InlineChoice(
-                title = R.string.island_replicate_time_placement_title,
-                link = "statusbar_replicate_time_side",
-                items = listOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT, IslandSettings.ISLAND_CAMERA_POSITION_RIGHT),
-                selected = viewModel.islandStatusBarReplicateTimeSide.value,
-                label = { if (it == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT) right else left },
-                onSelected = viewModel::setIslandStatusBarReplicateTimeSide,
-            )
-
-            val dynamic = stringResource(R.string.island_icon_color_dynamic)
-            val system = stringResource(R.string.island_time_format_system)
-            val light = stringResource(R.string.duo_outline_color_light)
-            val dark = stringResource(R.string.duo_outline_color_dark)
-            InlineChoice(
-                title = R.string.island_replicate_theme_title,
-                link = "statusbar_replicate_theme",
-                items = listOf(
-                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC,
-                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM,
-                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT,
-                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK,
-                ),
-                selected = viewModel.islandStatusBarReplicateTheme.value,
-                label = {
-                    when (it) {
-                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC -> dynamic
-                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT -> light
-                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK -> dark
-                        else -> system
-                    }
-                },
-                onSelected = viewModel::setIslandStatusBarReplicateTheme,
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_arrows_outward_24,
-                title = stringResource(R.string.island_replicate_push_ends_title),
-                modifier = Modifier.link("statusbar_replicate_push_ends"),
-                isChecked = viewModel.isIslandStatusBarReplicatePushEnds.value,
+                iconRes = R.drawable.rounded_signal_cellular_alt_24,
+                title = stringResource(R.string.island_replicate_statusbar_title),
+                description = stringResource(R.string.island_replicate_statusbar_description),
+                modifier = Modifier.link("statusbar_replicate"),
+                isChecked = viewModel.isIslandStatusBarReplicate.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandStatusBarReplicatePushEnds(checked)
+                    viewModel.setIslandStatusBarReplicate(checked)
                 },
             )
+        }
+
+        AnimatedVisibility(
+            visible = viewModel.isIslandStatusBarReplicate.value,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                IslandSettingsSection(R.string.island_section_statusbar_layout) {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_widgets_24,
+                        title = stringResource(R.string.island_replicate_items_title),
+                        modifier = Modifier.link("statusbar_replicate_items", LinkOpener.CLICK),
+                        showToggle = false,
+                        onClick = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            showItems = true
+                        },
+                    )
+
+                    val left = stringResource(R.string.island_camera_position_left)
+                    val right = stringResource(R.string.island_camera_position_right)
+                    InlineChoice(
+                        title = R.string.island_replicate_time_placement_title,
+                        link = "statusbar_replicate_time_side",
+                        items = listOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT, IslandSettings.ISLAND_CAMERA_POSITION_RIGHT),
+                        selected = viewModel.islandStatusBarReplicateTimeSide.value,
+                        label = { if (it == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT) right else left },
+                        onSelected = viewModel::setIslandStatusBarReplicateTimeSide,
+                    )
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_arrows_outward_24,
+                        title = stringResource(R.string.island_replicate_push_ends_title),
+                        modifier = Modifier.link("statusbar_replicate_push_ends"),
+                        isChecked = viewModel.isIslandStatusBarReplicatePushEnds.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandStatusBarReplicatePushEnds(checked)
+                        },
+                    )
+                    if (notifications) {
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_swipe_right_alt_24,
+                            title = stringResource(R.string.island_replicate_switch_sides_title),
+                            modifier = Modifier.link("statusbar_replicate_switch_sides"),
+                            isChecked = viewModel.isIslandStatusBarSwitchSides.value,
+                            onCheckedChange = { checked ->
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandStatusBarSwitchSides(checked)
+                            },
+                        )
+                    }
+                }
+
+                IslandSettingsSection(R.string.status_glance_section_appearance) {
+                    val dynamic = stringResource(R.string.island_icon_color_dynamic)
+                    val system = stringResource(R.string.island_time_format_system)
+                    val light = stringResource(R.string.duo_outline_color_light)
+                    val dark = stringResource(R.string.duo_outline_color_dark)
+                    InlineChoice(
+                        title = R.string.island_replicate_theme_title,
+                        link = "statusbar_replicate_theme",
+                        items = listOf(
+                            IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC,
+                            IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM,
+                            IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT,
+                            IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK,
+                        ),
+                        selected = viewModel.islandStatusBarReplicateTheme.value,
+                        label = {
+                            when (it) {
+                                IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC -> dynamic
+                                IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT -> light
+                                IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK -> dark
+                                else -> system
+                            }
+                        },
+                        onSelected = viewModel::setIslandStatusBarReplicateTheme,
+                    )
+                }
+
+                if (notifications) {
+                    IslandSettingsSection(R.string.island_section_notifications) {
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_notifications_unread_24,
+                            title = stringResource(R.string.island_replicate_system_notifications_title),
+                            description = stringResource(R.string.island_replicate_system_notifications_description),
+                            modifier = Modifier.link("statusbar_replicate_system_notifications"),
+                            isChecked = viewModel.isIslandStatusBarSystemNotifications.value,
+                            onCheckedChange = { checked ->
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandStatusBarSystemNotifications(checked)
+                            },
+                        )
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_widgets_24,
+                            title = stringResource(R.string.island_replicate_group_apps_title),
+                            modifier = Modifier.link("statusbar_replicate_group_apps"),
+                            isChecked = viewModel.isIslandStatusBarGroupApps.value,
+                            onCheckedChange = { checked ->
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandStatusBarGroupApps(checked)
+                            },
+                        )
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_person_24,
+                            title = stringResource(R.string.island_replicate_chat_icons_title),
+                            modifier = Modifier.link("statusbar_replicate_chat_icons"),
+                            isChecked = viewModel.isIslandStatusBarChatIcons.value,
+                            onCheckedChange = { checked ->
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandStatusBarChatIcons(checked)
+                            },
+                        )
+                    }
+
+                    IslandSettingsSection(R.string.island_section_notification_icons) {
+                        val number = stringResource(R.string.island_notif_hub_overflow_number)
+                        val dot = stringResource(R.string.island_notif_hub_overflow_dot)
+                        val none = stringResource(R.string.island_notif_hub_overflow_none)
+                        ConfigSliderItem(
+                            title = stringResource(R.string.island_replicate_max_icons_title),
+                            modifier = Modifier.link("statusbar_replicate_max_icons"),
+                            value = viewModel.islandStatusBarReplicateMaxIcons.intValue.toFloat(),
+                            onValueChange = {
+                                HapticUtil.performUIHaptic(view)
+                                viewModel.setIslandStatusBarReplicateMaxIcons(it.roundToInt())
+                            },
+                            valueRange = 2f..10f,
+                            increment = 1f,
+                            iconRes = R.drawable.rounded_notifications_unread_24,
+                            valueFormatter = { "${it.roundToInt()}" },
+                        )
+                        ConfigSliderItem(
+                            title = stringResource(R.string.island_replicate_icon_size_title),
+                            modifier = Modifier.link("statusbar_replicate_icon_size"),
+                            value = viewModel.islandStatusBarReplicateIconSize.floatValue,
+                            onValueChange = {
+                                HapticUtil.performUIHaptic(view)
+                                viewModel.setIslandStatusBarReplicateIconSize(it.roundToInt().toFloat())
+                            },
+                            valueRange = 10f..20f,
+                            increment = 1f,
+                            iconRes = R.drawable.rounded_format_size_24,
+                            valueFormatter = { "${it.roundToInt()} dp" },
+                        )
+                        InlineChoice(
+                            title = R.string.island_notif_hub_overflow_title,
+                            link = "statusbar_replicate_overflow",
+                            items = listOf(
+                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER,
+                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT,
+                                IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE,
+                            ),
+                            selected = viewModel.islandStatusBarReplicateOverflow.value,
+                            label = {
+                                when (it) {
+                                    IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> dot
+                                    IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> none
+                                    else -> number
+                                }
+                            },
+                            onSelected = viewModel::setIslandStatusBarReplicateOverflow,
+                        )
+                    }
+                }
+            }
         }
     }
 }

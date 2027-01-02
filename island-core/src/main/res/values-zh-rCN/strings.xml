@@ -71,6 +71,8 @@
     <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
     <string name="island_replicate_time_placement_title">Time placement</string>
     <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_section_statusbar_layout">Layout</string>
+    <string name="island_section_notification_icons">Notification icons</string>
     <string name="island_replicate_group_apps_title">Group apps</string>
     <string name="island_replicate_chat_icons_title">Priority chat icons</string>
     <string name="island_replicate_max_icons_title">Max notification icons</string>
