@@ -685,6 +685,16 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                         },
                         onSelected = viewModel::setIslandStatusBarReplicateOverflow,
                     )
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_swipe_right_alt_24,
+                        title = stringResource(R.string.island_replicate_switch_sides_title),
+                        modifier = Modifier.link("statusbar_replicate_switch_sides"),
+                        isChecked = viewModel.isIslandStatusBarSwitchSides.value,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandStatusBarSwitchSides(checked)
+                        },
+                    )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_unread_24,
                     title = stringResource(R.string.island_replicate_system_notifications_title),

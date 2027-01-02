@@ -289,6 +289,7 @@ class IslandSettings(
         const val ISLAND_STATUSBAR_OVERFLOW_NUMBER = "number"
         const val ISLAND_STATUSBAR_OVERFLOW_DOT = "dot"
         const val ISLAND_STATUSBAR_OVERFLOW_NONE = "none"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES = "island_statusbar_replicate_switch_sides"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
@@ -1568,6 +1569,9 @@ class IslandSettings(
     fun getIslandStatusBarReplicateOverflow(): String =
         getString(KEY_ISLAND_STATUSBAR_REPLICATE_OVERFLOW, null) ?: ISLAND_STATUSBAR_OVERFLOW_NUMBER
     fun setIslandStatusBarReplicateOverflow(value: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_OVERFLOW, value)
+
+    fun isIslandStatusBarSwitchSidesEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES, false)
+    fun setIslandStatusBarSwitchSidesEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES, enabled)
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 

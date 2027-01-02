@@ -364,3 +364,4 @@ island_notif_bubble
 island_statusbar_replicate_items
 island_statusbar_replicate_system_notifications
 island_statusbar_replicate_overflow
+island_statusbar_replicate_switch_sides

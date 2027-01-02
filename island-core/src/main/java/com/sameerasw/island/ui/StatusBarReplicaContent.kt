@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui
 
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.shrinkHorizontally
@@ -135,13 +136,35 @@ private fun Side(
     val clock = left != state.timeOnRight
     val icons by StatusBarNotificationIcons.icons.collectAsState()
     val notifications = if (IslandSettings.ISLAND_STATUSBAR_ITEM_NOTIFICATIONS in state.items) icons else emptyList()
-    val freeRoom = if (state.pushToEnds || !state.islandShown) room else minOf(leftRoom, rightRoom)
-    val plan = if (clock || notifications.isEmpty()) {
+    val centred = !state.pushToEnds && state.islandShown
+    val freeRoom = if (centred) minOf(leftRoom, rightRoom) else room
+    val systemRoom = if (centred || !clock) freeRoom else if (left) rightRoom else leftRoom
+    val plan = if (notifications.isEmpty()) {
         null
     } else {
-        with(density) { planStatusIcons(state, notifications.size, (freeRoom - padding - clearance).toDp().value) }
+        with(density) { planStatusIcons(state, notifications.size, (systemRoom - padding - clearance).toDp().value) }
     }
-    val reserveCap = plan?.let { with(density) { it.reservedDp.dp.roundToPx() } } ?: Int.MAX_VALUE
+    val measurer = rememberTextMeasurer()
+    val clockStyle = IslandTextStyles.compact
+    val clockShown = IslandSettings.ISLAND_STATUSBAR_ITEM_TIME in state.items
+    val clockWidth = remember(state.time, clockShown, clockStyle, density) {
+        if (clockShown) measurer.measure(state.time, clockStyle, maxLines = 1, softWrap = false).size.width else 0
+    }
+    var movedBattery = false
+    var movedNetwork = false
+    if (clock && state.switchSides && plan != null) {
+        var free = with(density) { (freeRoom - padding - clearance - clockWidth).toDp().value } - SPACING_DP
+        val battery = batterySlot(state)
+        movedBattery = !plan.battery && battery > 0f && battery <= free
+        if (movedBattery) free -= battery
+        val network = networkSlot(state)
+        movedNetwork = !plan.network && network > 0f && network <= free && (plan.battery || movedBattery || battery == 0f)
+    }
+    val reserveCap = when {
+        clock -> clockWidth + with(density) { SPACING_DP.dp.roundToPx() }
+        plan != null -> with(density) { plan.reservedDp.dp.roundToPx() }
+        else -> Int.MAX_VALUE
+    }
     Row(
         modifier
             .offset { IntOffset(inset.roundToInt() * direction, state.topPx) }
@@ -158,9 +181,12 @@ private fun Side(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (clock) {
-            if (IslandSettings.ISLAND_STATUSBAR_ITEM_TIME in state.items) {
+            val tint = blended(state.iconColor, color)
+            if (!left) SystemItems(state, tint, movedNetwork, movedBattery)
+            if (clockShown) {
                 Box(Modifier.padding(horizontal = (SPACING_DP / 2).dp)) { Clock(state) }
             }
+            if (left) SystemItems(state, tint, movedNetwork, movedBattery)
         } else {
             StatusIcons(
                 state,
@@ -178,14 +204,9 @@ private fun Side(
 private class StatusIconsPlan(val network: Boolean, val battery: Boolean, val shown: Int, val reservedDp: Float)
 
 private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableDp: Float): StatusIconsPlan {
-    val scale = state.fontScale
-    fun slot(width: Float) = width * scale + SPACING_DP
-    val network = (if (state.cellLevel != null) slot(SIGNAL_DP) else 0f) + (if (state.wifiLevel != null) slot(WIFI_DP) else 0f)
-    val batteryWidth = when {
-        IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY !in state.items || state.battery == null -> 0f
-        state.batteryGlyph -> slot(GLYPH_DP)
-        else -> slot(if (state.batteryLevelShown) RING_LEVEL_DP else RING_DP)
-    }
+    fun slot(width: Float) = slotDp(state, width)
+    val network = networkSlot(state)
+    val batteryWidth = batterySlot(state)
     val icon = slot(NOTIFICATION_DP)
     val more = when (state.overflow) {
         IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> slot(OVERFLOW_DOT_DP)
@@ -200,6 +221,36 @@ private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableD
         batteryWidth + all * icon + tail <= availableDp -> StatusIconsPlan(false, true, all, reserved)
         all * icon + tail <= availableDp -> StatusIconsPlan(false, false, all, reserved)
         else -> StatusIconsPlan(false, false, ((availableDp - more) / icon).toInt().coerceIn(1, all), reserved)
+    }
+}
+
+private fun slotDp(state: StatusBarReplicaState, width: Float) = width * state.fontScale + SPACING_DP
+
+private fun networkSlot(state: StatusBarReplicaState) =
+    (if (state.cellLevel != null) slotDp(state, SIGNAL_DP) else 0f) + (if (state.wifiLevel != null) slotDp(state, WIFI_DP) else 0f)
+
+private fun batterySlot(state: StatusBarReplicaState) = when {
+    IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY !in state.items || state.battery == null -> 0f
+    state.batteryGlyph -> slotDp(state, GLYPH_DP)
+    else -> slotDp(state, if (state.batteryLevelShown) RING_LEVEL_DP else RING_DP)
+}
+
+@Composable
+private fun SystemItems(state: StatusBarReplicaState, tint: Color, network: Boolean, battery: Boolean) {
+    val mobile by IslandSignalState.mobile.collectAsState()
+    val dim = tint.copy(alpha = DIM_ALPHA)
+    val cellLevel = state.cellLevel?.takeIf { mobile.allowed }
+    val wifiLevel = state.wifiLevel
+    var lastCellLevel by remember { mutableIntStateOf(0) }
+    var lastWifiLevel by remember { mutableIntStateOf(0) }
+    if (cellLevel != null) lastCellLevel = cellLevel
+    if (wifiLevel != null) lastWifiLevel = wifiLevel
+    StatusItem(network && cellLevel != null) {
+        Scaled(state) { SignalBars(lastCellLevel, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim) }
+    }
+    StatusItem(network && wifiLevel != null) { Scaled(state) { WifiBars(lastWifiLevel, tint, dim = dim) } }
+    StatusItem(battery && state.battery != null && IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY in state.items) {
+        BatteryStatusIcon(state, tint)
     }
 }
 
@@ -229,27 +280,11 @@ private fun StatusIcons(
     overflow: Int,
 ) {
     val tint = blended(state.iconColor, content)
-    val dim = tint.copy(alpha = DIM_ALPHA)
-    val mobile by IslandSignalState.mobile.collectAsState()
-    val cellLevel = state.cellLevel?.takeIf { mobile.allowed }
-    val wifiLevel = state.wifiLevel
-    var lastCellLevel by remember { mutableIntStateOf(0) }
-    var lastWifiLevel by remember { mutableIntStateOf(0) }
     var lastOverflow by remember { mutableIntStateOf(0) }
-    if (cellLevel != null) lastCellLevel = cellLevel
-    if (wifiLevel != null) lastWifiLevel = wifiLevel
     if (overflow > 0) lastOverflow = overflow
     val entries = rememberIconEntries(notifications)
 
-    val system: @Composable () -> Unit = {
-        StatusItem(network && cellLevel != null) {
-            Scaled(state) { SignalBars(lastCellLevel, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim) }
-        }
-        StatusItem(network && wifiLevel != null) { Scaled(state) { WifiBars(lastWifiLevel, tint, dim = dim) } }
-        StatusItem(battery && state.battery != null && IslandSettings.ISLAND_STATUSBAR_ITEM_BATTERY in state.items) {
-            BatteryStatusIcon(state, tint)
-        }
-    }
+    val system: @Composable () -> Unit = { SystemItems(state, tint, network, battery) }
     val more: @Composable () -> Unit = {
         StatusItem(overflow > 0 && notifications.isNotEmpty() && state.overflow != IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE) {
             Scaled(state) {

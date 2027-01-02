@@ -97,6 +97,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandStatusBarReplicate = mutableStateOf(false)
     val islandStatusBarReplicateItems = mutableStateOf(emptySet<String>())
     val isIslandStatusBarSystemNotifications = mutableStateOf(false)
+    val isIslandStatusBarSwitchSides = mutableStateOf(false)
     val islandStatusBarReplicateOverflow = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
     val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
@@ -327,6 +328,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
         islandStatusBarReplicateItems.value = settings.getIslandStatusBarReplicateItems()
         isIslandStatusBarSystemNotifications.value = settings.isIslandStatusBarSystemNotificationsEnabled()
+        isIslandStatusBarSwitchSides.value = settings.isIslandStatusBarSwitchSidesEnabled()
         islandStatusBarReplicateOverflow.value = settings.getIslandStatusBarReplicateOverflow()
         isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
         islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
@@ -1008,6 +1010,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarReplicateOverflow(value: String) {
         islandStatusBarReplicateOverflow.value = value
         settings.setIslandStatusBarReplicateOverflow(value)
+    }
+
+    fun setIslandStatusBarSwitchSides(enabled: Boolean) {
+        isIslandStatusBarSwitchSides.value = enabled
+        settings.setIslandStatusBarSwitchSidesEnabled(enabled)
     }
 
     fun setIslandStatusBarSystemNotifications(enabled: Boolean) {

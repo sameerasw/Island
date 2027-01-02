@@ -89,6 +89,7 @@
     <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
     <string name="island_replicate_time_placement_title">Time placement</string>
     <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_switch_sides_title">Switch sides when overflow</string>
     <string name="island_replicate_items_title">Statusbar items</string>
     <string name="island_replicate_system_notifications_title">Let system handle notifications</string>
     <string name="island_replicate_system_notifications_description">Only show icons</string>
