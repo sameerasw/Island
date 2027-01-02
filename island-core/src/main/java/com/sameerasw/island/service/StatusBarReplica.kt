@@ -109,7 +109,7 @@ internal class StatusBarReplica(
             }
             if (!SharedOverlayWindow.attach(context, wm, SharedOverlayWindow.Layer.StatusBar, created, rect)) return
             view = created
-            contrast = DuoContrast(created, ::backdropArea) { state.backdropLight = it }
+            contrast = DuoContrast(created, ::backdropArea) { light -> if (light != null) state.backdropLight = light }
             start()
         } else {
             SharedOverlayWindow.setRect(SharedOverlayWindow.Layer.StatusBar, rect)

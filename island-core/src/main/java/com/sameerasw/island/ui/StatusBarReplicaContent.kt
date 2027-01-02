@@ -15,10 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -35,6 +39,7 @@ import com.sameerasw.island.ui.components.BatteryRing
 import com.sameerasw.island.ui.components.LocalIslandChipInk
 
 private const val DIM_ALPHA = 0.3f
+private const val COLOR_FADE_MS = 450
 
 @Composable
 internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasured: (left: Boolean, width: Int) -> Unit) {
@@ -46,7 +51,7 @@ internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasure
             state.backdropLight?.let { if (it) Color.Black else Color.White } ?: systemTint
         else -> systemTint
     }
-    val content by animateColorAsState(target, label = "statusBarReplicaColor")
+    val content by animateColorAsState(target, motionTween(COLOR_FADE_MS), label = "statusBarReplicaColor")
     val away by animateFloatAsState(
         if (state.hidden || state.collapsed) 1f else 0f,
         IslandMotion.float(),
@@ -104,7 +109,7 @@ private fun Clock(state: StatusBarReplicaState) {
 
 @Composable
 private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
-    val tint = state.iconColor ?: content
+    val tint = blended(state.iconColor, content)
     val dim = tint.copy(alpha = DIM_ALPHA)
     val mobile by IslandSignalState.mobile.collectAsState()
     state.cellLevel?.takeIf { mobile.allowed }?.let {
@@ -112,13 +117,26 @@ private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
     }
     state.wifiLevel?.let { WifiBars(it, tint, dim = dim) }
     val battery = state.battery ?: return
-    val color = state.batteryColor ?: tint
+    val color = blended(state.batteryColor, tint)
     val charging = battery.charging && state.batteryStatusIcon
     val powerSave = battery.powerSave && state.batteryStatusIcon
     val limited = battery.limited && state.batteryStatusIcon
     if (state.batteryGlyph) {
-        BatteryGlyph(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited)
+        BatteryGlyph(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
     } else {
-        BatteryRing(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited)
+        BatteryRing(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
+    }
+}
+
+@Composable
+private fun blended(custom: Color?, base: Color): Color {
+    var last by remember { mutableStateOf(custom) }
+    if (custom != null) last = custom
+    val amount by animateFloatAsState(if (custom != null) 1f else 0f, motionTween(COLOR_FADE_MS), label = "statusBarReplicaBlend")
+    val over by animateColorAsState(last ?: base, motionTween(COLOR_FADE_MS), label = "statusBarReplicaCustom")
+    return when {
+        amount <= 0f -> base
+        amount >= 1f && custom != null -> over
+        else -> lerp(base, if (last == null) base else over, amount)
     }
 }

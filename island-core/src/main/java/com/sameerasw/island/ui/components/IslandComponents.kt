@@ -288,6 +288,7 @@ fun BatteryRing(
     charging: Boolean = false,
     powerSave: Boolean = false,
     limited: Boolean = false,
+    animateColor: Boolean = true,
 ) {
     val symbol = when {
         limited -> 3
@@ -296,7 +297,8 @@ fun BatteryRing(
         else -> 0
     }
     val sweep by animateFloatAsState(360f * level.coerceIn(0, 100) / 100f, IslandMotion.float(), label = "batterySweep")
-    val ringColor by animateColorAsState(color, label = "batteryColor")
+    val animatedColor by animateColorAsState(color, label = "batteryColor")
+    val ringColor = if (animateColor) animatedColor else color
     val ringTrack = LocalIslandChipInk.current?.copy(alpha = 0.2f) ?: Color.White.copy(alpha = 0.25f)
     var ringPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
@@ -350,9 +352,11 @@ fun BatteryGlyph(
     charging: Boolean = false,
     powerSave: Boolean = false,
     limited: Boolean = false,
+    animateColor: Boolean = true,
 ) {
     val fraction by animateFloatAsState(level.coerceIn(0, 100) / 100f, IslandMotion.float(), label = "batteryFill")
-    val fillColor by animateColorAsState(color, label = "batteryGlyphColor")
+    val animatedColor by animateColorAsState(color, label = "batteryGlyphColor")
+    val fillColor = if (animateColor) animatedColor else color
     val chipInk = LocalIslandChipInk.current
     val contrast = chipInk ?: Color.White
     val trackColor = chipInk?.copy(alpha = 0.4f) ?: Color.White.copy(alpha = 0.45f)
