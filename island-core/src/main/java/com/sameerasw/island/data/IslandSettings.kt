@@ -436,6 +436,7 @@ class IslandSettings(
         const val KEY_ISLAND_MEDIA_BUBBLE = "island_media_bubble"
         const val KEY_ISLAND_ATTACHMENTS = "island_attachments"
         const val KEY_ISLAND_MEDIA_BUBBLE_FILL_ART = "island_media_bubble_fill_art"
+        const val KEY_ISLAND_MEDIA_WIDE_PILL = "island_media_wide_pill"
         const val KEY_ISLAND_MEDIA_KEEP_EXPANDED = "island_media_keep_expanded"
         const val KEY_ISLAND_MEDIA_PLAYER_STYLE = "island_media_player_style"
         const val KEY_ISLAND_MEDIA_SHOW_LIKE = "island_media_show_like"
@@ -1598,6 +1599,9 @@ class IslandSettings(
     fun isIslandMediaBubbleEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_BUBBLE, false)
 
     fun setIslandMediaBubbleEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MEDIA_BUBBLE, enabled)
+
+    fun isIslandMediaWidePillEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_WIDE_PILL, false)
+    fun setIslandMediaWidePillEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MEDIA_WIDE_PILL, enabled)
 
     fun isIslandMediaBubbleFillArtEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_BUBBLE_FILL_ART, false)
 

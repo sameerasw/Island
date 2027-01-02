@@ -81,6 +81,7 @@
     <string name="island_dismiss_direction_down">Төмен</string>
     <string name="island_media_bubble_title">Көпіршік түрінде көрсету</string>
     <string name="island_media_bubble_fill_art_title">Альбом мұқабасымен толтыру</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">Жайылған күйде қалдыру</string>
     <string name="island_transparency_title">Аралдың мөлдірлігі</string>
     <string name="island_transparency_intensity_title">Мөлдірлік деңгейі</string>

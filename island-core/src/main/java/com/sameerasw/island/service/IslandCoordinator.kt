@@ -1344,8 +1344,8 @@ class IslandCoordinator(
             leftRoom = if (leftRoom == Int.MAX_VALUE) leftRoom else leftRoom - slack,
             rightRoom = if (rightRoom == Int.MAX_VALUE) rightRoom else rightRoom - slack,
             cell = geo.contentSize.toInt(),
-            spacing = geo.contentGap.toInt(),
-            inset = geo.edgeInset.toInt(),
+            spacing = maxOf(geo.contentGap, MIN_CELL_SPACING_DP * density).toInt(),
+            inset = ((geo.compactHeight - geo.contentSize * TYPICAL_CONTENT_FRACTION) / 2f).toInt(),
             bubbleHeight = geo.compactHeight,
             mirrored = geo.anchor == CameraAnchor.Center && settings.isIslandBalanceCompactEnabled(),
         ).measure(before, after, leftHub, rightHub, CompactCellWidths::get)
@@ -1584,6 +1584,8 @@ class IslandCoordinator(
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private const val MIN_CELL_SPACING_DP = 4f
+        private const val TYPICAL_CONTENT_FRACTION = 0.7f
     }
 }
 

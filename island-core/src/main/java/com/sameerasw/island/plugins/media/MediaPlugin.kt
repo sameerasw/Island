@@ -39,6 +39,7 @@ import com.sameerasw.island.sdk.IslandAnchor
 import com.sameerasw.island.service.IslandNotificationListener
 import com.sameerasw.island.state.IslandStillness
 import com.sameerasw.island.ui.BUBBLE_PILL_WIDTH
+import com.sameerasw.island.ui.LocalIslandCellSize
 import com.sameerasw.island.ui.components.EqualizerBars
 import com.sameerasw.island.ui.components.IslandBitmap
 import com.sameerasw.island.ui.components.MediaArtCue
@@ -48,6 +49,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val COMPACT_PILL_FRACTION = 0.92f
 
 class MediaPlugin : BaseIslandPlugin() {
     override val id = ID
@@ -62,6 +65,8 @@ class MediaPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_MEDIA_PLAYER_STYLE,
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE,
         IslandSettings.KEY_ISLAND_MEDIA_BUBBLE_FILL_ART,
+        IslandSettings.KEY_ISLAND_MEDIA_WIDE_PILL,
+        IslandSettings.KEY_ISLAND_SECONDARY_BUBBLE,
         IslandSettings.KEY_ISLAND_PREFER_STILL,
         IslandSettings.KEY_ISLAND_NEVER_STILL,
         IslandSettings.KEY_ISLAND_STILL_HIDE_MEDIA_ICON,
@@ -337,18 +342,7 @@ class MediaPlugin : BaseIslandPlugin() {
                 expandedParticles = true,
                 priority = IslandPriority.MEDIA,
                 placement = CompactPlacement.Dynamic,
-                compact = listOfNotNull(
-                    CompactCell("media.art") { MediaArtCue(t.artwork, mediaAccent(artAccent), 22.dp) },
-                    CompactCell("media.eq") {
-                        val slide by IslandSlideFeedback.state.collectAsState()
-                        val track = slide as? SlideFeedback.Track
-                        if (track != null) {
-                            TrackSkipPill(track.next, track.armed, mediaAccent(artAccent))
-                        } else {
-                            EqualizerBars(isPlaying, mediaAccent(artAccent))
-                        }
-                    }.takeUnless { hideEqualizer },
-                ),
+                compact = compactCells(t, isPlaying, artAccent, hideEqualizer),
                 compactVisible = !revived,
                 line = LineContent(
                     icon = { IslandBitmap(t.artwork, 24.dp, circle = true) },
@@ -366,12 +360,49 @@ class MediaPlugin : BaseIslandPlugin() {
                 expandedQueueOnly = true,
                 queueAccent = t.accent?.let { Color(it) },
                 stack = stack,
-                sideBubble = if (!revived && settings.isIslandMediaBubbleEnabled()) mediaBubble(t, isPlaying, artAccent) else null,
+                sideBubble = if (!revived && settings.isIslandMediaBubbleEnabled() && !showsWidePill()) mediaBubble(t, isPlaying, artAccent) else null,
                 attachmentAnchor = IslandAnchor.MEDIA,
                 attachmentTitle = t.title,
                 attachmentActive = isPlaying,
                 attachmentPositionMs = { active?.let(MediaSessionSource::positionMs) ?: 0L },
             ),
+        )
+    }
+
+    private fun showsWidePill() =
+        !settings.isIslandSecondaryBubbleEnabled() && settings.isIslandMediaWidePillEnabled()
+
+    private fun compactCells(t: Track, playing: Boolean, artAccent: Color?, hideEqualizer: Boolean): List<CompactCell> {
+        if (showsWidePill()) {
+            val fillArt = hideEqualizer || settings.isIslandMediaBubbleFillArtEnabled()
+            val art = t.artwork?.asImageBitmap()
+            val progress = { active?.let(MediaSessionSource::position) ?: 0f }
+            return listOf(
+                CompactCell("media.pill") {
+                    val slide by IslandSlideFeedback.state.collectAsState()
+                    val track = slide as? SlideFeedback.Track
+                    if (track != null) {
+                        TrackSkipPill(track.next, track.armed, mediaAccent(artAccent))
+                    } else {
+                        val height = LocalIslandCellSize.current * COMPACT_PILL_FRACTION
+                        Box(Modifier.size(width = height * BUBBLE_PILL_WIDTH, height = height)) {
+                            MediaBubblePill(art, playing, progress, mediaAccent(artAccent), height, fillArt)
+                        }
+                    }
+                },
+            )
+        }
+        return listOfNotNull(
+            CompactCell("media.art") { MediaArtCue(t.artwork, mediaAccent(artAccent), 22.dp) },
+            CompactCell("media.eq") {
+                val slide by IslandSlideFeedback.state.collectAsState()
+                val track = slide as? SlideFeedback.Track
+                if (track != null) {
+                    TrackSkipPill(track.next, track.armed, mediaAccent(artAccent))
+                } else {
+                    EqualizerBars(playing, mediaAccent(artAccent))
+                }
+            }.takeUnless { hideEqualizer },
         )
     }
 

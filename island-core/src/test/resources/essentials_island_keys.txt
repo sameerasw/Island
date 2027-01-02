@@ -358,3 +358,4 @@ island_notif_bubble_gesture
 island_statusbar_replicate
 island_statusbar_replicate_time_side
 island_statusbar_replicate_theme
+island_media_wide_pill

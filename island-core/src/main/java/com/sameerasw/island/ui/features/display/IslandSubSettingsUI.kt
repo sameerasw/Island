@@ -2089,6 +2089,19 @@ fun IslandMediaSettingsUI(
                     }
                 }
             }
+        } else {
+            RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_bubble_24,
+                    title = stringResource(R.string.island_media_wide_pill_title),
+                    modifier = Modifier.link("media_wide_pill"),
+                    isChecked = viewModel.isIslandMediaWidePill.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandMediaWidePill(checked)
+                    },
+                )
+            }
         }
         RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
             IconToggleItem(

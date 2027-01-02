@@ -154,6 +154,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandMediaUseArtColor = mutableStateOf(true)
     val isIslandMediaBubble = mutableStateOf(false)
     val isIslandMediaBubbleFillArt = mutableStateOf(false)
+    val isIslandMediaWidePill = mutableStateOf(false)
     val isIslandMediaKeepExpanded = mutableStateOf(false)
     val islandMediaPlayerStyle = mutableStateOf("default")
     val islandNotifPeekStyle = mutableStateOf(IslandSettings.ISLAND_NOTIF_PEEK_STYLE_FULL)
@@ -375,6 +376,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandMediaUseArtColor.value = settings.isIslandMediaUseArtColorEnabled()
         isIslandMediaBubble.value = settings.isIslandMediaBubbleEnabled()
         isIslandMediaBubbleFillArt.value = settings.isIslandMediaBubbleFillArtEnabled()
+        isIslandMediaWidePill.value = settings.isIslandMediaWidePillEnabled()
         isIslandMediaKeepExpanded.value = settings.isIslandMediaKeepExpandedEnabled()
         islandMediaPlayerStyle.value = settings.getIslandMediaPlayerStyle()
         islandNotifPeekStyle.value = settings.getIslandNotifPeekStyle()
@@ -1125,6 +1127,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandMediaBubbleFillArt(enabled: Boolean) {
         isIslandMediaBubbleFillArt.value = enabled
         settings.setIslandMediaBubbleFillArtEnabled(enabled)
+    }
+
+    fun setIslandMediaWidePill(enabled: Boolean) {
+        isIslandMediaWidePill.value = enabled
+        settings.setIslandMediaWidePillEnabled(enabled)
     }
 
     fun setIslandMediaKeepExpanded(enabled: Boolean) {

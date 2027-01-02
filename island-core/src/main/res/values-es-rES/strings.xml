@@ -87,6 +87,7 @@
     <string name="island_dismiss_direction_down">Abajo</string>
     <string name="island_media_bubble_title">Mostrar como burbuja</string>
     <string name="island_media_bubble_fill_art_title">Fill album art</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">Mantener expandido</string>
     <string name="island_transparency_title">Transparencia de la isla </string>
     <string name="island_transparency_intensity_title">Intensidad</string>
