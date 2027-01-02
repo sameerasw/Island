@@ -180,6 +180,7 @@
     <string name="duo_action_horizontal_slide_sound_mode">Mode suara</string>
     <string name="island_show_network_title">Jaringan</string>
     <string name="island_sound_mode_keep_icon_title">Tetap tunjukkan ikon</string>
+    <string name="island_sound_mode_only_modes_title">Hanya tampilkan mode</string>
     <string name="island_call_show_mode_title">Cara menampilkan </string>
     <string name="island_call_sticky_title">Jangan ciutkan otomatis</string>
     <string name="island_time_leading_zero_title">Tampilkan awalan 0</string>
@@ -487,4 +488,10 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Island</string>
+    <string name="duo_section_colors">Warna</string>
+    <string name="duo_section_battery_colors">Warna baterai</string>
+    <string name="duo_section_size">Ukuran</string>
+    <string name="duo_section_outline">Garis luar dan bayangan</string>
+    <string name="duo_theme_title">Tema sistem yang diharapkan</string>
 </resources>

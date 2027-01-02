@@ -350,6 +350,7 @@
     <string name="island_show_sound_mode_title">Sound mode</string>
     <string name="island_sound_mode_options_title">Sound mode options</string>
     <string name="island_sound_mode_keep_icon_title">Keep showing the icon</string>
+    <string name="island_sound_mode_only_modes_title">Only show modes</string>
     <string name="island_sound_mode_style_title">Sound mode alert style</string>
     <string name="island_sound_mode_style_minimal">Minimal</string>
     <string name="island_sound_mode_style_compact">Compact</string>
@@ -725,4 +726,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Island</string>
+    <string name="duo_section_colors">Colors</string>
+    <string name="duo_section_battery_colors">Battery colors</string>
+    <string name="duo_section_size">Size</string>
+    <string name="duo_section_outline">Outline and shadow</string>
+    <string name="duo_theme_title">Expected system theme</string>
 </resources>

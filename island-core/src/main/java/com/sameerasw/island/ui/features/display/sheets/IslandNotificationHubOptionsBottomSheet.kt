@@ -8,7 +8,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -36,6 +39,8 @@ fun IslandNotificationHubOptionsBottomSheet(
     val view = LocalView.current
     val context = LocalContext.current
     val themedAppIcons = remember { IslandSettings(context).getBoolean(IslandSettings.KEY_ISLAND_THEMED_APP_ICONS, false) }
+    val settings = remember { IslandSettings(context) }
+    var shadeTheme by remember { mutableStateOf(settings.getIslandShadeTheme()) }
 
     IslandBottomSheet(onDismissRequest = onDismissRequest, scrollState = rememberScrollState()) {
         Column(
@@ -136,6 +141,30 @@ fun IslandNotificationHubOptionsBottomSheet(
                 modifier = Modifier.padding(start = 8.dp),
             )
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+                val shadeAutoLabel = stringResource(R.string.duo_outline_color_auto)
+                val shadeLightLabel = stringResource(R.string.duo_outline_color_light)
+                val shadeDarkLabel = stringResource(R.string.duo_outline_color_dark)
+                SegmentedPicker(
+                    items = listOf(
+                        IslandSettings.ISLAND_SHADE_THEME_AUTO,
+                        IslandSettings.ISLAND_SHADE_THEME_LIGHT,
+                        IslandSettings.ISLAND_SHADE_THEME_DARK,
+                    ),
+                    selectedItem = shadeTheme,
+                    onItemSelected = {
+                        shadeTheme = it
+                        settings.setIslandShadeTheme(it)
+                    },
+                    labelProvider = {
+                        when (it) {
+                            IslandSettings.ISLAND_SHADE_THEME_AUTO -> shadeAutoLabel
+                            IslandSettings.ISLAND_SHADE_THEME_LIGHT -> shadeLightLabel
+                            else -> shadeDarkLabel
+                        }
+                    },
+                    title = R.string.island_shade_theme_title,
+                    modifier = Modifier.fillMaxWidth().link("shade_theme"),
+                )
                 ConfigSliderItem(
                     title = stringResource(R.string.island_notif_dismiss_elasticity),
                     modifier = Modifier.link("notif_dismiss_elasticity"),

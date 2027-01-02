@@ -87,6 +87,10 @@ class IslandSettings(
         const val KEY_DUO_OUTLINE_THICKNESS = "duo_outline_thickness"
         const val KEY_DUO_OUTLINE_OPACITY = "duo_outline_opacity"
         const val KEY_DUO_SHADOW = "duo_shadow"
+        const val KEY_DUO_THEME = "duo_theme"
+        const val DUO_THEME_AUTO = "auto"
+        const val DUO_THEME_LIGHT = "light"
+        const val DUO_THEME_DARK = "dark"
         const val KEY_DUO_OUTLINE_COLOR_MODE = "duo_outline_color_mode"
         const val DUO_OUTLINE_AUTO = 0
         const val DUO_OUTLINE_DARK = 1
@@ -327,6 +331,7 @@ class IslandSettings(
         const val KEY_ISLAND_SIGNAL_SHOW_MODE = "island_signal_show_mode"
         const val KEY_ISLAND_SHOW_SOUND_MODE = "island_show_sound_mode"
         const val KEY_ISLAND_SOUND_MODE_KEEP_ICON = "island_sound_mode_keep_icon"
+        const val KEY_ISLAND_SOUND_MODE_ONLY_MODES = "island_sound_mode_only_modes"
         const val KEY_ISLAND_SOUND_MODE_STYLE = "island_sound_mode_style"
         const val ISLAND_SOUND_MODE_STYLE_MINIMAL = "minimal"
         const val ISLAND_SOUND_MODE_STYLE_COMPACT = "compact"
@@ -800,6 +805,10 @@ class IslandSettings(
     fun isDuoOutlineEnabled(): Boolean = getBoolean(KEY_DUO_OUTLINE_ENABLED, false)
     fun getDuoOutlineThickness(): Float = getFloat(KEY_DUO_OUTLINE_THICKNESS, 1.5f)
     fun setDuoOutlineThickness(value: Float) = putFloat(KEY_DUO_OUTLINE_THICKNESS, value)
+    fun getDuoTheme(): String = getString(KEY_DUO_THEME, null) ?: DUO_THEME_AUTO
+
+    fun setDuoTheme(theme: String) = putString(KEY_DUO_THEME, theme)
+
     fun getDuoOutlineColorMode(): Int = getInt(KEY_DUO_OUTLINE_COLOR_MODE, DUO_OUTLINE_AUTO)
     fun setDuoOutlineColorMode(value: Int) = putInt(KEY_DUO_OUTLINE_COLOR_MODE, value)
     fun getDuoOutlineOpacity(): Float = getFloat(KEY_DUO_OUTLINE_OPACITY, 0.8f)
@@ -1279,6 +1288,7 @@ class IslandSettings(
 
     fun isIslandSoundModeKeepIconEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, true)
     fun setIslandSoundModeKeepIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, enabled)
+    fun isIslandSoundModeOnlyModesEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_ONLY_MODES, false)
 
     fun getIslandSoundModeStyle(): String =
         getString(KEY_ISLAND_SOUND_MODE_STYLE, null)?.takeIf { it == ISLAND_SOUND_MODE_STYLE_MINIMAL } ?: ISLAND_SOUND_MODE_STYLE_COMPACT

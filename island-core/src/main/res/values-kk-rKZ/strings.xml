@@ -361,6 +361,7 @@
     <string name="island_show_sound_mode_title">Дыбыс режимі</string>
     <string name="island_sound_mode_options_title">Дыбыс режимінің опциялары</string>
     <string name="island_sound_mode_keep_icon_title">Белгішені көрсетуді жалғастырыңыз</string>
+    <string name="island_sound_mode_only_modes_title">Тек режимдерді көрсету</string>
     <string name="island_show_alarm_title">Дабыл</string>
     <string name="island_alarm_options_title">Дабыл опциялары</string>
     <string name="island_brief_show_alarm_title">Басталу уақытын көрсетіңіз</string>
@@ -689,4 +690,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Арал</string>
+    <string name="duo_section_colors">Түстер</string>
+    <string name="duo_section_battery_colors">Батарея түстері</string>
+    <string name="duo_section_size">Өлшем</string>
+    <string name="duo_section_outline">Контур мен көлеңке</string>
+    <string name="duo_theme_title">Күтілетін жүйе тақырыбы</string>
 </resources>

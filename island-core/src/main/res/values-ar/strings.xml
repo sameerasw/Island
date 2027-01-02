@@ -357,6 +357,7 @@
     <string name="island_show_sound_mode_title">وضع الصوت</string>
     <string name="island_sound_mode_options_title">خيارات وضع الصوت</string>
     <string name="island_sound_mode_keep_icon_title">الإبقاء على الأيقونة</string>
+    <string name="island_sound_mode_only_modes_title">إظهار الأوضاع فقط</string>
     <string name="island_show_alarm_title">المنبه</string>
     <string name="island_alarm_options_title">خيارات المنبه</string>
     <string name="island_brief_show_alarm_title">إظهار المنبه القادم</string>
@@ -677,4 +678,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">الجزيرة</string>
+    <string name="duo_section_colors">الألوان</string>
+    <string name="duo_section_battery_colors">ألوان البطارية</string>
+    <string name="duo_section_size">الحجم</string>
+    <string name="duo_section_outline">المخطط والظل</string>
+    <string name="duo_theme_title">سمة النظام المتوقعة</string>
 </resources>

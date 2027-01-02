@@ -151,6 +151,7 @@
     <string name="status_glance_calendar_show_all_day_title">すべてのイベントを表示</string>
     <string name="status_glance_calendar_timeframe_title">表示するイベント</string>
     <string name="island_sound_mode_keep_icon_title">アイコンの表示を維持する</string>
+    <string name="island_sound_mode_only_modes_title">モードのみ表示</string>
     <string name="island_alarm_window_title">表示するアラームの範囲</string>
     <string name="island_brief_show_alarm_title">次のアラームを表示</string>
     <string name="island_brief_event_count_title">カレンダーイベント</string>
@@ -561,4 +562,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">アイランド</string>
+    <string name="duo_section_colors">色</string>
+    <string name="duo_section_battery_colors">バッテリーの色</string>
+    <string name="duo_section_size">サイズ</string>
+    <string name="duo_section_outline">アウトラインと影</string>
+    <string name="duo_theme_title">想定するシステムテーマ</string>
 </resources>

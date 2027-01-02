@@ -55,7 +55,6 @@ import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.cards.LocalIconToggleStatus
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.island.ui.features.display.sheets.IslandPrefToggle
 import com.sameerasw.island.ui.features.display.sheets.IslandVisibilityOptions
@@ -77,7 +76,6 @@ fun IslandBriefSettingsUI(
     val settings = remember { IslandSettings(context) }
     var carouselPrefers by remember { mutableStateOf(settings.getIslandBriefCarouselPrefers()) }
     val bridge by SystemBridge.current.status.collectAsState()
-    var shadeTheme by remember { mutableStateOf(settings.getIslandShadeTheme()) }
 
     Column(
         modifier = modifier
@@ -97,30 +95,6 @@ fun IslandBriefSettingsUI(
                 settingKey = IslandSettings.KEY_ISLAND_BRIEF_WIDE_FONT,
                 iconRes = R.drawable.rounded_format_size_24,
                 title = stringResource(R.string.island_brief_wide_font_title),
-            )
-            val shadeAutoLabel = stringResource(R.string.duo_outline_color_auto)
-            val shadeLightLabel = stringResource(R.string.duo_outline_color_light)
-            val shadeDarkLabel = stringResource(R.string.duo_outline_color_dark)
-            SegmentedPicker(
-                items = listOf(
-                    IslandSettings.ISLAND_SHADE_THEME_AUTO,
-                    IslandSettings.ISLAND_SHADE_THEME_LIGHT,
-                    IslandSettings.ISLAND_SHADE_THEME_DARK,
-                ),
-                selectedItem = shadeTheme,
-                onItemSelected = {
-                    shadeTheme = it
-                    settings.setIslandShadeTheme(it)
-                },
-                labelProvider = {
-                    when (it) {
-                        IslandSettings.ISLAND_SHADE_THEME_AUTO -> shadeAutoLabel
-                        IslandSettings.ISLAND_SHADE_THEME_LIGHT -> shadeLightLabel
-                        else -> shadeDarkLabel
-                    }
-                },
-                title = R.string.island_shade_theme_title,
-                modifier = Modifier.fillMaxWidth().link("shade_theme"),
             )
         }
 

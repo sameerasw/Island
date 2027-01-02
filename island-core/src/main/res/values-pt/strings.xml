@@ -117,6 +117,7 @@
     <string name="island_media_keep_when_paused_title">Manter em modo de recuperação quando pausado</string>
     <string name="island_media_show_previous_title">mostrar botão para voltar a música anterior</string>
     <string name="island_sound_mode_keep_icon_title">Continuar mostrando o ícone</string>
+    <string name="island_sound_mode_only_modes_title">Mostrar apenas modos</string>
     <string name="island_preview_stage_title">pré-visualização</string>
     <string name="island_call_show_peek">Espiar</string>
     <string name="island_call_show_expanded">Expandido</string>
@@ -453,4 +454,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Ilha</string>
+    <string name="duo_section_colors">Cores</string>
+    <string name="duo_section_battery_colors">Cores da bateria</string>
+    <string name="duo_section_size">Tamanho</string>
+    <string name="duo_section_outline">Contorno e sombra</string>
+    <string name="duo_theme_title">Tema do sistema esperado</string>
 </resources>

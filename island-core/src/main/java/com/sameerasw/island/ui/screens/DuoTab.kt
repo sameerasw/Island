@@ -48,7 +48,7 @@ import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
+import com.sameerasw.island.ui.core.pickers.ColorSpectrumPicker
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
@@ -192,7 +192,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
 
         val combined = options.flag(IslandSettings.KEY_DUO_ISLAND_COMBINED)
         Reveal(viewModel.isIslandEnabled.value) {
-            RoundedCardContainer {
+            IslandSettingsSection(R.string.duo_section_island) {
                 DuoToggle(options, IslandSettings.KEY_DUO_ISLAND_COMBINED, R.drawable.rounded_link_24, R.string.duo_combine_with_island)
                 Reveal(combined) {
                     val single = stringResource(R.string.duo_island_combine_mode_single)
@@ -217,7 +217,6 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                         R.string.duo_show_when_island_dismissed_title,
                     )
                 }
-                DuoToggle(options, IslandSettings.KEY_DUO_MATCH_ISLAND_COLORS, R.drawable.rounded_colorize_24, R.string.duo_match_island_colors_title)
             }
         }
 
@@ -262,7 +261,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
 
         IslandSettingsSection(R.string.duo_section_position) { PlacementOptions(options) }
 
-        IslandSettingsSection(R.string.duo_section_style) {
+        IslandSettingsSection(R.string.duo_section_size) {
             DuoSlider(
                 options, IslandSettings.KEY_DUO_RING_RADIUS, R.drawable.rounded_circle_24, R.string.duo_ring_radius_title, 0.1f..1.6f, 0.05f,
                 IslandSettings::getDuoRingRadius, IslandSettings::setDuoRingRadius, ::times,
@@ -275,12 +274,23 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                 options, IslandSettings.KEY_DUO_DOT_SIZE, R.drawable.rounded_circles_24, R.string.duo_dot_size_title, 0.5f..8f, 0.5f,
                 IslandSettings::getDuoDotSize, IslandSettings::setDuoDotSize, ::inDp,
             )
+        }
+
+        IslandSettingsSection(R.string.duo_section_colors) {
+            Reveal(viewModel.isIslandEnabled.value) {
+                DuoToggle(options, IslandSettings.KEY_DUO_MATCH_ISLAND_COLORS, R.drawable.rounded_colorize_24, R.string.duo_match_island_colors_title)
+            }
+            ThemePicker(
+                options,
+                enabled = !(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features && options.flag(IslandSettings.KEY_DUO_ADAPTIVE_CONTRAST)),
+            )
             DuoToggle(options, IslandSettings.KEY_DUO_USE_MATERIAL_YOU, R.drawable.rounded_palette_24, R.string.duo_material_you_title, default = true)
             Reveal(!options.flag(IslandSettings.KEY_DUO_USE_MATERIAL_YOU, true)) {
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = options.text(IslandSettings.KEY_DUO_CUSTOM_COLOR) { getDuoCustomColor() },
                     onColorSelected = { options.setText(IslandSettings.KEY_DUO_CUSTOM_COLOR, it) { hex -> setDuoCustomColor(hex) } },
                     modifier = Modifier.link("custom_color"),
+                    liveUpdates = true,
                 )
             }
             if (IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features) {
@@ -289,6 +299,21 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     usesEssentials = true,
                 )
             }
+        }
+
+        Reveal(options.flag(IslandSettings.KEY_DUO_SHOW_BATTERY, true)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TranslatableText(
+                    stringResId = R.string.duo_section_battery_colors,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+                BatteryColorOptions(viewModel, showLevels = true)
+            }
+        }
+
+        IslandSettingsSection(R.string.duo_section_outline) {
             DuoToggle(
                 options, IslandSettings.KEY_DUO_SHADOW, R.drawable.rounded_tonality_24, R.string.duo_shadow_title,
                 onSettingsClick = { sheet = DuoSheet.SHADOW },
@@ -391,7 +416,6 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     R.string.duo_battery_charging_animation_loop_title,
                 )
             }
-            BatteryColorOptions(viewModel, showLevels = true)
         }
         DuoSheet.BATTERY_PERCENTAGE -> OptionsSheet(R.string.duo_battery_percentage_options_title, onDismissRequest = { sheet = null }) {
             RoundedCardContainer {
@@ -495,6 +519,42 @@ private fun ColumnScope.PlacementOptions(options: DuoOptions) {
         options, IslandSettings.KEY_DUO_CAMERA_SIZE, R.drawable.rounded_arrows_outward_24, R.string.duo_camera_size_title, 0.05f..2f, 0.05f,
         IslandSettings::getDuoCameraSize, IslandSettings::setDuoCameraSize, ::times,
     )
+}
+
+@Composable
+private fun ThemePicker(options: DuoOptions, enabled: Boolean) {
+    val auto = stringResource(R.string.duo_outline_color_auto)
+    val light = stringResource(R.string.duo_outline_color_light)
+    val dark = stringResource(R.string.duo_outline_color_dark)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .link("theme")
+            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+            .padding(top = 12.dp),
+    ) {
+        TranslatableText(
+            stringResId = R.string.duo_theme_title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        SegmentedPicker(
+            items = listOf(IslandSettings.DUO_THEME_AUTO, IslandSettings.DUO_THEME_LIGHT, IslandSettings.DUO_THEME_DARK),
+            selectedItem = options.text(IslandSettings.KEY_DUO_THEME) { getDuoTheme() },
+            onItemSelected = { options.setText(IslandSettings.KEY_DUO_THEME, it) { theme -> setDuoTheme(theme) } },
+            labelProvider = {
+                when (it) {
+                    IslandSettings.DUO_THEME_LIGHT -> light
+                    IslandSettings.DUO_THEME_DARK -> dark
+                    else -> auto
+                }
+            },
+            title = R.string.duo_theme_title,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+        )
+    }
 }
 
 @Composable

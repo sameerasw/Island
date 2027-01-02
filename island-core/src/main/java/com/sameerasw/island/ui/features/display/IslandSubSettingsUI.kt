@@ -50,8 +50,8 @@ import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
-import com.sameerasw.island.ui.core.pickers.ISLAND_ICON_PASTEL_COLORS
+import com.sameerasw.island.ui.core.pickers.ColorSpectrumPicker
+import com.sameerasw.island.ui.core.pickers.SpectrumTone
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.AppCategoryPicker
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
@@ -987,14 +987,15 @@ fun IslandVisualsSettingsUI(
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = customColor,
                     onColorSelected = {
                         customColor = it
                         iconSettings.putString(IslandSettings.KEY_ISLAND_ICON_COLOR_CUSTOM, it)
                     },
-                    colors = ISLAND_ICON_PASTEL_COLORS,
                     modifier = Modifier.link("custom_color"),
+                    tone = SpectrumTone.PASTEL,
+                    liveUpdates = true,
                 )
             }
 

@@ -362,4 +362,11 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="island_sound_mode_only_modes_title">Yalnızca modları göster</string>
+    <string name="duo_section_island">Ada</string>
+    <string name="duo_section_colors">Renkler</string>
+    <string name="duo_section_battery_colors">Pil renkleri</string>
+    <string name="duo_section_size">Boyut</string>
+    <string name="duo_section_outline">Dış çizgi ve gölge</string>
+    <string name="duo_theme_title">Beklenen sistem teması</string>
 </resources>

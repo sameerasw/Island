@@ -38,7 +38,7 @@ object IslandSoundState {
 class SoundModePlugin : BaseIslandPlugin() {
     override val id = "sound_mode"
 
-    override val settingKeys = setOf(IslandSettings.KEY_ISLAND_SHOW_SOUND_MODE, IslandSettings.KEY_ISLAND_SOUND_MODE_KEEP_ICON, IslandSettings.KEY_ISLAND_SOUND_MODE_STYLE, IslandSettings.KEY_ISLAND_INLINE_PEEK)
+    override val settingKeys = setOf(IslandSettings.KEY_ISLAND_SHOW_SOUND_MODE, IslandSettings.KEY_ISLAND_SOUND_MODE_KEEP_ICON, IslandSettings.KEY_ISLAND_SOUND_MODE_ONLY_MODES, IslandSettings.KEY_ISLAND_SOUND_MODE_STYLE, IslandSettings.KEY_ISLAND_INLINE_PEEK)
 
     private val audioManager by lazy { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val notificationManager by lazy { context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
@@ -67,7 +67,7 @@ class SoundModePlugin : BaseIslandPlugin() {
             }
             val previous = mode
             mode = audioManager.ringerMode
-            if (mode != previous && !isZenOn()) announce(ringer = true) else render()
+            if (mode != previous && !isZenOn() && !settings.isIslandSoundModeOnlyModesEnabled()) announce(ringer = true) else render()
         }
     }
 
@@ -188,6 +188,10 @@ class SoundModePlugin : BaseIslandPlugin() {
     private fun render() {
         IslandSoundState.current.value = activeStatus()
         if (ctx == null || !settings.isIslandShowSoundModeEnabled()) {
+            publish(null)
+            return
+        }
+        if (!zenActive && settings.isIslandSoundModeOnlyModesEnabled()) {
             publish(null)
             return
         }

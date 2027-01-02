@@ -360,4 +360,11 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="island_sound_mode_only_modes_title">僅顯示模式</string>
+    <string name="duo_section_island">動態島</string>
+    <string name="duo_section_colors">顏色</string>
+    <string name="duo_section_battery_colors">電池顏色</string>
+    <string name="duo_section_size">大小</string>
+    <string name="duo_section_outline">輪廓與陰影</string>
+    <string name="duo_theme_title">預期系統主題</string>
 </resources>

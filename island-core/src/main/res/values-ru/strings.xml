@@ -234,6 +234,7 @@
     <string name="island_calendar_priority_title">Приоритет при закрытии</string>
     <string name="island_calendar_show_ongoing_title">Покажите текущие события</string>
     <string name="island_sound_mode_keep_icon_title">Продолжайть показывать иконку</string>
+    <string name="island_sound_mode_only_modes_title">Показывать только режимы</string>
     <string name="island_battery_peek_alerts_title">Показывать оповещения о просмотре</string>
     <string name="island_battery_icon_conditional_title">Иконки только для нижеуказанных условий</string>
     <string name="duo_battery_low_color_title">Низкий заряд</string>
@@ -540,4 +541,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Островок</string>
+    <string name="duo_section_colors">Цвета</string>
+    <string name="duo_section_battery_colors">Цвета батареи</string>
+    <string name="duo_section_size">Размер</string>
+    <string name="duo_section_outline">Контур и тень</string>
+    <string name="duo_theme_title">Ожидаемая тема системы</string>
 </resources>

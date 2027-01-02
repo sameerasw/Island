@@ -144,6 +144,7 @@
     <string name="island_pulse_shadow_duration_title">Duración de la Animación</string>
     <string name="island_max_items_title">Número máximo de elementos a mostrar</string>
     <string name="island_sound_mode_keep_icon_title">Muestra el Icono</string>
+    <string name="island_sound_mode_only_modes_title">Mostrar solo modos</string>
     <string name="island_sound_mode_style_title">Estilo de alerta del modo de sonido</string>
     <string name="island_sound_mode_style_minimal">Mínimo</string>
     <string name="island_sound_mode_style_compact">Compacto</string>
@@ -568,4 +569,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Isla</string>
+    <string name="duo_section_colors">Colores</string>
+    <string name="duo_section_battery_colors">Colores de batería</string>
+    <string name="duo_section_size">Tamaño</string>
+    <string name="duo_section_outline">Contorno y sombra</string>
+    <string name="duo_theme_title">Tema del sistema esperado</string>
 </resources>

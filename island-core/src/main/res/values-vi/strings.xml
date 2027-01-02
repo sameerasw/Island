@@ -118,6 +118,7 @@
     <string name="duo_action_horizontal_slide_track_desc">Chỉ hoạt động khi đang phát nhạc</string>
     <string name="island_section_notifications">Thông báo</string>
     <string name="island_sound_mode_keep_icon_title">Tiếp tục hiển thị biểu tượng</string>
+    <string name="island_sound_mode_only_modes_title">Chỉ hiện chế độ</string>
     <string name="island_alarm_window_title">Hiển thị báo thức trong vòng</string>
     <string name="island_launcher_mode_title">Launcher</string>
     <string name="island_mode_default">Default</string>
@@ -531,4 +532,10 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Đảo</string>
+    <string name="duo_section_colors">Màu sắc</string>
+    <string name="duo_section_battery_colors">Màu pin</string>
+    <string name="duo_section_size">Kích thước</string>
+    <string name="duo_section_outline">Viền và bóng</string>
+    <string name="duo_theme_title">Giao diện hệ thống dự kiến</string>
 </resources>
