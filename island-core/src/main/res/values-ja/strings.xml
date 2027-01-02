@@ -178,6 +178,12 @@
     <string name="island_media_use_art_color_title">アルバムアートの色を使用</string>
     <string name="island_media_player_style_title">プレイヤーのスタイル</string>
     <string name="island_statusbar_aware_width_title">ステータスバー対応の幅</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_push_ends_title">Push items towards the ends</string>
+    <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_statusbar_ignore_notifications_title">通知を無視</string>
     <string name="island_neural_expressive_title">展開時は Neural Expressive アニメーション</string>
     <string name="island_neural_expressive_always_title">エクスパンションを常に表示</string>
@@ -188,6 +194,7 @@
     <string name="island_dismiss_direction_down">下</string>
     <string name="island_media_bubble_title">バブルに表示</string>
     <string name="island_media_bubble_fill_art_title">アルバムアートで塗りつぶす</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">展開したままにする</string>
     <string name="island_transparency_title">Island の透明度</string>
     <string name="island_transparency_intensity_title">透明度の強度</string>

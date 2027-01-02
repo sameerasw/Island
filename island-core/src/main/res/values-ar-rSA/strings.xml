@@ -66,6 +66,12 @@
     <string name="island_rotation_mode_landscape">Only when landscape</string>
     <string name="island_tap_to_open_expanded_title">النقر للفتح عند التوسيع</string>
     <string name="island_statusbar_aware_width_title">عرض يراعي شريط الحالة</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_push_ends_title">Push items towards the ends</string>
+    <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_statusbar_ignore_notifications_title">تجاهل الإشعارات</string>
     <string name="island_neural_expressive_title">رسوم متحركة موسّعة Neural Expressive</string>
     <string name="island_neural_expressive_always_title">الإظهار دائمًا عند التوسيع</string>
@@ -83,6 +89,7 @@
     <string name="island_dismiss_direction_down">لأسفل</string>
     <string name="island_media_bubble_title">الإظهار كفقاعة</string>
     <string name="island_media_bubble_fill_art_title">ملء غلاف الألبوم</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">إبقاء موسّعًا</string>
     <string name="island_transparency_title">شفافية الجزيرة</string>
     <string name="island_transparency_intensity_title">شدة الشفافية</string>

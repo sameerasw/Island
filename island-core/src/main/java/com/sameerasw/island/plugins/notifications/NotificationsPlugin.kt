@@ -47,6 +47,7 @@ import com.sameerasw.island.plugins.sendPendingIntent
 import com.sameerasw.island.plugins.soften
 import com.sameerasw.island.service.IslandNotificationListener
 import com.sameerasw.island.state.MarqueeProgress
+import com.sameerasw.island.ui.LocalIslandCellSize
 import com.sameerasw.island.ui.IslandMotion
 import com.sameerasw.island.ui.IslandStackOverlap
 import com.sameerasw.island.ui.components.IslandBitmap
@@ -54,6 +55,8 @@ import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.ui.components.NotificationGlyph
 import com.sameerasw.island.utils.HapticUtil
 import kotlin.math.ceil
+
+private const val QUEUE_CELL_FRACTION = 0.92f
 
 class NotificationsPlugin : BaseIslandPlugin() {
     override val id = "notifications"
@@ -68,6 +71,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandSettings.KEY_ISLAND_NOTIF_THEMED_BUBBLE,
         IslandSettings.KEY_ISLAND_THEMED_APP_ICONS,
         IslandSettings.KEY_ISLAND_NOTIF_QUEUE,
+        IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
         IslandSettings.KEY_ISLAND_NOTIF_SKIP_SILENT,
         IslandSettings.KEY_ISLAND_NOTIF_BUBBLE_GESTURE,
         IslandSettings.KEY_ISLAND_NOTIF_SHOW_TIME,
@@ -947,7 +951,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val minimal = minimal()
         val waitingRow = alerts.filter { a -> waitingAlerts.any { it === a } }.asReversed()
         val waiting = if (minimal) waitingRow.map { stackIconFor(it, current = false) } else emptyList()
-        val inlineQueue = minimal && waiting.isNotEmpty() && !settings.isIslandSecondaryBubbleEnabled()
+        val inlineQueue = minimal && waiting.isNotEmpty() &&
+            !(settings.isIslandSecondaryBubbleEnabled() && settings.isIslandNotifBubbleEnabled())
         val bubble = when {
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
@@ -996,7 +1001,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun queueEnabled() = settings.isIslandNotifQueueEnabled()
 
     private fun queueCell(icons: List<StackIcon>): CompactCell = CompactCell("notif.queue") {
-        IslandStackOverlap(icons, 22.dp)
+        IslandStackOverlap(icons, LocalIslandCellSize.current * QUEUE_CELL_FRACTION)
     }
 
     private fun dismissEverything() {

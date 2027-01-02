@@ -81,6 +81,7 @@ fun IconToggleItem(
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     usesEssentials: Boolean = false,
+    locked: Boolean = false,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -218,7 +219,7 @@ fun IconToggleItem(
                     checked = finalIsChecked,
                     onCheckedChange = { c ->
                         if (dragHandle != null) {
-                        } else if (enabled) {
+                        } else if (enabled && !locked) {
                             HapticUtil.performVirtualKeyHaptic(view)
                             onCheckedChange(c)
                             onCheckedChangeWithPosition?.invoke(c, switchCenterOffset)
@@ -303,7 +304,7 @@ fun IconToggleItem(
                             Switch(
                                 checked = finalIsChecked,
                                 onCheckedChange = null,
-                                enabled = enabled,
+                                enabled = enabled && !locked,
                                 modifier = Modifier.onGloballyPositioned { coords ->
                                     val pos = coords.positionInRoot()
                                     val size = coords.size

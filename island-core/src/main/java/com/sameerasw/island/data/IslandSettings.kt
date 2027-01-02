@@ -274,6 +274,14 @@ class IslandSettings(
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
         const val KEY_ISLAND_MOTION_BLUR = "island_motion_blur"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE = "island_statusbar_replicate"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE = "island_statusbar_replicate_time_side"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_THEME = "island_statusbar_replicate_theme"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS = "island_statusbar_replicate_push_ends"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_DARK = "dark"
         const val KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS = "island_statusbar_ignore_notifications"
         const val KEY_ISLAND_SECONDARY_BUBBLE = "island_secondary_bubble"
         const val KEY_ISLAND_MAX_ITEMS = "island_max_items"
@@ -429,6 +437,7 @@ class IslandSettings(
         const val KEY_ISLAND_MEDIA_BUBBLE = "island_media_bubble"
         const val KEY_ISLAND_ATTACHMENTS = "island_attachments"
         const val KEY_ISLAND_MEDIA_BUBBLE_FILL_ART = "island_media_bubble_fill_art"
+        const val KEY_ISLAND_MEDIA_WIDE_PILL = "island_media_wide_pill"
         const val KEY_ISLAND_MEDIA_KEEP_EXPANDED = "island_media_keep_expanded"
         const val KEY_ISLAND_MEDIA_PLAYER_STYLE = "island_media_player_style"
         const val KEY_ISLAND_MEDIA_SHOW_LIKE = "island_media_show_like"
@@ -469,6 +478,7 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"
+        const val KEY_ISLAND_NOTIF_BUBBLE = "island_notif_bubble"
         const val KEY_ISLAND_NOTIF_BUBBLE_GESTURE = "island_notif_bubble_gesture"
         const val ISLAND_NOTIF_BUBBLE_NEVER = "never"
         const val ISLAND_NOTIF_BUBBLE_LONG_PRESS = "long_press"
@@ -1513,6 +1523,20 @@ class IslandSettings(
 
     fun setIslandTransparencyIntensity(value: Float) = putFloat(KEY_ISLAND_TRANSPARENCY_INTENSITY, value)
 
+    fun isIslandStatusBarReplicateEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE, false)
+    fun setIslandStatusBarReplicateEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE, enabled)
+
+    fun getIslandStatusBarReplicateTimeSide(): String =
+        getString(KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE, null) ?: ISLAND_CAMERA_POSITION_LEFT
+    fun setIslandStatusBarReplicateTimeSide(side: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE, side)
+
+    fun getIslandStatusBarReplicateTheme(): String =
+        getString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, null) ?: ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM
+    fun setIslandStatusBarReplicateTheme(theme: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, theme)
+
+    fun isIslandStatusBarReplicatePushEndsEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, false)
+    fun setIslandStatusBarReplicatePushEndsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_PUSH_ENDS, enabled)
+
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 
     fun setIslandStatusBarAwareWidthEnabled(enabled: Boolean) = putDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, enabled)
@@ -1539,6 +1563,7 @@ class IslandSettings(
     fun setIslandCloseBounceEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_CLOSE_BOUNCE, enabled)
 
     fun getIslandFontScale(): Float = getDisplayFloat(KEY_ISLAND_FONT_SCALE, 1f)
+    fun getIslandRenderFontScale(): Float = getIslandFontScale().coerceIn(0.8f, 1.3f) * 0.95f
     fun setIslandFontScale(value: Float) = putDisplayFloat(KEY_ISLAND_FONT_SCALE, value)
 
     fun isIslandLineStageEnabled(): Boolean = true
@@ -1580,6 +1605,9 @@ class IslandSettings(
     fun isIslandMediaBubbleEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_BUBBLE, false)
 
     fun setIslandMediaBubbleEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MEDIA_BUBBLE, enabled)
+
+    fun isIslandMediaWidePillEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_WIDE_PILL, false)
+    fun setIslandMediaWidePillEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_MEDIA_WIDE_PILL, enabled)
 
     fun isIslandMediaBubbleFillArtEnabled(): Boolean = getBoolean(KEY_ISLAND_MEDIA_BUBBLE_FILL_ART, false)
 
@@ -1659,6 +1687,9 @@ class IslandSettings(
 
     fun isIslandSecondaryBubbleSplitEnabled(): Boolean = getBoolean(KEY_ISLAND_SECONDARY_BUBBLE_SPLIT, false)
     fun setIslandSecondaryBubbleSplitEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SECONDARY_BUBBLE_SPLIT, enabled)
+
+    fun isIslandNotifBubbleEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_BUBBLE, true)
+    fun setIslandNotifBubbleEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_BUBBLE, enabled)
 
     fun isIslandNotifSkipSilentEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, true)
     fun setIslandNotifSkipSilentEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, enabled)

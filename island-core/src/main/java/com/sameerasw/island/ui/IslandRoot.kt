@@ -203,6 +203,11 @@ private fun readableOnDark(color: Color): Color {
 
 
 private const val SURFACE_PULSE_DURATION_MS = 1450
+private fun IslandUiState.tintItem(key: String?): IslandItem? = items[key]?.takeUnless {
+    stage != IslandStage.Line && stage != IslandStage.Expanded &&
+        it.key == NotificationsPlugin.ITEM_KEY && !it.inlinePeek
+}
+
 @Composable
 fun IslandRoot(
     state: IslandUiState,
@@ -219,14 +224,14 @@ fun IslandRoot(
     fun iconFor(accent: Color?): Color =
         readableOnDark(chargingAccent ?: if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
     val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
-        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.tintItem(key)?.accent }
     if (IslandColorBridge.enabled) {
-        val bridgedColor = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent)
+        val bridgedColor = iconFor(state.tintItem(state.focusedKey)?.accent ?: compactAccent)
         LaunchedEffect(bridgedColor) { IslandColorBridge.publish(bridgedColor.toArgb()) }
     }
     IslandRootContent(
         state, targetSpec, actions, onTargetBoundsChanged, registerCollapseAnimator, showCameraRing, cameraGeometry,
-        iconTarget = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent),
+        iconTarget = iconFor(state.tintItem(state.focusedKey)?.accent ?: compactAccent),
         collapsedIconTarget = iconFor(compactAccent),
     )
 }
@@ -332,9 +337,9 @@ private fun IslandRootContent(
         else -> outlineShown
     }
 
-    val pulseAccent = state.items[state.focusedKey]?.accent
+    val pulseAccent = state.tintItem(state.focusedKey)?.accent
     val compactOutline = state.items[MediaPlugin.ITEM_KEY]?.accent
-        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.let { it.outlineAccent ?: it.accent } }
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.tintItem(key)?.let { it.outlineAccent ?: it.accent } }
     val shadowFactor = animateFloatAsState(
         when {
             !spec.shadow -> 0f
@@ -357,7 +362,7 @@ private fun IslandRootContent(
         label = "islandShadowColor",
     )
     val dynamicOutline: Color? = if (spec.outlineDynamic) {
-        val focused = state.items[state.focusedKey]
+        val focused = state.tintItem(state.focusedKey)
         (focused?.outlineAccent ?: focused?.accent) ?: compactOutline
     } else {
         null
@@ -676,6 +681,8 @@ private fun IslandRootContent(
         if (actions.onTap(itemKey)) IslandHaptics.tap(context) else rejectTap()
     }
 
+    val stackShadeOrigin = with(density) { (targetSpec.surfaceTop + targetSpec.compactHeight).toPx() }
+
     fun handleLongPress(itemKey: String?) {
         val gestures = actions.compactGestures
         if (currentState.stage == IslandStage.Compact && gestures.hasLongPress) {
@@ -686,6 +693,18 @@ private fun IslandRootContent(
         }
         IslandHaptics.longPress(context)
         actions.onLongPress(itemKey)
+    }
+
+    fun handleStackLongPress(itemKey: String, cellKey: String) {
+        val notifications = cellKey == NOTIFICATION_QUEUE_CELL || cellKey.endsWith(".${NotificationsPlugin.ITEM_KEY}")
+        if (!notifications || IslandShade.host == null) {
+            handleLongPress(itemKey)
+            return
+        }
+        compactLongPressed = true
+        IslandHaptics.holdRumbleStop(context)
+        IslandHaptics.longPress(context)
+        IslandShade.open(stackShadeOrigin)
     }
 
     val openSize = remember { arrayOf(IntSize.Zero) }
@@ -1061,7 +1080,7 @@ private fun IslandRootContent(
         if (spec.growDirection > 0) surfaceLeft(width) + width + bubbleGapPx else surfaceLeft(width) - bubbleGapPx - queueWidthLive()
     val inlineQueueIcons = queuedIcons.ifEmpty { lastQueuedIcons }
     val inlineQueue = LineLeading(
-        width = stackOverlapWidth(inlineQueueIcons.size, spec.cellSize),
+        width = spec.cellSize,
     ) {
         val tapToAdvance = Modifier.pointerInput(Unit) {
             detectTapGestures {
@@ -1069,7 +1088,7 @@ private fun IslandRootContent(
                 if (currentState.focused?.queue != null) actions.onAdvance() else lastQueuedIcons.firstOrNull()?.onSelect?.invoke()
             }
         }
-        IslandStackOverlap(inlineQueueIcons, spec.cellSize, modifier = tapToAdvance)
+        Box(tapToAdvance) { QueueOverflowCounter(inlineQueueIcons.size, spec.cellSize) }
     }
     val lineInsetActive = queueShown && stage == IslandStage.Line
     val lineInset = if (lineInsetActive) queueWidth + spec.contentGap else 0.dp
@@ -1276,6 +1295,7 @@ private fun IslandRootContent(
         LocalLiquidField provides liquidField,
         LocalDismissPull provides remember { { dismissPull.value } },
         LocalIslandCellSize provides spec.cellSize,
+        LocalIslandFontScale provides spec.fontScale,
         LocalBubbleIconFraction provides (0.72f + ((6.dp - spec.contentGap) * 2) / spec.compactHeight).coerceIn(0.5f, 0.82f),
         LocalIslandIconColor provides iconColor,
         LocalIslandTextColor provides if (targetSpec.themedText) pastelOf(iconColor) else null,
@@ -2478,6 +2498,7 @@ private fun IslandRootContent(
                             layerKey.stage, layerItem, state, spec, actions, interactive = current,
                             onCellTap = ::handleTap,
                             onCellLongPress = ::handleLongPress,
+                            onStackLongPress = ::handleStackLongPress,
                             bubble = mainCompact,
                             splitBubble = splitCompact,
                             onSlack = { if (current) compactSlack.intValue = it },
@@ -2696,6 +2717,7 @@ private fun StageContent(
     interactive: Boolean,
     onCellTap: (String) -> Unit = {},
     onCellLongPress: (String) -> Unit = {},
+    onStackLongPress: (String, String) -> Unit = { _, _ -> },
     bubble: CompactBubble = CompactBubble(),
     splitBubble: CompactBubble = CompactBubble(),
     onSlack: (Int) -> Unit = {},
@@ -2716,6 +2738,7 @@ private fun StageContent(
                     spec = spec,
                     onCellTap = { if (interactive) onCellTap(it) },
                     onCellLongPress = { if (interactive) onCellLongPress(it) },
+                    onStackLongPress = { itemKey, cellKey -> if (interactive) onStackLongPress(itemKey, cellKey) },
                     bubble = bubble,
                     splitBubble = splitBubble,
                     onSlack = onSlack,

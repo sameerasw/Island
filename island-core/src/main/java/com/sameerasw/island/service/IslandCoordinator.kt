@@ -20,6 +20,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -136,6 +137,14 @@ class IslandCoordinator(
     private val keyguardManager by lazy { service.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager }
     private val windowHost by lazy { IslandWindowHost(service, wm) }
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
+    private val statusBarReplica by lazy { StatusBarReplica(service, wm, settings, ::onReplicaEdges) }
+    private var replicaEdges: Pair<Int, Int>? = null
+    private var replicaLocked = false
+    private var replicaUnlockedAt = -REPLICA_UNLOCK_WINDOW_MS
+    private var islandBounds: IntRect? = null
+    private var islandExtraLeft = 0
+    private var islandExtraRight = 0
+    private val settleIslandExtras = Runnable { measureIslandExtras() }
 
     private val controller = IslandController(
         scheduler = DelayScheduler { delayMs, action ->
@@ -398,6 +407,7 @@ class IslandCoordinator(
         controller.onStateChanged = { state ->
             reportCameraOccupied(state.stage != IslandStage.Hidden && !(state.stage == IslandStage.Compact && state.arrangement.visibleItems.isEmpty()))
             publishSideLimits()
+            syncReplicaIsland()
             reportDismissed(controller.isDismissed && state.stage == IslandStage.Hidden)
         }
         settings.setIslandPreviewRingEnabled(false)
@@ -468,6 +478,7 @@ class IslandCoordinator(
 
     fun onBridgeChanged() {
         updateState()
+        mainHandler.post { if (running) statusBarReplica.renewContrast() }
         mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
         mainHandler.post { IslandNotificationListener.instance?.refreshEssentialsDuplicates() }
     }
@@ -775,6 +786,8 @@ class IslandCoordinator(
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             if (open) shadeOpenedAt = SystemClock.uptimeMillis()
+            syncReplicaVisibility()
+            if (running) syncStatusBar()
             windowHost.onShadeOpenChanged()
             if (open) showShade() else shadeWindow.setInteractive(false)
         }
@@ -783,7 +796,7 @@ class IslandCoordinator(
             IslandThemed { layoutSpec ->
                 val ring by showRing.collectAsState()
                 IslandRoot(
-                    state, layoutSpec, actions, windowHost::onTargetBoundsChanged,
+                    state, layoutSpec, actions, ::onIslandBounds,
                     registerCollapseAnimator = { controller.collapseAnimator = it },
                     showCameraRing = ring,
                     cameraGeometry = geometry,
@@ -792,6 +805,8 @@ class IslandCoordinator(
         }
         // Fails until the accessibility service is connected; onServiceConnected calls updateState() again.
         if (!attached) {
+            statusBarReplica.detach()
+            replicaEdges = null
             running = false
             revealing = false
             newScope.cancel()
@@ -1001,6 +1016,10 @@ class IslandCoordinator(
         controller.compactBubbleWidth = { cells, _ -> cells.toFloat() }
         CompactSideLimits.set(Int.MAX_VALUE, Int.MAX_VALUE)
         windowHost.detach()
+        IslandSurfaceBridge.frameListener = null
+        mainHandler.removeCallbacks(settleIslandExtras)
+        statusBarReplica.detach()
+        replicaEdges = null
         IslandShade.onOpenChanged = null
         shadeWindow.dismiss()
         reportVisibility(false)
@@ -1103,7 +1122,7 @@ class IslandCoordinator(
             expandedBottomPadding = settings.getIslandExpandedBottomPadding().dp,
             expandedScale = scale,
             carouselScale = settings.getIslandCarouselScale().coerceIn(0.6f, 1.6f),
-            fontScale = settings.getIslandFontScale().coerceIn(0.8f, 1.3f),
+            fontScale = settings.getIslandRenderFontScale(),
             expandedOutset = (expandedWidth * (scale - 1f) / 2f).dp,
             cameraAnchor = geo.anchor,
             cameraPresence = if (geo.hasSlot) 1f else 0f,
@@ -1154,7 +1173,7 @@ class IslandCoordinator(
             pulseOffsetY = settings.getIslandPulseShadowOffsetY().coerceIn(-8f, 16f).dp,
             pulseOpacity = settings.getIslandPulseShadowOpacity().coerceIn(0.1f, 1f),
             pulseDurationMs = settings.getIslandPulseShadowDurationMs().coerceIn(300f, 4000f).toInt(),
-            queueInline = !settings.isIslandSecondaryBubbleEnabled(),
+            queueInline = !(settings.isIslandSecondaryBubbleEnabled() && settings.isIslandNotifBubbleEnabled()),
             bubbleOnRight = settings.getIslandSecondaryBubbleSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT,
             splitBubbles = settings.isIslandSecondaryBubbleEnabled() && settings.isIslandSecondaryBubbleSplitEnabled(),
             iconColorCustom = if (iconCustomMode && !iconMaterialYou) {
@@ -1174,11 +1193,13 @@ class IslandCoordinator(
         controller.lineStageEnabled = settings.isIslandLineStageEnabled()
         controller.inlinePeekEnabled = settings.isIslandInlinePeekEnabled()
         controller.maxCells = settings.getIslandMaxItems() * 2
+        applyStatusBarReplica(geo)
         compactMaxWidthPx = (lineWidth * density).toInt()
         applyStatusBarAwareWidth()
         controller.balanceCompact = settings.isIslandBalanceCompactEnabled()
         controller.persistentOrder = settings.isIslandPersistentOrderEnabled()
         controller.secondaryBubbleEnabled = settings.isIslandSecondaryBubbleEnabled()
+        controller.notificationBubbleEnabled = settings.isIslandNotifBubbleEnabled()
         controller.secondaryBubbleMax = settings.getIslandNotifHubIcons()
         controller.expandedBubbles = settings.isIslandLiveUpdatesExpandedEnabled()
         controller.bubbleOnRight = settings.getIslandSecondaryBubbleSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
@@ -1193,6 +1214,96 @@ class IslandCoordinator(
                 controller.holdsExpanded(it)
         }
         applyPreviewRing()
+    }
+
+    private fun applyStatusBarReplica(geo: CameraGeometry) {
+        if (running && settings.isIslandStatusBarReplicateEnabled()) {
+            IslandSurfaceBridge.frameListener = ::onIslandFrame
+            statusBarReplica.show(geo) { content -> IslandThemed { content() } }
+            syncReplicaVisibility()
+            syncReplicaIsland()
+        } else {
+            IslandSurfaceBridge.frameListener = null
+            statusBarReplica.detach()
+            replicaEdges = null
+        }
+        if (running) syncStatusBar()
+    }
+
+    private fun syncReplicaVisibility() {
+        val locked = isDeviceShowingLock
+        val lockChanged = locked != replicaLocked
+        if (lockChanged && !locked) replicaUnlockedAt = SystemClock.uptimeMillis()
+        val settling = SystemClock.uptimeMillis() - replicaUnlockedAt < REPLICA_UNLOCK_WINDOW_MS
+        statusBarReplica.setHidden(
+            locked || isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen,
+            revealDelayMs = if (settling) REPLICA_UNLOCK_DELAY_MS else 0L,
+        )
+        if (lockChanged) {
+            replicaLocked = locked
+            controller.relayout()
+            publishSideLimits()
+        }
+    }
+
+    private val isDeviceShowingLock get() = isScreenOff || isDreaming || keyguardManager?.isKeyguardLocked == true
+
+    private fun onIslandBounds(bounds: IntRect) {
+        windowHost.onTargetBoundsChanged(bounds)
+        islandBounds = bounds
+        scheduleIslandExtras()
+        syncReplicaIsland()
+    }
+
+    private fun onIslandFrame() {
+        scheduleIslandExtras()
+        syncReplicaIsland()
+    }
+
+    private fun scheduleIslandExtras() {
+        mainHandler.removeCallbacks(settleIslandExtras)
+        mainHandler.postDelayed(settleIslandExtras, ISLAND_SETTLE_MS)
+    }
+
+    private fun measureIslandExtras() {
+        val geo = geometry ?: return
+        if (controller.state.value.stage != IslandStage.Compact) return
+        val bounds = islandBounds ?: return
+        val surface = IslandSurfaceBridge.bounds ?: return
+        val offset = islandDrawViewport(geo).left
+        islandExtraLeft = (surface.left.roundToInt() - bounds.left).coerceAtLeast(0)
+        islandExtraRight = (bounds.right - surface.right.roundToInt()).coerceAtLeast(0)
+        syncReplicaIsland()
+    }
+
+    private fun syncReplicaIsland() {
+        val geo = geometry ?: return
+        val state = controller.state.value
+        val empty = state.stage == IslandStage.Hidden || (state.stage == IslandStage.Compact &&
+            state.arrangement.visibleItems.isEmpty() && state.sideBubble == null && state.splitBubble == null)
+        val half = maxOf(geo.cameraSlotWidth, geo.diameter) / 2f
+        var left = (geo.centerX - half).roundToInt()
+        var right = (geo.centerX + half).roundToInt()
+        val surface = IslandSurfaceBridge.bounds?.takeUnless { empty || it.width() <= 0f }
+        if (surface != null) {
+            val offset = islandDrawViewport(geo).left
+            left = minOf(left, surface.left.roundToInt() + offset)
+            right = maxOf(right, surface.right.roundToInt() + offset)
+        }
+        val bubbled = surface != null && (state.sideBubble != null || state.splitBubble != null)
+        statusBarReplica.setIsland(
+            left,
+            right,
+            shown = surface != null,
+            extraLeft = if (bubbled) islandExtraLeft else 0,
+            extraRight = if (bubbled) islandExtraRight else 0,
+        )
+    }
+
+    private fun onReplicaEdges(leftEnd: Int, rightStart: Int) {
+        replicaEdges = leftEnd to rightStart
+        controller.relayout()
+        publishSideLimits()
     }
 
     private var statusBarEdges: StatusBarLayoutUtil.Edges? = null
@@ -1270,6 +1381,12 @@ class IslandCoordinator(
             edges.startContentEnd?.let { left = minOf(left, ((geo.centerX - half).toInt() - it - margin).coerceAtLeast(0)) }
             edges.endContentStart?.let { right = minOf(right, (it - (geo.centerX + half).toInt() - margin).coerceAtLeast(0)) }
         }
+        replicaEdges?.takeUnless { controller.isInlinePeeking || isDeviceShowingLock }?.let { (leftEnd, rightStart) ->
+            val margin = (STATUS_BAR_MARGIN_DP * service.resources.displayMetrics.density).toInt()
+            val half = geo.cameraSlotWidth / 2f
+            left = minOf(left, ((geo.centerX - half).toInt() - leftEnd - margin).coerceAtLeast(0))
+            right = minOf(right, (rightStart - (geo.centerX + half).toInt() - margin).coerceAtLeast(0))
+        }
         return left to right
     }
 
@@ -1304,8 +1421,8 @@ class IslandCoordinator(
             leftRoom = if (leftRoom == Int.MAX_VALUE) leftRoom else leftRoom - slack,
             rightRoom = if (rightRoom == Int.MAX_VALUE) rightRoom else rightRoom - slack,
             cell = geo.contentSize.toInt(),
-            spacing = geo.contentGap.toInt(),
-            inset = geo.edgeInset.toInt(),
+            spacing = maxOf(geo.contentGap, MIN_CELL_SPACING_DP * density).toInt(),
+            inset = ((geo.compactHeight - geo.contentSize * TYPICAL_CONTENT_FRACTION) / 2f).toInt(),
             bubbleHeight = geo.compactHeight,
             mirrored = geo.anchor == CameraAnchor.Center && settings.isIslandBalanceCompactEnabled(),
         ).measure(before, after, leftHub, rightHub, CompactCellWidths::get)
@@ -1324,6 +1441,8 @@ class IslandCoordinator(
             isFullscreenApp && settings.isIslandKeepInFullscreenEnabled() && settings.isIslandDisableInteractionsInFullscreenEnabled(),
         )
         syncGestureHitbox()
+        syncReplicaVisibility()
+        if (running) syncStatusBar()
     }
 
     private fun complicationCount(state: IslandUiState): Int =
@@ -1334,7 +1453,8 @@ class IslandCoordinator(
         val dynamic = settings.getBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, false)
         val compact = settings.getBoolean(IslandSettings.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR, false)
         val selective = settings.getBoolean(IslandSettings.KEY_ISLAND_HIDE_ICONS_ENABLED, false)
-        if (!dynamic && !compact && !selective) {
+        val replicated = statusBarReplica.isShowing
+        if (!dynamic && !compact && !selective && !replicated) {
             IslandStatusBarHider.restore(service)
             return
         }
@@ -1342,6 +1462,10 @@ class IslandCoordinator(
         val peekOrExpanded = dynamic && (state.stage == IslandStage.Line || state.stage == IslandStage.Expanded)
         val crowdedCompact = compact && state.stage == IslandStage.Compact && complicationCount(state) >= 2
         val flags = mutableSetOf<String>()
+        if (replicated) {
+            flags += StatusBarManager.FLAG_SYSTEM_ICONS
+            flags += StatusBarManager.FLAG_CLOCK
+        }
         if (peekOrExpanded || crowdedCompact) {
             flags += StatusBarManager.FLAG_SYSTEM_ICONS
             flags += StatusBarManager.FLAG_NOTIFICATION_ICONS
@@ -1395,6 +1519,7 @@ class IslandCoordinator(
         if (baseKey in LIVE_UPDATE_HIDING_KEYS) LiveUpdateSnoozer.onSettingChanged()
         if (baseKey in ESSENTIALS_CARD_KEYS) IslandNotificationListener.instance?.refreshEssentialsDuplicates()
         if (running) {
+            statusBarReplica.refresh()
             if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
             plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
         }
@@ -1448,6 +1573,7 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_SWIPE_SWITCH_BUBBLES,
             IslandSettings.KEY_ISLAND_LIVE_UPDATES_EXPANDED,
             IslandSettings.KEY_ISLAND_SECONDARY_BUBBLE,
+            IslandSettings.KEY_ISLAND_NOTIF_BUBBLE,
             IslandSettings.KEY_ISLAND_USE_AUTO_DETECT,
             IslandSettings.KEY_ISLAND_CAMERA_OFFSET_X,
             IslandSettings.KEY_ISLAND_CAMERA_OFFSET_Y,
@@ -1530,11 +1656,17 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_MAX_ITEMS,
             IslandSettings.KEY_ISLAND_STATUSBAR_AWARE_WIDTH,
             IslandSettings.KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
         )
         private const val STATUS_BAR_POLL_MS = 1000L
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private const val REPLICA_UNLOCK_WINDOW_MS = 1500L
+        private const val REPLICA_UNLOCK_DELAY_MS = 600L
+        private const val ISLAND_SETTLE_MS = 400L
+        private const val MIN_CELL_SPACING_DP = 4f
+        private const val TYPICAL_CONTENT_FRACTION = 0.7f
     }
 }
 

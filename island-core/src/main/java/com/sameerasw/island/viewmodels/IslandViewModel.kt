@@ -94,6 +94,10 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
+    val isIslandStatusBarReplicate = mutableStateOf(false)
+    val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
+    val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
+    val islandStatusBarReplicateTheme = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
     val isIslandSecondaryBubble = mutableStateOf(true)
     val islandMaxItems = mutableStateOf(2)
     val isIslandAlwaysGestures = mutableStateOf(false)
@@ -151,6 +155,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandMediaUseArtColor = mutableStateOf(true)
     val isIslandMediaBubble = mutableStateOf(false)
     val isIslandMediaBubbleFillArt = mutableStateOf(false)
+    val isIslandMediaWidePill = mutableStateOf(false)
     val isIslandMediaKeepExpanded = mutableStateOf(false)
     val islandMediaPlayerStyle = mutableStateOf("default")
     val islandNotifPeekStyle = mutableStateOf(IslandSettings.ISLAND_NOTIF_PEEK_STYLE_FULL)
@@ -159,6 +164,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandSecondaryBubbleSplit = mutableStateOf(false)
     val islandLiveOrder = mutableStateOf(IslandSettings.ISLAND_LIVE_ORDER_RECENT)
     val isIslandNotifSkipSilent = mutableStateOf(true)
+    val isIslandNotifBubble = mutableStateOf(true)
     val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
@@ -315,6 +321,10 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandBackdropBlurRadius.floatValue = settings.getIslandBackdropBlurRadius()
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settings.isIslandStatusBarIgnoreNotificationsEnabled()
+        isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
+        isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
+        islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
+        islandStatusBarReplicateTheme.value = settings.getIslandStatusBarReplicateTheme()
         isIslandSecondaryBubble.value = settings.isIslandSecondaryBubbleEnabled()
         islandMaxItems.value = settings.getIslandMaxItems()
         isIslandAlwaysGestures.value = settings.isIslandAlwaysGesturesEnabled()
@@ -369,6 +379,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandMediaUseArtColor.value = settings.isIslandMediaUseArtColorEnabled()
         isIslandMediaBubble.value = settings.isIslandMediaBubbleEnabled()
         isIslandMediaBubbleFillArt.value = settings.isIslandMediaBubbleFillArtEnabled()
+        isIslandMediaWidePill.value = settings.isIslandMediaWidePillEnabled()
         isIslandMediaKeepExpanded.value = settings.isIslandMediaKeepExpandedEnabled()
         islandMediaPlayerStyle.value = settings.getIslandMediaPlayerStyle()
         islandNotifPeekStyle.value = settings.getIslandNotifPeekStyle()
@@ -377,6 +388,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandSecondaryBubbleSplit.value = settings.isIslandSecondaryBubbleSplitEnabled()
         islandLiveOrder.value = settings.getIslandLiveOrder()
         isIslandNotifSkipSilent.value = settings.isIslandNotifSkipSilentEnabled()
+        isIslandNotifBubble.value = settings.isIslandNotifBubbleEnabled()
         isIslandNotifShowTime.value = settings.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settings.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settings.isIslandNotifFilterAppsEnabled()
@@ -976,6 +988,26 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         settings.setIslandStatusBarIgnoreNotificationsEnabled(enabled)
     }
 
+    fun setIslandStatusBarReplicate(enabled: Boolean) {
+        isIslandStatusBarReplicate.value = enabled
+        settings.setIslandStatusBarReplicateEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicatePushEnds(enabled: Boolean) {
+        isIslandStatusBarReplicatePushEnds.value = enabled
+        settings.setIslandStatusBarReplicatePushEndsEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicateTimeSide(side: String) {
+        islandStatusBarReplicateTimeSide.value = side
+        settings.setIslandStatusBarReplicateTimeSide(side)
+    }
+
+    fun setIslandStatusBarReplicateTheme(theme: String) {
+        islandStatusBarReplicateTheme.value = theme
+        settings.setIslandStatusBarReplicateTheme(theme)
+    }
+
     fun setIslandStatusBarAwareWidth(enabled: Boolean) {
         isIslandStatusBarAwareWidth.value = enabled
         settings.setIslandStatusBarAwareWidthEnabled(enabled)
@@ -1104,6 +1136,16 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandMediaBubbleFillArt(enabled: Boolean) {
         isIslandMediaBubbleFillArt.value = enabled
         settings.setIslandMediaBubbleFillArtEnabled(enabled)
+    }
+
+    fun setIslandNotifBubble(enabled: Boolean) {
+        isIslandNotifBubble.value = enabled
+        settings.setIslandNotifBubbleEnabled(enabled)
+    }
+
+    fun setIslandMediaWidePill(enabled: Boolean) {
+        isIslandMediaWidePill.value = enabled
+        settings.setIslandMediaWidePillEnabled(enabled)
     }
 
     fun setIslandMediaKeepExpanded(enabled: Boolean) {

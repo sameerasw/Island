@@ -60,6 +60,7 @@ class IslandController(
     var persistentOrder: Boolean = false
     var chipsEnabled: Boolean = true
     var secondaryBubbleEnabled: Boolean = true
+    var notificationBubbleEnabled: Boolean = true
     var secondaryBubbleMax: Int = 0
     var expandedBubbles: Boolean = false
     var bubbleOnRight: Boolean = false
@@ -103,6 +104,7 @@ class IslandController(
     }
     var lineStageEnabled: Boolean = true
     var inlinePeekEnabled: Boolean = true
+    val isInlinePeeking: Boolean get() = inlineKey != null
     var expandedTimeoutMs: Long = 0L
     var keepExpanded: (String) -> Boolean = { false }
     var holdFocus: Boolean = false
@@ -471,7 +473,10 @@ class IslandController(
 
     private fun inlineBubbleIfDisabled(item: IslandItem): IslandItem {
         val bubble = item.sideBubble
-        if (secondaryBubbleEnabled || bubble == null || bubble.whenOccupiedOnly) return item
+        if (bubble == null || bubble.whenOccupiedOnly) return item
+        val bubbled = secondaryBubbleEnabled &&
+            (notificationBubbleEnabled || bubble.priority != SideBubblePriority.NOTIFICATION)
+        if (bubbled) return item
         return item.withInlineBubble(inlineBubbleCell(bubble, item.key), replace = !item.compactVisible || bubble.priority == SideBubblePriority.MEDIA)
     }
 

@@ -60,6 +60,12 @@
     <string name="island_hide_media_in_owner_app_title">Қолданба ішінде медиа ойнатқышты жасыру</string>
     <string name="island_tap_to_open_expanded_title">Кеңейтілген күйде түртіп ашу</string>
     <string name="island_statusbar_aware_width_title">Енін күй жолағына бейімдеу</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_push_ends_title">Push items towards the ends</string>
+    <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_statusbar_ignore_notifications_title">Хабарландыруларды елемеу</string>
     <string name="island_neural_expressive_title">Кеңейтілген аралдың Neural Expressive анимациялары</string>
     <string name="island_neural_expressive_always_title">Кеңейткенде әрдайым көрсету</string>
@@ -77,6 +83,7 @@
     <string name="island_dismiss_direction_down">Төмен</string>
     <string name="island_media_bubble_title">Көпіршік түрінде көрсету</string>
     <string name="island_media_bubble_fill_art_title">Альбом мұқабасымен толтыру</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">Жайылған күйде қалдыру</string>
     <string name="island_transparency_title">Аралдың мөлдірлігі</string>
     <string name="island_transparency_intensity_title">Мөлдірлік деңгейі</string>

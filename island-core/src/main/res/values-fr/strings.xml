@@ -110,6 +110,12 @@
     <string name="island_rotation_mode_landscape">Only when landscape</string>
     <string name="island_tap_to_open_expanded_title">Tap to open when expanded</string>
     <string name="island_statusbar_aware_width_title">Statusbar aware width</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_push_ends_title">Push items towards the ends</string>
+    <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_statusbar_ignore_notifications_title">Ignore notifications</string>
     <string name="island_neural_expressive_title">Neural Expressive expanded animations</string>
     <string name="island_neural_expressive_always_title">Always show on expansion</string>
@@ -127,6 +133,7 @@
     <string name="island_dismiss_direction_down">Down</string>
     <string name="island_media_bubble_title">Show as a bubble</string>
     <string name="island_media_bubble_fill_art_title">Fill album art</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">Garder développé</string>
     <string name="island_transparency_title">Island transparency</string>
     <string name="island_transparency_intensity_title">Transparency intensity</string>

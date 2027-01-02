@@ -1,5 +1,9 @@
 package com.sameerasw.island.ui
 
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import com.sameerasw.island.state.CompactCellWidths
 import com.sameerasw.island.model.SideBubble
 import kotlin.math.roundToInt
@@ -56,6 +60,7 @@ import com.sameerasw.island.ui.components.LocalIslandChipInk
 import com.sameerasw.island.ui.components.LocalIslandIconColor
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +72,36 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Constraints
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.state.IslandUiState
+
+private fun Modifier.stackGestures(key: String, onTap: () -> Unit, onLongPress: () -> Unit): Modifier =
+    pointerInput(key) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            down.consume()
+            var moved = false
+            var up: PointerInputChange? = null
+            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (up == null && !moved) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    moved = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                    if (!change.pressed) up = change
+                }
+                true
+            } != null
+            if (released) {
+                up?.takeUnless { moved || it.isConsumed }?.let {
+                    it.consume()
+                    onTap()
+                }
+            } else {
+                onLongPress()
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
+            }
+        }
+    }
 
 @Composable
 private fun ChipUnit(color: Color, spec: IslandLayoutSpec, startNeighbor: Boolean, endNeighbor: Boolean, content: @Composable () -> Unit) {
@@ -93,19 +128,31 @@ private fun ChipUnit(color: Color, spec: IslandLayoutSpec, startNeighbor: Boolea
     }
 }
 
+private fun scaleOf(cellKey: String, fontScale: Float): Float =
+    if (FIXED_SIZE_CELLS.any { cellKey.startsWith(it) }) 1f else fontScale
+
 @Composable
-private fun ScaledCell(scale: Float, content: @Composable () -> Unit) {
+private fun ScaledCell(scale: Float, growth: Float, onHeight: (Int) -> Unit = {}, content: @Composable () -> Unit) {
     val base = LocalDensity.current
-    Box(Modifier.fitHeight()) {
-        if (scale == 1f) {
+    val cellSize = LocalIslandCellSize.current
+    val reported = Modifier.layout { measurable, c ->
+        val placeable = measurable.measure(c)
+        onHeight(placeable.height)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    Box(reported.fitHeight()) {
+        if (scale == 1f && growth == 1f) {
             content()
         } else {
-            CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale / scale)) { content() }
+            CompositionLocalProvider(
+                LocalDensity provides Density(base.density * scale * growth, base.fontScale / (scale * growth)),
+                LocalIslandCellSize provides cellSize / growth,
+            ) { content() }
         }
     }
 }
 
-private fun Modifier.fitHeight(): Modifier =
+internal fun Modifier.fitHeight(): Modifier =
     layout { measurable, c ->
         val placeable = measurable.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
         val limit = c.maxHeight
@@ -152,13 +199,15 @@ fun CompactTemplate(
     spec: IslandLayoutSpec,
     onCellTap: (String) -> Unit,
     onCellLongPress: (String) -> Unit,
+    onStackLongPress: (itemKey: String, cellKey: String) -> Unit = { itemKey, _ -> onCellLongPress(itemKey) },
     bubble: CompactBubble = CompactBubble(),
     splitBubble: CompactBubble = CompactBubble(),
     onSlack: (Int) -> Unit = {},
     onBaseWidth: (Int) -> Unit = {},
     onNeed: (bubbleSide: Int, splitSide: Int) -> Unit = { _, _ -> },
 ) {
-    val cellScale = spec.fontScale.coerceIn(0.8f, 1.3f)
+    val cellScale = spec.fontScale
+    val cellGrowth = if (spec.cameraDiameter > 0.dp) (spec.cellSize / spec.cameraDiameter).coerceAtLeast(1f) else 1f
     val iconColor = LocalIslandIconColor.current
     val primary = MaterialTheme.colorScheme.primary
     val cells = buildMap {
@@ -193,6 +242,7 @@ fun CompactTemplate(
     val afterUnits = group(state.arrangement.after, false)
 
     val known = remember { HashMap<String, SlotUnit>() }
+    val contentHeights = remember { mutableStateMapOf<String, Int>() }
     (beforeUnits + afterUnits).forEach { known[it.key] = it }
     val multiPart = (beforeUnits + afterUnits).flatMap { u -> u.cells.map { u.itemKey } }
         .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
@@ -258,11 +308,21 @@ fun CompactTemplate(
             val unit = k?.let { known[it] }
             val live = k != null && k == target
             if (unit != null) {
-                val tap = Modifier.pointerInput(unit.itemKey) {
-                    detectTapGestures(
+                val stackKey = unit.cells.map { it.cell.key }
+                    .firstOrNull { it == NOTIFICATION_QUEUE_CELL || it.startsWith(INLINE_BUBBLE_CELL) }
+                val tap = if (stackKey != null) {
+                    Modifier.stackGestures(
+                        key = stackKey,
                         onTap = { onCellTap(unit.itemKey) },
-                        onLongPress = { onCellLongPress(unit.itemKey) },
+                        onLongPress = { onStackLongPress(unit.itemKey, stackKey) },
                     )
+                } else {
+                    Modifier.pointerInput(unit.itemKey) {
+                        detectTapGestures(
+                            onTap = { onCellTap(unit.itemKey) },
+                            onLongPress = { onCellLongPress(unit.itemKey) },
+                        )
+                    }
                 }
                 val measured = tap.clipToBounds().layout { measurable, c ->
                     val p = measurable.measure(c.copy(maxWidth = Constraints.Infinity))
@@ -299,15 +359,17 @@ fun CompactTemplate(
                                             },
                                         ),
                                     contentAlignment = Alignment.Center,
-                                ) { ScaledCell(cellScale) { member.cell.content() } }
+                                ) { ScaledCell(scaleOf(member.cell.key, cellScale), cellGrowth) { member.cell.content() } }
                             }
                         }
                     }
                 } else {
-                    Box(
-                        modifier = if (unit.itemKey in multiPart) measured.height(spec.cellSize) else measured.height(spec.cellSize).defaultMinSize(minWidth = spec.cellSize),
-                        contentAlignment = Alignment.Center,
-                    ) { ScaledCell(cellScale) { unit.cells[0].cell.content() } }
+                    Box(measured.height(spec.cellSize), contentAlignment = Alignment.Center) {
+                        val cellKey = unit.cells[0].cell.key
+                        ScaledCell(scaleOf(cellKey, cellScale), cellGrowth, { if (contentHeights[cellKey] != it) contentHeights[cellKey] = it }) {
+                            unit.cells[0].cell.content()
+                        }
+                    }
                 }
             }
         }
@@ -330,11 +392,11 @@ fun CompactTemplate(
             SideEffect { settled[0] = true }
         },
     ) { measurables, constraints ->
-        val spacing = spec.cellSpacing.roundToPx()
+        val spacing = maxOf(spec.cellSpacing, MIN_CELL_SPACING).roundToPx()
         val cameraSlot = spec.cameraSlotWidth.roundToPx()
         val limitLeft = CompactSideLimits.left.intValue
         val limitRight = CompactSideLimits.right.intValue
-        val reserve = spacing + spec.edgeInset.roundToPx()
+        val reserve = spacing + ((spec.compactHeight - spec.cellSize * TYPICAL_CONTENT_FRACTION) / 2).roundToPx()
         val bubbleNow = if (state.sideBubble != null) bubble.extent().coerceAtLeast(0) else 0
         CompactCellWidths.bubbleExtent =
             if (state.sideBubble != null) maxOf(bubbleNow, CompactCellWidths.bubbleExtent) else 0
@@ -382,11 +444,11 @@ fun CompactTemplate(
         val right = placeables.drop(beforeCount).filter { it.width > 0 }
         val chipGap = 2.dp.roundToPx()
         val itemOf = HashMap<Placeable, String>()
-        val padded = HashSet<Placeable>()
+        val contentHeightOf = HashMap<Placeable, Int>()
         placeables.forEachIndexed { i, p ->
             val unit = if (i < beforeSlots) beforeUnits.getOrNull(beforeSlots - 1 - i) else afterUnits.getOrNull(i - beforeSlots)
             if (unit != null) itemOf[p] = unit.itemKey
-            if (unit?.cells?.any { it.cell.edgePadded } == true) padded.add(p)
+            if (unit != null && unit.chipColor == null) contentHeights[unit.cells[0].cell.key]?.let { contentHeightOf[p] = it }
         }
         val siblingGap = spacing / 2
         fun gapAfter(list: List<Placeable>, i: Int) = when {
@@ -399,21 +461,19 @@ fun CompactTemplate(
         val height = spec.compactHeight.roundToPx()
         
         val squareCell = spec.cellSize.roundToPx()
-        val opticalInset = spec.edgeInset.roundToPx()
         fun edgeInset(outer: Placeable?) =
-            if (outer != null && outer !in chipPlaceables && (outer.width > squareCell || itemOf[outer] in multiPart || outer in padded)) opticalInset else 0
+            if (outer == null) 0 else ((height - (contentHeightOf[outer] ?: squareCell)) / 2).coerceAtLeast(0)
         if (cameraSlot == 0) {
             val cells = left + right
             onSlack(if (spec.balanceCompact) bubble.extent().coerceAtLeast(0) else 0)
             if (cells.isEmpty()) return@Layout layout(0, height) {}
-            val pad = ((height - squareCell) / 2).coerceAtLeast(0)
             val startInset = edgeInset(cells.first())
             val endInset = edgeInset(cells.last())
-            val width = pad * 2 + startInset + endInset + content(cells)
+            val width = startInset + endInset + content(cells)
             onBaseWidth(width)
             onNeed(-1, -1)
             return@Layout layout(width, height) {
-                var x = pad + startInset
+                var x = startInset
                 cells.forEachIndexed { index, it ->
                     tucked(it, x, (height - it.height) / 2, width / 2f)
                     x += it.width + gapAfter(cells, index)
@@ -428,7 +488,7 @@ fun CompactTemplate(
             onBaseWidth(width)
             onNeed(-1, -1)
             return@Layout layout(width, height) {
-                var x = if (spec.growDirection > 0) cameraSlot else spacing + inset
+                var x = if (spec.growDirection > 0) cameraSlot + spacing else inset
                 val camera = if (spec.growDirection > 0) cameraSlot / 2f else width - cameraSlot / 2f
                 cells.forEachIndexed { index, it ->
                     tucked(it, x, (height - it.height) / 2, camera)
@@ -475,12 +535,12 @@ fun CompactTemplate(
         val width = leftSide + rightSide + cameraSlot
         layout(width, height) {
             val camera = leftSide + cameraSlot / 2f
-            var x = spacing + leftInset
+            var x = leftInset
             left.forEachIndexed { index, it ->
                 tucked(it, x, (height - it.height) / 2, camera)
                 x += it.width + gapAfter(left, index)
             }
-            x = width - spacing - rightInset - content(right)
+            x = width - rightInset - content(right)
             right.forEachIndexed { index, it ->
                 tucked(it, x, (height - it.height) / 2, camera)
                 x += it.width + gapAfter(right, index)
@@ -490,6 +550,16 @@ fun CompactTemplate(
 }
 
 internal const val OPTICAL_INSET_RATIO = 0.15f
+
+private val MIN_CELL_SPACING = 4.dp
+
+internal const val NOTIFICATION_QUEUE_CELL = "notif.queue"
+
+private const val INLINE_BUBBLE_CELL = "bubble.inline."
+
+private val FIXED_SIZE_CELLS = listOf("notif.", "bubble.inline.", "media.pill")
+
+private const val TYPICAL_CONTENT_FRACTION = 0.7f
 
 internal const val DISMISS_TUCKED = 0.97f
 

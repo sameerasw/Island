@@ -160,6 +160,12 @@
     <string name="island_neural_expressive_title">Animación expresiva</string>
     <string name="island_neural_expressive_always_title">Siempre mostrar al expandir </string>
     <string name="island_statusbar_aware_width_title">Ancho de la barra de estado</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
+    <string name="island_replicate_push_ends_title">Push items towards the ends</string>
+    <string name="island_replicate_locked_toast">Can\'t be turned off while replicate statusbar is on</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Ocultar \"Ahora\"</string>
     <string name="island_themed_app_icons_title">Usar iconos de aplicaciones tematizados </string>
@@ -197,6 +203,7 @@
     <string name="island_dismiss_direction_down">Abajo</string>
     <string name="island_media_bubble_title">Mostrar como burbuja</string>
     <string name="island_media_bubble_fill_art_title">Fill album art</string>
+    <string name="island_media_wide_pill_title">Wide pill</string>
     <string name="island_media_keep_expanded_title">Mantener expandido</string>
     <string name="island_transparency_title">Transparencia de la isla </string>
     <string name="island_transparency_intensity_title">Intensidad</string>
