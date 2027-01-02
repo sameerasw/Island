@@ -102,6 +102,7 @@ fun IslandGlowOptionsBottomSheet(
                         selectedColorHex = viewModel.islandGlowColor.value,
                         onColorSelected = { viewModel.setIslandGlowColor(it) },
                         modifier = Modifier.link("custom_color"),
+                        liveUpdates = true,
                     )
                 }
             }

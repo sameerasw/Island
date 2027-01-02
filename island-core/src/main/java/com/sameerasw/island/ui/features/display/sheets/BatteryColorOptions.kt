@@ -65,6 +65,7 @@ fun BatteryColorOptions(
                             viewModel.setDuoBatteryLowColor(hex)
                         },
                         modifier = Modifier.link("battery_low_color_picker"),
+                        liveUpdates = true,
                     )
                 }
             }
@@ -105,6 +106,7 @@ fun BatteryColorOptions(
                             viewModel.setDuoBatteryCriticalColor(hex)
                         },
                         modifier = Modifier.link("battery_critical_color_picker"),
+                        liveUpdates = true,
                     )
                 }
             }
@@ -136,6 +138,7 @@ fun BatteryColorOptions(
                         viewModel.setDuoBatteryPowerSaveColor(hex)
                     },
                     modifier = Modifier.link("battery_power_save_color_picker"),
+                    liveUpdates = true,
                 )
             }
         }
@@ -167,6 +170,7 @@ fun BatteryColorOptions(
                     },
                     allowAuto = true,
                     modifier = Modifier.link("battery_charging_color_picker"),
+                    liveUpdates = true,
                 )
             }
         }
@@ -197,6 +201,7 @@ fun BatteryColorOptions(
                             viewModel.setIslandBatteryIdleColor(hex)
                         },
                         modifier = Modifier.link("battery_idle_color_picker"),
+                        liveUpdates = true,
                     )
                 }
             }

@@ -91,6 +91,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
                     onColorSelected = { viewModel.setIslandBorderOutlineColor(it) },
                     modifier = Modifier.link("custom_color"),
                     neutrals = listOf(IslandSettings.ISLAND_BORDER_OUTLINE_DEFAULT_COLOR, "#FFFFFF"),
+                    liveUpdates = true,
                 )
             }
         }

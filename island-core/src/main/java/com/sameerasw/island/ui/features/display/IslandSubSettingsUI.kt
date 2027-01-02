@@ -995,6 +995,7 @@ fun IslandVisualsSettingsUI(
                     },
                     modifier = Modifier.link("custom_color"),
                     tone = SpectrumTone.PASTEL,
+                    liveUpdates = true,
                 )
             }
 

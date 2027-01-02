@@ -290,6 +290,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     selectedColorHex = options.text(IslandSettings.KEY_DUO_CUSTOM_COLOR) { getDuoCustomColor() },
                     onColorSelected = { options.setText(IslandSettings.KEY_DUO_CUSTOM_COLOR, it) { hex -> setDuoCustomColor(hex) } },
                     modifier = Modifier.link("custom_color"),
+                    liveUpdates = true,
                 )
             }
             if (IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features) {
