@@ -16,7 +16,7 @@ import com.sameerasw.island.R
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
+import com.sameerasw.island.ui.core.pickers.ColorSpectrumPicker
 import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.DuoBatteryLevels
 import com.sameerasw.island.utils.HapticUtil
@@ -59,7 +59,7 @@ fun BatteryColorOptions(
                             linkKey = "battery_low_level",
                         )
                     }
-                    ColorSwatchPicker(
+                    ColorSpectrumPicker(
                         selectedColorHex = viewModel.duoBatteryLowColor.value,
                         onColorSelected = { hex ->
                             viewModel.setDuoBatteryLowColor(hex)
@@ -99,7 +99,7 @@ fun BatteryColorOptions(
                             linkKey = "battery_critical_level",
                         )
                     }
-                    ColorSwatchPicker(
+                    ColorSpectrumPicker(
                         selectedColorHex = viewModel.duoBatteryCriticalColor.value,
                         onColorSelected = { hex ->
                             viewModel.setDuoBatteryCriticalColor(hex)
@@ -130,7 +130,7 @@ fun BatteryColorOptions(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = viewModel.duoBatteryPowerSaveColor.value,
                     onColorSelected = { hex ->
                         viewModel.setDuoBatteryPowerSaveColor(hex)
@@ -160,7 +160,7 @@ fun BatteryColorOptions(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = viewModel.duoBatteryChargingColor.value,
                     onColorSelected = { hex ->
                         viewModel.setDuoBatteryChargingColor(hex)
@@ -191,7 +191,7 @@ fun BatteryColorOptions(
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut(),
                 ) {
-                    ColorSwatchPicker(
+                    ColorSpectrumPicker(
                         selectedColorHex = viewModel.islandBatteryIdleColor.value,
                         onColorSelected = { hex ->
                             viewModel.setIslandBatteryIdleColor(hex)

@@ -48,7 +48,7 @@ import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
+import com.sameerasw.island.ui.core.pickers.ColorSpectrumPicker
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
@@ -286,7 +286,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
             )
             DuoToggle(options, IslandSettings.KEY_DUO_USE_MATERIAL_YOU, R.drawable.rounded_palette_24, R.string.duo_material_you_title, default = true)
             Reveal(!options.flag(IslandSettings.KEY_DUO_USE_MATERIAL_YOU, true)) {
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = options.text(IslandSettings.KEY_DUO_CUSTOM_COLOR) { getDuoCustomColor() },
                     onColorSelected = { options.setText(IslandSettings.KEY_DUO_CUSTOM_COLOR, it) { hex -> setDuoCustomColor(hex) } },
                     modifier = Modifier.link("custom_color"),

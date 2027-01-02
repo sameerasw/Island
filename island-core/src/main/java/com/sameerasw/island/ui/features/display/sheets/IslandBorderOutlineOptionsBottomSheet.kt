@@ -18,17 +18,13 @@ import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
-import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
-import com.sameerasw.island.ui.core.pickers.DUO_PRESET_COLORS
+import com.sameerasw.island.ui.core.pickers.ColorSpectrumPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
 // Default gray first, then the shared preset palette.
-private val OUTLINE_COLORS =
-    listOf(IslandSettings.ISLAND_BORDER_OUTLINE_DEFAULT_COLOR) + DUO_PRESET_COLORS
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IslandBorderOutlineOptionsBottomSheet(
@@ -90,11 +86,11 @@ fun IslandBorderOutlineOptionsBottomSheet(
                     },
                 )
 
-                ColorSwatchPicker(
+                ColorSpectrumPicker(
                     selectedColorHex = viewModel.islandBorderOutlineColor.value,
                     onColorSelected = { viewModel.setIslandBorderOutlineColor(it) },
-                    colors = OUTLINE_COLORS,
                     modifier = Modifier.link("custom_color"),
+                    neutrals = listOf(IslandSettings.ISLAND_BORDER_OUTLINE_DEFAULT_COLOR, "#FFFFFF"),
                 )
             }
         }
