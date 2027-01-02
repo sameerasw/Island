@@ -103,6 +103,7 @@ class IslandController(
     }
     var lineStageEnabled: Boolean = true
     var inlinePeekEnabled: Boolean = true
+    val isInlinePeeking: Boolean get() = inlineKey != null
     var expandedTimeoutMs: Long = 0L
     var keepExpanded: (String) -> Boolean = { false }
     var holdFocus: Boolean = false

@@ -355,3 +355,6 @@ island_motion_blur
 island_notif_filter_categories
 island_notif_filter_mode
 island_notif_bubble_gesture
+island_statusbar_replicate
+island_statusbar_replicate_time_side
+island_statusbar_replicate_theme

@@ -18,7 +18,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 object SharedOverlayWindow {
-    enum class Layer { Island, Duo }
+    enum class Layer { Island, Duo, StatusBar }
 
     private class Entry(val view: View, var rect: Rect?)
 

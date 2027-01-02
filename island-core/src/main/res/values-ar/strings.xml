@@ -69,6 +69,10 @@
     <string name="island_hide_media_in_owner_app_title">إخفاء مشغّل الوسائط داخل التطبيق</string>
     <string name="island_tap_to_open_expanded_title">النقر للفتح عند التوسيع</string>
     <string name="island_statusbar_aware_width_title">عرض يراعي شريط الحالة</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
     <string name="island_statusbar_ignore_notifications_title">تجاهل الإشعارات</string>
     <string name="island_neural_expressive_title">رسوم متحركة موسّعة Neural Expressive</string>
     <string name="island_neural_expressive_always_title">الإظهار دائمًا عند التوسيع</string>

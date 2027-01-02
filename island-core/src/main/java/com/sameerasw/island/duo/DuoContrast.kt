@@ -5,7 +5,6 @@ import android.graphics.Rect
 import android.view.SurfaceControl
 import android.view.View
 import android.view.ViewTreeObserver
-import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.ui.IslandBackdropBlurSupport
 
 // Follows the ring, and asks Essentials how light the screen behind it is
@@ -70,7 +69,7 @@ internal class DuoContrast(
         if (watched.isEmpty) return
         watched.setEmpty()
         watchedLayer = null
-        SystemBridge.current.stopWatchingBackdrop()
+        SharedBackdrop.stop(this)
     }
 
     private fun schedule() {
@@ -92,7 +91,7 @@ internal class DuoContrast(
         if (watched == bounds && watchedLayer === layer) return
         watched.set(bounds)
         watchedLayer = layer
-        SystemBridge.current.watchBackdrop(display.displayId, layer, Rect(bounds), onChanged)
+        SharedBackdrop.watch(this, display.displayId, layer, Rect(bounds), onChanged)
     }
 
     @SuppressLint("BlockedPrivateApi")

@@ -39,7 +39,7 @@ private const val WIFI_STROKE = 59f
 private val WIFI_ARC_RADII = floatArrayOf(126f, 223f, 320f)
 
 @Composable
-fun SignalBars(level: Int, color: Color, label: String?, modifier: Modifier = Modifier) {
+fun SignalBars(level: Int, color: Color, label: String?, modifier: Modifier = Modifier, dim: Color = Color.White.copy(alpha = 0.3f)) {
     val measurer = rememberTextMeasurer()
     val labelStyle = IslandTextStyles.compact.copy(
         fontSize = 7.sp,
@@ -55,7 +55,7 @@ fun SignalBars(level: Int, color: Color, label: String?, modifier: Modifier = Mo
         for (i in 0 until bars) {
             val barHeight = size.height * (i + 1) / bars
             drawRoundRect(
-                color = if (i < level) color else Color.White.copy(alpha = 0.3f),
+                color = if (i < level) color else dim,
                 topLeft = Offset(i * (barWidth + gap), size.height - barHeight),
                 size = Size(barWidth, barHeight),
                 cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
@@ -90,11 +90,10 @@ fun SignalIndicator(wifiLevel: Int?, mobileLevel: Int, rawColor: Color, label: S
 }
 
 @Composable
-fun WifiBars(level: Int, color: Color, modifier: Modifier = Modifier) {
+fun WifiBars(level: Int, color: Color, modifier: Modifier = Modifier, dim: Color = Color.White.copy(alpha = 0.3f)) {
     Canvas(modifier.size(width = 18.dp, height = 14.dp)) {
         val unit = size.height / WIFI_HEIGHT
         val center = Offset(size.width / 2f, WIFI_DOT_Y * unit)
-        val dim = Color.White.copy(alpha = 0.3f)
         drawCircle(if (level >= 1) color else dim, WIFI_DOT_RADIUS * unit, center)
         WIFI_ARC_RADII.forEachIndexed { index, arcRadius ->
             val radius = arcRadius * unit

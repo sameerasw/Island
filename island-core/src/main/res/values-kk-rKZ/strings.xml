@@ -60,6 +60,10 @@
     <string name="island_hide_media_in_owner_app_title">Қолданба ішінде медиа ойнатқышты жасыру</string>
     <string name="island_tap_to_open_expanded_title">Кеңейтілген күйде түртіп ашу</string>
     <string name="island_statusbar_aware_width_title">Енін күй жолағына бейімдеу</string>
+    <string name="island_replicate_statusbar_title">Replicate statusbar</string>
+    <string name="island_replicate_statusbar_description">Move out time and status icons out of island</string>
+    <string name="island_replicate_time_placement_title">Time placement</string>
+    <string name="island_replicate_theme_title">Statusbar theme</string>
     <string name="island_statusbar_ignore_notifications_title">Хабарландыруларды елемеу</string>
     <string name="island_neural_expressive_title">Кеңейтілген аралдың Neural Expressive анимациялары</string>
     <string name="island_neural_expressive_always_title">Кеңейткенде әрдайым көрсету</string>

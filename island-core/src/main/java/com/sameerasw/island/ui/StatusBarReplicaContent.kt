@@ -1,0 +1,119 @@
+package com.sameerasw.island.ui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.plugins.signal.SignalBars
+import com.sameerasw.island.plugins.signal.WifiBars
+import com.sameerasw.island.service.StatusBarReplicaState
+import com.sameerasw.island.ui.components.BatteryGlyph
+import com.sameerasw.island.ui.components.BatteryRing
+import com.sameerasw.island.ui.components.LocalIslandChipInk
+
+private const val DIM_ALPHA = 0.3f
+
+@Composable
+internal fun StatusBarReplicaContent(state: StatusBarReplicaState, onSideMeasured: (left: Boolean, width: Int) -> Unit) {
+    val systemTint = if (state.systemNight) Color.White else Color.Black
+    val target = when (state.theme) {
+        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT -> Color.White
+        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK -> Color.Black
+        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC ->
+            state.backdropLight?.let { if (it) Color.Black else Color.White } ?: systemTint
+        else -> systemTint
+    }
+    val content by animateColorAsState(target, label = "statusBarReplicaColor")
+    val away by animateFloatAsState(
+        if (state.hidden || state.collapsed) 1f else 0f,
+        IslandMotion.float(),
+        label = "statusBarReplicaAway",
+    )
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+        LocalIslandTextColor provides content,
+        LocalIslandChipInk provides content,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Side(state, left = true, away = { away }, onSideMeasured, Modifier.align(Alignment.TopStart)) {
+                if (state.timeOnRight) StatusIcons(state, content) else Clock(state)
+            }
+            Side(state, left = false, away = { away }, onSideMeasured, Modifier.align(Alignment.TopEnd)) {
+                if (state.timeOnRight) Clock(state) else StatusIcons(state, content)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Side(
+    state: StatusBarReplicaState,
+    left: Boolean,
+    away: () -> Float,
+    onSideMeasured: (Boolean, Int) -> Unit,
+    modifier: Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    val height = with(density) { state.heightPx.toDp() }
+    val padding = with(density) { state.sidePaddingPx.toDp() }
+    Row(
+        modifier
+            .offset { IntOffset(0, state.topPx) }
+            .height(height)
+            .graphicsLayer {
+                val progress = away().coerceIn(0f, 1f)
+                translationX = size.width * progress * if (left) -1f else 1f
+                alpha = 1f - progress
+            }
+            .onSizeChanged { onSideMeasured(left, it.width) }
+            .padding(start = if (left) padding else 0.dp, end = if (left) 0.dp else padding),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+@Composable
+private fun Clock(state: StatusBarReplicaState) {
+    Text(state.time, style = IslandTextStyles.compact, maxLines = 1, softWrap = false)
+}
+
+@Composable
+private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
+    val tint = state.iconColor ?: content
+    val dim = tint.copy(alpha = DIM_ALPHA)
+    state.cellLevel?.let { SignalBars(it, tint, null, dim = dim) }
+    state.wifiLevel?.let { WifiBars(it, tint, dim = dim) }
+    val battery = state.battery ?: return
+    val color = state.batteryColor ?: tint
+    val charging = battery.charging && state.batteryStatusIcon
+    val powerSave = battery.powerSave && state.batteryStatusIcon
+    val limited = battery.limited && state.batteryStatusIcon
+    if (state.batteryGlyph) {
+        BatteryGlyph(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited)
+    } else {
+        BatteryRing(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited)
+    }
+}

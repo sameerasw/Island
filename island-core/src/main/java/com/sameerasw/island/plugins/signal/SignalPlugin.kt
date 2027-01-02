@@ -42,6 +42,7 @@ class SignalPlugin : BaseIslandPlugin() {
 
     override val settingKeys = setOf(
         IslandSettings.KEY_ISLAND_SHOW_NETWORK,
+        IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
         IslandSettings.KEY_ISLAND_SHOW_SIGNAL,
         IslandSettings.KEY_ISLAND_SIGNAL_NETWORK_TYPES,
         IslandSettings.KEY_ISLAND_SIGNAL_SHOW_MODE,
@@ -267,7 +268,7 @@ class SignalPlugin : BaseIslandPlugin() {
 
     private fun render() {
         IslandSignalState.current.value = activeStatus()
-        if (ctx == null || !settings.isIslandShowNetworkEnabled() || !(settings.isIslandShowSignalEnabled() || settings.isIslandSignalWifiEnabled())) {
+        if (ctx == null || settings.isIslandStatusBarReplicateEnabled() || !settings.isIslandShowNetworkEnabled() || !(settings.isIslandShowSignalEnabled() || settings.isIslandSignalWifiEnabled())) {
             publish(null)
             return
         }

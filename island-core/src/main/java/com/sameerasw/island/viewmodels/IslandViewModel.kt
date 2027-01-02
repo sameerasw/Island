@@ -94,6 +94,9 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
+    val isIslandStatusBarReplicate = mutableStateOf(false)
+    val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
+    val islandStatusBarReplicateTheme = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
     val isIslandSecondaryBubble = mutableStateOf(true)
     val islandMaxItems = mutableStateOf(2)
     val isIslandAlwaysGestures = mutableStateOf(false)
@@ -315,6 +318,9 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandBackdropBlurRadius.floatValue = settings.getIslandBackdropBlurRadius()
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settings.isIslandStatusBarIgnoreNotificationsEnabled()
+        isIslandStatusBarReplicate.value = settings.isIslandStatusBarReplicateEnabled()
+        islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
+        islandStatusBarReplicateTheme.value = settings.getIslandStatusBarReplicateTheme()
         isIslandSecondaryBubble.value = settings.isIslandSecondaryBubbleEnabled()
         islandMaxItems.value = settings.getIslandMaxItems()
         isIslandAlwaysGestures.value = settings.isIslandAlwaysGesturesEnabled()
@@ -974,6 +980,21 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarIgnoreNotifications(enabled: Boolean) {
         isIslandStatusBarIgnoreNotifications.value = enabled
         settings.setIslandStatusBarIgnoreNotificationsEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicate(enabled: Boolean) {
+        isIslandStatusBarReplicate.value = enabled
+        settings.setIslandStatusBarReplicateEnabled(enabled)
+    }
+
+    fun setIslandStatusBarReplicateTimeSide(side: String) {
+        islandStatusBarReplicateTimeSide.value = side
+        settings.setIslandStatusBarReplicateTimeSide(side)
+    }
+
+    fun setIslandStatusBarReplicateTheme(theme: String) {
+        islandStatusBarReplicateTheme.value = theme
+        settings.setIslandStatusBarReplicateTheme(theme)
     }
 
     fun setIslandStatusBarAwareWidth(enabled: Boolean) {

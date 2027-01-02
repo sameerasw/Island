@@ -136,6 +136,8 @@ class IslandCoordinator(
     private val keyguardManager by lazy { service.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager }
     private val windowHost by lazy { IslandWindowHost(service, wm) }
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
+    private val statusBarReplica by lazy { StatusBarReplica(service, wm, settings, ::onReplicaEdges) }
+    private var replicaEdges: Pair<Int, Int>? = null
 
     private val controller = IslandController(
         scheduler = DelayScheduler { delayMs, action ->
@@ -397,6 +399,9 @@ class IslandCoordinator(
         }
         controller.onStateChanged = { state ->
             reportCameraOccupied(state.stage != IslandStage.Hidden && !(state.stage == IslandStage.Compact && state.arrangement.visibleItems.isEmpty()))
+            statusBarReplica.setCollapsed(
+                state.stage == IslandStage.Line || state.stage == IslandStage.Expanded || controller.isInlinePeeking,
+            )
             publishSideLimits()
             reportDismissed(controller.isDismissed && state.stage == IslandStage.Hidden)
         }
@@ -468,6 +473,7 @@ class IslandCoordinator(
 
     fun onBridgeChanged() {
         updateState()
+        mainHandler.post { if (running) statusBarReplica.renewContrast() }
         mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
         mainHandler.post { IslandNotificationListener.instance?.refreshEssentialsDuplicates() }
     }
@@ -775,6 +781,8 @@ class IslandCoordinator(
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             if (open) shadeOpenedAt = SystemClock.uptimeMillis()
+            syncReplicaVisibility()
+            if (running) syncStatusBar()
             windowHost.onShadeOpenChanged()
             if (open) showShade() else shadeWindow.setInteractive(false)
         }
@@ -792,6 +800,8 @@ class IslandCoordinator(
         }
         // Fails until the accessibility service is connected; onServiceConnected calls updateState() again.
         if (!attached) {
+            statusBarReplica.detach()
+            replicaEdges = null
             running = false
             revealing = false
             newScope.cancel()
@@ -1001,6 +1011,8 @@ class IslandCoordinator(
         controller.compactBubbleWidth = { cells, _ -> cells.toFloat() }
         CompactSideLimits.set(Int.MAX_VALUE, Int.MAX_VALUE)
         windowHost.detach()
+        statusBarReplica.detach()
+        replicaEdges = null
         IslandShade.onOpenChanged = null
         shadeWindow.dismiss()
         reportVisibility(false)
@@ -1174,6 +1186,7 @@ class IslandCoordinator(
         controller.lineStageEnabled = settings.isIslandLineStageEnabled()
         controller.inlinePeekEnabled = settings.isIslandInlinePeekEnabled()
         controller.maxCells = settings.getIslandMaxItems() * 2
+        applyStatusBarReplica(geo)
         compactMaxWidthPx = (lineWidth * density).toInt()
         applyStatusBarAwareWidth()
         controller.balanceCompact = settings.isIslandBalanceCompactEnabled()
@@ -1193,6 +1206,27 @@ class IslandCoordinator(
                 controller.holdsExpanded(it)
         }
         applyPreviewRing()
+    }
+
+    private fun applyStatusBarReplica(geo: CameraGeometry) {
+        if (running && settings.isIslandStatusBarReplicateEnabled()) {
+            statusBarReplica.show(geo) { content -> IslandThemed { content() } }
+            syncReplicaVisibility()
+        } else {
+            statusBarReplica.detach()
+            replicaEdges = null
+        }
+        if (running) syncStatusBar()
+    }
+
+    private fun syncReplicaVisibility() {
+        statusBarReplica.setHidden(isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen)
+    }
+
+    private fun onReplicaEdges(leftEnd: Int, rightStart: Int) {
+        replicaEdges = leftEnd to rightStart
+        controller.relayout()
+        publishSideLimits()
     }
 
     private var statusBarEdges: StatusBarLayoutUtil.Edges? = null
@@ -1270,6 +1304,12 @@ class IslandCoordinator(
             edges.startContentEnd?.let { left = minOf(left, ((geo.centerX - half).toInt() - it - margin).coerceAtLeast(0)) }
             edges.endContentStart?.let { right = minOf(right, (it - (geo.centerX + half).toInt() - margin).coerceAtLeast(0)) }
         }
+        replicaEdges?.takeUnless { controller.isInlinePeeking }?.let { (leftEnd, rightStart) ->
+            val margin = (STATUS_BAR_MARGIN_DP * service.resources.displayMetrics.density).toInt()
+            val half = geo.cameraSlotWidth / 2f
+            left = minOf(left, ((geo.centerX - half).toInt() - leftEnd - margin).coerceAtLeast(0))
+            right = minOf(right, (rightStart - (geo.centerX + half).toInt() - margin).coerceAtLeast(0))
+        }
         return left to right
     }
 
@@ -1324,6 +1364,8 @@ class IslandCoordinator(
             isFullscreenApp && settings.isIslandKeepInFullscreenEnabled() && settings.isIslandDisableInteractionsInFullscreenEnabled(),
         )
         syncGestureHitbox()
+        syncReplicaVisibility()
+        if (running) syncStatusBar()
     }
 
     private fun complicationCount(state: IslandUiState): Int =
@@ -1334,7 +1376,8 @@ class IslandCoordinator(
         val dynamic = settings.getBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, false)
         val compact = settings.getBoolean(IslandSettings.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR, false)
         val selective = settings.getBoolean(IslandSettings.KEY_ISLAND_HIDE_ICONS_ENABLED, false)
-        if (!dynamic && !compact && !selective) {
+        val replicated = statusBarReplica.isShowing
+        if (!dynamic && !compact && !selective && !replicated) {
             IslandStatusBarHider.restore(service)
             return
         }
@@ -1342,6 +1385,10 @@ class IslandCoordinator(
         val peekOrExpanded = dynamic && (state.stage == IslandStage.Line || state.stage == IslandStage.Expanded)
         val crowdedCompact = compact && state.stage == IslandStage.Compact && complicationCount(state) >= 2
         val flags = mutableSetOf<String>()
+        if (replicated) {
+            flags += StatusBarManager.FLAG_SYSTEM_ICONS
+            flags += StatusBarManager.FLAG_CLOCK
+        }
         if (peekOrExpanded || crowdedCompact) {
             flags += StatusBarManager.FLAG_SYSTEM_ICONS
             flags += StatusBarManager.FLAG_NOTIFICATION_ICONS
@@ -1395,6 +1442,7 @@ class IslandCoordinator(
         if (baseKey in LIVE_UPDATE_HIDING_KEYS) LiveUpdateSnoozer.onSettingChanged()
         if (baseKey in ESSENTIALS_CARD_KEYS) IslandNotificationListener.instance?.refreshEssentialsDuplicates()
         if (running) {
+            statusBarReplica.refresh()
             if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
             plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
         }
@@ -1530,6 +1578,7 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_MAX_ITEMS,
             IslandSettings.KEY_ISLAND_STATUSBAR_AWARE_WIDTH,
             IslandSettings.KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS,
+            IslandSettings.KEY_ISLAND_STATUSBAR_REPLICATE,
         )
         private const val STATUS_BAR_POLL_MS = 1000L
         private const val STATUS_BAR_MARGIN_DP = 10f

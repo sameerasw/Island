@@ -614,7 +614,106 @@ fun IslandPlacementSettingsUI(
                     )
                 }
             }
+            RoundedCardContainer(
+                spacing = 2.dp,
+                cornerRadius = 24.dp,
+            ) {
+                ReplicateStatusBarSettings(viewModel)
+            }
         }
+    }
+}
+
+@Composable
+private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
+    val view = LocalView.current
+    IconToggleItem(
+        iconRes = R.drawable.rounded_signal_cellular_alt_24,
+        title = stringResource(R.string.island_replicate_statusbar_title),
+        description = stringResource(R.string.island_replicate_statusbar_description),
+        modifier = Modifier.link("statusbar_replicate"),
+        isChecked = viewModel.isIslandStatusBarReplicate.value,
+        onCheckedChange = { checked ->
+            HapticUtil.performVirtualKeyHaptic(view)
+            viewModel.setIslandStatusBarReplicate(checked)
+        },
+    )
+
+    AnimatedVisibility(
+        visible = viewModel.isIslandStatusBarReplicate.value,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val left = stringResource(R.string.island_camera_position_left)
+            val right = stringResource(R.string.island_camera_position_right)
+            InlineChoice(
+                title = R.string.island_replicate_time_placement_title,
+                link = "statusbar_replicate_time_side",
+                items = listOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT, IslandSettings.ISLAND_CAMERA_POSITION_RIGHT),
+                selected = viewModel.islandStatusBarReplicateTimeSide.value,
+                label = { if (it == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT) right else left },
+                onSelected = viewModel::setIslandStatusBarReplicateTimeSide,
+            )
+
+            val dynamic = stringResource(R.string.island_icon_color_dynamic)
+            val system = stringResource(R.string.island_time_format_system)
+            val light = stringResource(R.string.duo_outline_color_light)
+            val dark = stringResource(R.string.duo_outline_color_dark)
+            InlineChoice(
+                title = R.string.island_replicate_theme_title,
+                link = "statusbar_replicate_theme",
+                items = listOf(
+                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC,
+                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM,
+                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT,
+                    IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK,
+                ),
+                selected = viewModel.islandStatusBarReplicateTheme.value,
+                label = {
+                    when (it) {
+                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC -> dynamic
+                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT -> light
+                        IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_DARK -> dark
+                        else -> system
+                    }
+                },
+                onSelected = viewModel::setIslandStatusBarReplicateTheme,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InlineChoice(
+    title: Int,
+    link: String,
+    items: List<String>,
+    selected: String,
+    label: (String) -> String,
+    onSelected: (String) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .link(link)
+            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+            .padding(top = 12.dp),
+    ) {
+        TranslatableText(
+            stringResId = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        SegmentedPicker(
+            items = items,
+            selectedItem = selected,
+            onItemSelected = onSelected,
+            labelProvider = label,
+            title = title,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

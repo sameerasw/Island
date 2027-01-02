@@ -274,6 +274,13 @@ class IslandSettings(
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
         const val KEY_ISLAND_MOTION_BLUR = "island_motion_blur"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE = "island_statusbar_replicate"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE = "island_statusbar_replicate_time_side"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_THEME = "island_statusbar_replicate_theme"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
+        const val ISLAND_STATUSBAR_REPLICATE_THEME_DARK = "dark"
         const val KEY_ISLAND_STATUSBAR_IGNORE_NOTIFICATIONS = "island_statusbar_ignore_notifications"
         const val KEY_ISLAND_SECONDARY_BUBBLE = "island_secondary_bubble"
         const val KEY_ISLAND_MAX_ITEMS = "island_max_items"
@@ -1512,6 +1519,17 @@ class IslandSettings(
     fun getIslandTransparencyIntensity(): Float = getFloat(KEY_ISLAND_TRANSPARENCY_INTENSITY, 1f)
 
     fun setIslandTransparencyIntensity(value: Float) = putFloat(KEY_ISLAND_TRANSPARENCY_INTENSITY, value)
+
+    fun isIslandStatusBarReplicateEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE, false)
+    fun setIslandStatusBarReplicateEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE, enabled)
+
+    fun getIslandStatusBarReplicateTimeSide(): String =
+        getString(KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE, null) ?: ISLAND_CAMERA_POSITION_LEFT
+    fun setIslandStatusBarReplicateTimeSide(side: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_TIME_SIDE, side)
+
+    fun getIslandStatusBarReplicateTheme(): String =
+        getString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, null) ?: ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM
+    fun setIslandStatusBarReplicateTheme(theme: String) = putString(KEY_ISLAND_STATUSBAR_REPLICATE_THEME, theme)
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 
