@@ -203,6 +203,11 @@ private fun readableOnDark(color: Color): Color {
 
 
 private const val SURFACE_PULSE_DURATION_MS = 1450
+private fun IslandUiState.tintItem(key: String?): IslandItem? = items[key]?.takeUnless {
+    stage != IslandStage.Line && stage != IslandStage.Expanded &&
+        it.key == NotificationsPlugin.ITEM_KEY && !it.inlinePeek
+}
+
 @Composable
 fun IslandRoot(
     state: IslandUiState,
@@ -219,14 +224,14 @@ fun IslandRoot(
     fun iconFor(accent: Color?): Color =
         readableOnDark(chargingAccent ?: if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
     val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
-        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.tintItem(key)?.accent }
     if (IslandColorBridge.enabled) {
-        val bridgedColor = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent)
+        val bridgedColor = iconFor(state.tintItem(state.focusedKey)?.accent ?: compactAccent)
         LaunchedEffect(bridgedColor) { IslandColorBridge.publish(bridgedColor.toArgb()) }
     }
     IslandRootContent(
         state, targetSpec, actions, onTargetBoundsChanged, registerCollapseAnimator, showCameraRing, cameraGeometry,
-        iconTarget = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent),
+        iconTarget = iconFor(state.tintItem(state.focusedKey)?.accent ?: compactAccent),
         collapsedIconTarget = iconFor(compactAccent),
     )
 }
@@ -332,9 +337,9 @@ private fun IslandRootContent(
         else -> outlineShown
     }
 
-    val pulseAccent = state.items[state.focusedKey]?.accent
+    val pulseAccent = state.tintItem(state.focusedKey)?.accent
     val compactOutline = state.items[MediaPlugin.ITEM_KEY]?.accent
-        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.let { it.outlineAccent ?: it.accent } }
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.tintItem(key)?.let { it.outlineAccent ?: it.accent } }
     val shadowFactor = animateFloatAsState(
         when {
             !spec.shadow -> 0f
@@ -357,7 +362,7 @@ private fun IslandRootContent(
         label = "islandShadowColor",
     )
     val dynamicOutline: Color? = if (spec.outlineDynamic) {
-        val focused = state.items[state.focusedKey]
+        val focused = state.tintItem(state.focusedKey)
         (focused?.outlineAccent ?: focused?.accent) ?: compactOutline
     } else {
         null
