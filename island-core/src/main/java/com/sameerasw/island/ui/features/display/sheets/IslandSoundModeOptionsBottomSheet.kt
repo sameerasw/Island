@@ -67,6 +67,12 @@ fun IslandSoundModeOptionsBottomSheet(
                     },
                 )
                 IslandPrefToggle(
+                    settingKey = IslandSettings.KEY_ISLAND_SOUND_MODE_ONLY_MODES,
+                    iconRes = R.drawable.rounded_do_not_disturb_on_24,
+                    title = stringResource(R.string.island_sound_mode_only_modes_title),
+                    modifier = Modifier.link("sound_mode_only_modes"),
+                )
+                IslandPrefToggle(
                     settingKey = IslandSettings.KEY_ISLAND_SOUND_MODE_VIBRATE_SHAKE,
                     iconRes = R.drawable.rounded_mobile_vibrate_24,
                     title = stringResource(R.string.island_sound_mode_vibrate_shake_title),

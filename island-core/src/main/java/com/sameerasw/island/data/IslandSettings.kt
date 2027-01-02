@@ -327,6 +327,7 @@ class IslandSettings(
         const val KEY_ISLAND_SIGNAL_SHOW_MODE = "island_signal_show_mode"
         const val KEY_ISLAND_SHOW_SOUND_MODE = "island_show_sound_mode"
         const val KEY_ISLAND_SOUND_MODE_KEEP_ICON = "island_sound_mode_keep_icon"
+        const val KEY_ISLAND_SOUND_MODE_ONLY_MODES = "island_sound_mode_only_modes"
         const val KEY_ISLAND_SOUND_MODE_STYLE = "island_sound_mode_style"
         const val ISLAND_SOUND_MODE_STYLE_MINIMAL = "minimal"
         const val ISLAND_SOUND_MODE_STYLE_COMPACT = "compact"
@@ -1279,6 +1280,7 @@ class IslandSettings(
 
     fun isIslandSoundModeKeepIconEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, true)
     fun setIslandSoundModeKeepIconEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_SOUND_MODE_KEEP_ICON, enabled)
+    fun isIslandSoundModeOnlyModesEnabled(): Boolean = getBoolean(KEY_ISLAND_SOUND_MODE_ONLY_MODES, false)
 
     fun getIslandSoundModeStyle(): String =
         getString(KEY_ISLAND_SOUND_MODE_STYLE, null)?.takeIf { it == ISLAND_SOUND_MODE_STYLE_MINIMAL } ?: ISLAND_SOUND_MODE_STYLE_COMPACT

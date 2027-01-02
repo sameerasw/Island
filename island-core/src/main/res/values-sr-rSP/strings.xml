@@ -362,4 +362,5 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="island_sound_mode_only_modes_title">Прикажи само режиме</string>
 </resources>

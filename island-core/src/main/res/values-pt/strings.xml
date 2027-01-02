@@ -117,6 +117,7 @@
     <string name="island_media_keep_when_paused_title">Manter em modo de recuperação quando pausado</string>
     <string name="island_media_show_previous_title">mostrar botão para voltar a música anterior</string>
     <string name="island_sound_mode_keep_icon_title">Continuar mostrando o ícone</string>
+    <string name="island_sound_mode_only_modes_title">Mostrar apenas modos</string>
     <string name="island_preview_stage_title">pré-visualização</string>
     <string name="island_call_show_peek">Espiar</string>
     <string name="island_call_show_expanded">Expandido</string>

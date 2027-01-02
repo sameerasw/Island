@@ -144,6 +144,7 @@
     <string name="island_pulse_shadow_duration_title">Duración de la Animación</string>
     <string name="island_max_items_title">Número máximo de elementos a mostrar</string>
     <string name="island_sound_mode_keep_icon_title">Muestra el Icono</string>
+    <string name="island_sound_mode_only_modes_title">Mostrar solo modos</string>
     <string name="island_sound_mode_style_title">Estilo de alerta del modo de sonido</string>
     <string name="island_sound_mode_style_minimal">Mínimo</string>
     <string name="island_sound_mode_style_compact">Compacto</string>
