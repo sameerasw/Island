@@ -67,7 +67,7 @@ internal class StatusBarReplicaState {
     var theme by mutableStateOf(IslandSettings.ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM)
     var systemNight by mutableStateOf(false)
     var backdropLight by mutableStateOf<Boolean?>(null)
-    var hidden by mutableStateOf(false)
+    var hidden by mutableStateOf(true)
     var topPx by mutableStateOf(0)
     var heightPx by mutableStateOf(0)
     var contentPx by mutableStateOf(0)
@@ -102,7 +102,10 @@ internal class StatusBarReplica(
     private var leftWidth = 0
     private var rightWidth = 0
 
-    val isShowing: Boolean get() = view != null && !state.hidden
+    private var wantsHidden = true
+    private val reveal = Runnable { state.hidden = false }
+
+    val isShowing: Boolean get() = view != null && !wantsHidden
 
     fun show(geometry: CameraGeometry, wrapper: @Composable (@Composable () -> Unit) -> Unit) {
         screenWidth = geometry.screenWidth
@@ -140,11 +143,21 @@ internal class StatusBarReplica(
         view = null
         leftWidth = 0
         rightWidth = 0
+        handler.removeCallbacks(reveal)
+        wantsHidden = true
+        state.hidden = true
         state.backdropLight = null
     }
 
-    fun setHidden(hidden: Boolean) {
-        state.hidden = hidden
+    fun setHidden(hidden: Boolean, revealDelayMs: Long) {
+        if (hidden) {
+            wantsHidden = true
+            handler.removeCallbacks(reveal)
+            state.hidden = true
+        } else if (wantsHidden) {
+            wantsHidden = false
+            handler.postDelayed(reveal, revealDelayMs)
+        }
     }
 
     fun setIsland(left: Int, right: Int, shown: Boolean, extraLeft: Int, extraRight: Int) {

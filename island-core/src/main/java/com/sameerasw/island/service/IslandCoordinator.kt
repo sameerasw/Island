@@ -139,6 +139,8 @@ class IslandCoordinator(
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
     private val statusBarReplica by lazy { StatusBarReplica(service, wm, settings, ::onReplicaEdges) }
     private var replicaEdges: Pair<Int, Int>? = null
+    private var replicaLocked = false
+    private var replicaUnlockedAt = -REPLICA_UNLOCK_WINDOW_MS
     private var islandBounds: IntRect? = null
     private var islandExtraLeft = 0
     private var islandExtraRight = 0
@@ -1229,8 +1231,22 @@ class IslandCoordinator(
     }
 
     private fun syncReplicaVisibility() {
-        statusBarReplica.setHidden(isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen)
+        val locked = isDeviceShowingLock
+        val lockChanged = locked != replicaLocked
+        if (lockChanged && !locked) replicaUnlockedAt = SystemClock.uptimeMillis()
+        val settling = SystemClock.uptimeMillis() - replicaUnlockedAt < REPLICA_UNLOCK_WINDOW_MS
+        statusBarReplica.setHidden(
+            locked || isContentSuppressed || isShadeExpanded || isFullscreenApp || hiding || IslandShade.isOpen,
+            revealDelayMs = if (settling) REPLICA_UNLOCK_DELAY_MS else 0L,
+        )
+        if (lockChanged) {
+            replicaLocked = locked
+            controller.relayout()
+            publishSideLimits()
+        }
     }
+
+    private val isDeviceShowingLock get() = isScreenOff || isDreaming || keyguardManager?.isKeyguardLocked == true
 
     private fun onIslandBounds(bounds: IntRect) {
         windowHost.onTargetBoundsChanged(bounds)
@@ -1365,7 +1381,7 @@ class IslandCoordinator(
             edges.startContentEnd?.let { left = minOf(left, ((geo.centerX - half).toInt() - it - margin).coerceAtLeast(0)) }
             edges.endContentStart?.let { right = minOf(right, (it - (geo.centerX + half).toInt() - margin).coerceAtLeast(0)) }
         }
-        replicaEdges?.takeUnless { controller.isInlinePeeking }?.let { (leftEnd, rightStart) ->
+        replicaEdges?.takeUnless { controller.isInlinePeeking || isDeviceShowingLock }?.let { (leftEnd, rightStart) ->
             val margin = (STATUS_BAR_MARGIN_DP * service.resources.displayMetrics.density).toInt()
             val half = geo.cameraSlotWidth / 2f
             left = minOf(left, ((geo.centerX - half).toInt() - leftEnd - margin).coerceAtLeast(0))
@@ -1646,6 +1662,8 @@ class IslandCoordinator(
         private const val STATUS_BAR_MARGIN_DP = 10f
         private const val STATUS_BAR_TOLERANCE_DP = 2f
         private const val GROW_SLACK_DP = 12f
+        private const val REPLICA_UNLOCK_WINDOW_MS = 1500L
+        private const val REPLICA_UNLOCK_DELAY_MS = 600L
         private const val ISLAND_SETTLE_MS = 400L
         private const val MIN_CELL_SPACING_DP = 4f
         private const val TYPICAL_CONTENT_FRACTION = 0.7f

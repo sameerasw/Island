@@ -85,16 +85,19 @@ private fun Side(
     val density = LocalDensity.current
     val height = with(density) { state.heightPx.toDp() }
     var width by remember { mutableIntStateOf(0) }
-    val extra by animateIntAsState(if (left) state.islandExtraLeftPx else state.islandExtraRightPx, label = "statusBarReplicaExtra")
+    val extraLeft by animateIntAsState(state.islandExtraLeftPx, label = "statusBarReplicaExtraLeft")
+    val extraRight by animateIntAsState(state.islandExtraRightPx, label = "statusBarReplicaExtraRight")
     val centering by animateFloatAsState(
         if (state.pushToEnds || !state.islandShown) 0f else 1f,
         IslandMotion.float(),
         label = "statusBarReplicaCentering",
     )
     val hiding by animateFloatAsState(if (state.hidden) 1f else 0f, IslandMotion.float(), label = "statusBarReplicaHiding")
-    val room = (if (left) state.islandLeftPx else state.screenWidthPx - state.islandRightPx) - extra
+    val leftRoom = state.islandLeftPx - extraLeft
+    val rightRoom = state.screenWidthPx - state.islandRightPx - extraRight
+    val room = if (left) leftRoom else rightRoom
     val padding = state.sidePaddingPx
-    val centered = maxOf(padding.toFloat(), (room - width) / 2f)
+    val centered = maxOf(padding.toFloat(), (minOf(leftRoom, rightRoom) - width) / 2f)
     val inset = padding + (centered - padding) * centering
     val clearance = with(density) { ISLAND_CLEARANCE.roundToPx() }
     val pushed = if (width == 0) 0f else ((padding + width + clearance - room) / (width * PUSHED_OUT_FRACTION)).coerceIn(0f, 1f)
