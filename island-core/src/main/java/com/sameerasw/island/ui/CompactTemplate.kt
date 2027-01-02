@@ -1,5 +1,9 @@
 package com.sameerasw.island.ui
 
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import com.sameerasw.island.state.CompactCellWidths
 import com.sameerasw.island.model.SideBubble
 import kotlin.math.roundToInt
@@ -68,6 +72,36 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Constraints
 import com.sameerasw.island.model.CompactCell
 import com.sameerasw.island.state.IslandUiState
+
+private fun Modifier.stackGestures(key: String, onTap: () -> Unit, onLongPress: () -> Unit): Modifier =
+    pointerInput(key) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            down.consume()
+            var moved = false
+            var up: PointerInputChange? = null
+            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (up == null && !moved) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    moved = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                    if (!change.pressed) up = change
+                }
+                true
+            } != null
+            if (released) {
+                up?.takeUnless { moved || it.isConsumed }?.let {
+                    it.consume()
+                    onTap()
+                }
+            } else {
+                onLongPress()
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
+            }
+        }
+    }
 
 @Composable
 private fun ChipUnit(color: Color, spec: IslandLayoutSpec, startNeighbor: Boolean, endNeighbor: Boolean, content: @Composable () -> Unit) {
@@ -165,6 +199,7 @@ fun CompactTemplate(
     spec: IslandLayoutSpec,
     onCellTap: (String) -> Unit,
     onCellLongPress: (String) -> Unit,
+    onStackLongPress: (itemKey: String, cellKey: String) -> Unit = { itemKey, _ -> onCellLongPress(itemKey) },
     bubble: CompactBubble = CompactBubble(),
     splitBubble: CompactBubble = CompactBubble(),
     onSlack: (Int) -> Unit = {},
@@ -273,11 +308,21 @@ fun CompactTemplate(
             val unit = k?.let { known[it] }
             val live = k != null && k == target
             if (unit != null) {
-                val tap = Modifier.pointerInput(unit.itemKey) {
-                    detectTapGestures(
+                val stackKey = unit.cells.map { it.cell.key }
+                    .firstOrNull { it == NOTIFICATION_QUEUE_CELL || it.startsWith(INLINE_BUBBLE_CELL) }
+                val tap = if (stackKey != null) {
+                    Modifier.stackGestures(
+                        key = stackKey,
                         onTap = { onCellTap(unit.itemKey) },
-                        onLongPress = { onCellLongPress(unit.itemKey) },
+                        onLongPress = { onStackLongPress(unit.itemKey, stackKey) },
                     )
+                } else {
+                    Modifier.pointerInput(unit.itemKey) {
+                        detectTapGestures(
+                            onTap = { onCellTap(unit.itemKey) },
+                            onLongPress = { onCellLongPress(unit.itemKey) },
+                        )
+                    }
                 }
                 val measured = tap.clipToBounds().layout { measurable, c ->
                     val p = measurable.measure(c.copy(maxWidth = Constraints.Infinity))
@@ -507,6 +552,10 @@ fun CompactTemplate(
 internal const val OPTICAL_INSET_RATIO = 0.15f
 
 private val MIN_CELL_SPACING = 4.dp
+
+internal const val NOTIFICATION_QUEUE_CELL = "notif.queue"
+
+private const val INLINE_BUBBLE_CELL = "bubble.inline."
 
 private val FIXED_SIZE_CELLS = listOf("notif.", "bubble.inline.", "media.pill")
 

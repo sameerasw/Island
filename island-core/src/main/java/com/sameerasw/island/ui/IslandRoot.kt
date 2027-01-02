@@ -676,6 +676,8 @@ private fun IslandRootContent(
         if (actions.onTap(itemKey)) IslandHaptics.tap(context) else rejectTap()
     }
 
+    val stackShadeOrigin = with(density) { (targetSpec.surfaceTop + targetSpec.compactHeight).toPx() }
+
     fun handleLongPress(itemKey: String?) {
         val gestures = actions.compactGestures
         if (currentState.stage == IslandStage.Compact && gestures.hasLongPress) {
@@ -686,6 +688,18 @@ private fun IslandRootContent(
         }
         IslandHaptics.longPress(context)
         actions.onLongPress(itemKey)
+    }
+
+    fun handleStackLongPress(itemKey: String, cellKey: String) {
+        val notifications = cellKey == NOTIFICATION_QUEUE_CELL || cellKey.endsWith(".${NotificationsPlugin.ITEM_KEY}")
+        if (!notifications || IslandShade.host == null) {
+            handleLongPress(itemKey)
+            return
+        }
+        compactLongPressed = true
+        IslandHaptics.holdRumbleStop(context)
+        IslandHaptics.longPress(context)
+        IslandShade.open(stackShadeOrigin)
     }
 
     val openSize = remember { arrayOf(IntSize.Zero) }
@@ -2479,6 +2493,7 @@ private fun IslandRootContent(
                             layerKey.stage, layerItem, state, spec, actions, interactive = current,
                             onCellTap = ::handleTap,
                             onCellLongPress = ::handleLongPress,
+                            onStackLongPress = ::handleStackLongPress,
                             bubble = mainCompact,
                             splitBubble = splitCompact,
                             onSlack = { if (current) compactSlack.intValue = it },
@@ -2697,6 +2712,7 @@ private fun StageContent(
     interactive: Boolean,
     onCellTap: (String) -> Unit = {},
     onCellLongPress: (String) -> Unit = {},
+    onStackLongPress: (String, String) -> Unit = { _, _ -> },
     bubble: CompactBubble = CompactBubble(),
     splitBubble: CompactBubble = CompactBubble(),
     onSlack: (Int) -> Unit = {},
@@ -2717,6 +2733,7 @@ private fun StageContent(
                     spec = spec,
                     onCellTap = { if (interactive) onCellTap(it) },
                     onCellLongPress = { if (interactive) onCellLongPress(it) },
+                    onStackLongPress = { itemKey, cellKey -> if (interactive) onStackLongPress(itemKey, cellKey) },
                     bubble = bubble,
                     splitBubble = splitBubble,
                     onSlack = onSlack,
