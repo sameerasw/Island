@@ -47,6 +47,7 @@ import com.sameerasw.island.plugins.sendPendingIntent
 import com.sameerasw.island.plugins.soften
 import com.sameerasw.island.service.IslandNotificationListener
 import com.sameerasw.island.state.MarqueeProgress
+import com.sameerasw.island.ui.LocalIslandCellSize
 import com.sameerasw.island.ui.IslandMotion
 import com.sameerasw.island.ui.IslandStackOverlap
 import com.sameerasw.island.ui.components.IslandBitmap
@@ -54,6 +55,8 @@ import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.ui.components.NotificationGlyph
 import com.sameerasw.island.utils.HapticUtil
 import kotlin.math.ceil
+
+private const val QUEUE_CELL_FRACTION = 0.92f
 
 class NotificationsPlugin : BaseIslandPlugin() {
     override val id = "notifications"
@@ -998,7 +1001,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun queueEnabled() = settings.isIslandNotifQueueEnabled()
 
     private fun queueCell(icons: List<StackIcon>): CompactCell = CompactCell("notif.queue") {
-        IslandStackOverlap(icons, 22.dp)
+        IslandStackOverlap(icons, LocalIslandCellSize.current * QUEUE_CELL_FRACTION)
     }
 
     private fun dismissEverything() {

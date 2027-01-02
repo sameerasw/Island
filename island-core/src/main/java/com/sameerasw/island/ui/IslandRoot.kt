@@ -1276,6 +1276,7 @@ private fun IslandRootContent(
         LocalLiquidField provides liquidField,
         LocalDismissPull provides remember { { dismissPull.value } },
         LocalIslandCellSize provides spec.cellSize,
+        LocalIslandFontScale provides spec.fontScale,
         LocalBubbleIconFraction provides (0.72f + ((6.dp - spec.contentGap) * 2) / spec.compactHeight).coerceIn(0.5f, 0.82f),
         LocalIslandIconColor provides iconColor,
         LocalIslandTextColor provides if (targetSpec.themedText) pastelOf(iconColor) else null,

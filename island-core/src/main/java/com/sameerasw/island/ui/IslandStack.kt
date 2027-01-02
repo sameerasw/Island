@@ -143,6 +143,8 @@ private val QueueExit = scaleOut(IslandMotion.expressiveSlowSpatial(), targetSca
 val LocalBubbleIconFraction = androidx.compose.runtime.compositionLocalOf { 0.72f }
 val LocalIslandCellSize = androidx.compose.runtime.compositionLocalOf { 24.dp }
 
+val LocalIslandFontScale = androidx.compose.runtime.compositionLocalOf { 1f }
+
 @Composable
 fun IslandQueueCount(
     count: Int,
@@ -198,6 +200,7 @@ internal fun QueueOverflowCounter(count: Int, size: Dp) {
             .background(overflowBackground()),
         contentAlignment = Alignment.Center,
     ) {
+        val fontScale = LocalIslandFontScale.current
         AnimatedContent(
             targetState = count,
             transitionSpec = {
@@ -213,7 +216,7 @@ internal fun QueueOverflowCounter(count: Int, size: Dp) {
                 maxLines = 1,
                 softWrap = false,
                 fontWeight = FontWeight.Bold,
-                fontSize = with(LocalDensity.current) { (size * if (shownCount > 9) 0.32f else 0.4f).toSp() },
+                fontSize = with(LocalDensity.current) { (size * (if (shownCount > 9) 0.32f else 0.4f) * fontScale).toSp() },
             )
         }
     }

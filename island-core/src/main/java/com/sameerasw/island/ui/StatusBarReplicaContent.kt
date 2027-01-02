@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -110,6 +112,16 @@ private fun Side(
 }
 
 @Composable
+private fun Scaled(state: StatusBarReplicaState, content: @Composable () -> Unit) {
+    val base = LocalDensity.current
+    val limit = with(base) { state.contentPx.toDp() }
+    val density = Density(base.density * state.fontScale * state.growth, base.fontScale / (state.fontScale * state.growth))
+    Box(Modifier.heightIn(max = limit).fitHeight()) {
+        CompositionLocalProvider(LocalDensity provides density, content = content)
+    }
+}
+
+@Composable
 private fun Clock(state: StatusBarReplicaState) {
     Text(state.time, style = IslandTextStyles.compact, maxLines = 1, softWrap = false)
 }
@@ -120,18 +132,20 @@ private fun StatusIcons(state: StatusBarReplicaState, content: Color) {
     val dim = tint.copy(alpha = DIM_ALPHA)
     val mobile by IslandSignalState.mobile.collectAsState()
     state.cellLevel?.takeIf { mobile.allowed }?.let {
-        SignalBars(it, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim)
+        Scaled(state) { SignalBars(it, tint, mobile.label.takeIf { state.mobileModeShown }, dim = dim) }
     }
-    state.wifiLevel?.let { WifiBars(it, tint, dim = dim) }
+    state.wifiLevel?.let { Scaled(state) { WifiBars(it, tint, dim = dim) } }
     val battery = state.battery ?: return
     val color = blended(state.batteryColor, tint)
     val charging = battery.charging && state.batteryStatusIcon
     val powerSave = battery.powerSave && state.batteryStatusIcon
     val limited = battery.limited && state.batteryStatusIcon
-    if (state.batteryGlyph) {
-        BatteryGlyph(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
-    } else {
-        BatteryRing(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
+    Scaled(state) {
+        if (state.batteryGlyph) {
+            BatteryGlyph(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
+        } else {
+            BatteryRing(battery.level, color, showLevel = state.batteryLevelShown, charging = charging, powerSave = powerSave, limited = limited, animateColor = false)
+        }
     }
 }
 

@@ -94,6 +94,9 @@ private fun ChipUnit(color: Color, spec: IslandLayoutSpec, startNeighbor: Boolea
     }
 }
 
+private fun scaleOf(cellKey: String, fontScale: Float): Float =
+    if (FIXED_SIZE_CELLS.any { cellKey.startsWith(it) }) 1f else fontScale
+
 @Composable
 private fun ScaledCell(scale: Float, growth: Float, onHeight: (Int) -> Unit = {}, content: @Composable () -> Unit) {
     val base = LocalDensity.current
@@ -108,14 +111,14 @@ private fun ScaledCell(scale: Float, growth: Float, onHeight: (Int) -> Unit = {}
             content()
         } else {
             CompositionLocalProvider(
-                LocalDensity provides Density(base.density * scale * growth, base.fontScale / scale),
+                LocalDensity provides Density(base.density * scale * growth, base.fontScale / (scale * growth)),
                 LocalIslandCellSize provides cellSize / growth,
             ) { content() }
         }
     }
 }
 
-private fun Modifier.fitHeight(): Modifier =
+internal fun Modifier.fitHeight(): Modifier =
     layout { measurable, c ->
         val placeable = measurable.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
         val limit = c.maxHeight
@@ -168,7 +171,7 @@ fun CompactTemplate(
     onBaseWidth: (Int) -> Unit = {},
     onNeed: (bubbleSide: Int, splitSide: Int) -> Unit = { _, _ -> },
 ) {
-    val cellScale = spec.fontScale.coerceIn(0.8f, 1.3f)
+    val cellScale = spec.fontScale
     val cellGrowth = if (spec.cameraDiameter > 0.dp) (spec.cellSize / spec.cameraDiameter).coerceAtLeast(1f) else 1f
     val iconColor = LocalIslandIconColor.current
     val primary = MaterialTheme.colorScheme.primary
@@ -311,14 +314,14 @@ fun CompactTemplate(
                                             },
                                         ),
                                     contentAlignment = Alignment.Center,
-                                ) { ScaledCell(cellScale, cellGrowth) { member.cell.content() } }
+                                ) { ScaledCell(scaleOf(member.cell.key, cellScale), cellGrowth) { member.cell.content() } }
                             }
                         }
                     }
                 } else {
                     Box(measured.height(spec.cellSize), contentAlignment = Alignment.Center) {
                         val cellKey = unit.cells[0].cell.key
-                        ScaledCell(cellScale, cellGrowth, { if (contentHeights[cellKey] != it) contentHeights[cellKey] = it }) {
+                        ScaledCell(scaleOf(cellKey, cellScale), cellGrowth, { if (contentHeights[cellKey] != it) contentHeights[cellKey] = it }) {
                             unit.cells[0].cell.content()
                         }
                     }
@@ -504,6 +507,8 @@ fun CompactTemplate(
 internal const val OPTICAL_INSET_RATIO = 0.15f
 
 private val MIN_CELL_SPACING = 4.dp
+
+private val FIXED_SIZE_CELLS = listOf("notif.", "bubble.inline.", "media.pill")
 
 private const val TYPICAL_CONTENT_FRACTION = 0.7f
 

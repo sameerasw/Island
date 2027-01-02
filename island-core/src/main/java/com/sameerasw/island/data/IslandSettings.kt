@@ -1563,6 +1563,7 @@ class IslandSettings(
     fun setIslandCloseBounceEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_CLOSE_BOUNCE, enabled)
 
     fun getIslandFontScale(): Float = getDisplayFloat(KEY_ISLAND_FONT_SCALE, 1f)
+    fun getIslandRenderFontScale(): Float = getIslandFontScale().coerceIn(0.8f, 1.3f) * 0.95f
     fun setIslandFontScale(value: Float) = putDisplayFloat(KEY_ISLAND_FONT_SCALE, value)
 
     fun isIslandLineStageEnabled(): Boolean = true

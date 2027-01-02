@@ -71,6 +71,9 @@ internal class StatusBarReplicaState {
     var collapsed by mutableStateOf(false)
     var topPx by mutableStateOf(0)
     var heightPx by mutableStateOf(0)
+    var contentPx by mutableStateOf(0)
+    var growth by mutableStateOf(1f)
+    var fontScale by mutableStateOf(1f)
     var sidePaddingPx by mutableStateOf(0)
     var pushToEnds by mutableStateOf(false)
     var screenWidthPx by mutableStateOf(0)
@@ -104,6 +107,8 @@ internal class StatusBarReplica(
         state.screenWidthPx = screenWidth
         state.topPx = geometry.surfaceTop.roundToInt()
         state.heightPx = geometry.compactHeight.roundToInt()
+        state.contentPx = geometry.contentSize.roundToInt()
+        state.growth = if (geometry.diameter > 0f) (geometry.contentSize / geometry.diameter).coerceAtLeast(1f) else 1f
         state.sidePaddingPx = sidePadding()
         val rect = Rect(0, 0, screenWidth, state.topPx + state.heightPx * 2)
         if (view == null) {
@@ -158,6 +163,7 @@ internal class StatusBarReplica(
         if (view == null) return
         state.timeOnRight = settings.getIslandStatusBarReplicateTimeSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
         state.theme = settings.getIslandStatusBarReplicateTheme()
+        state.fontScale = settings.getIslandRenderFontScale()
         state.pushToEnds = settings.isIslandStatusBarReplicatePushEndsEnabled()
         state.systemNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val customIcons = settings.getString(IslandSettings.KEY_ISLAND_ICON_COLOR_MODE, null) == IslandSettings.ISLAND_ICON_COLOR_CUSTOM &&
