@@ -363,4 +363,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">ආකාර පමණක් පෙන්වන්න</string>
+    <string name="duo_section_island">දූපත</string>
+    <string name="duo_section_colors">වර්ණ</string>
+    <string name="duo_section_battery_colors">බැටරි වර්ණ</string>
+    <string name="duo_section_size">ප්‍රමාණය</string>
+    <string name="duo_section_outline">දළ සටහන සහ සෙවනැල්ල</string>
 </resources>

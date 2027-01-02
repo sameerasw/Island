@@ -442,4 +442,9 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">灵动岛</string>
+    <string name="duo_section_colors">颜色</string>
+    <string name="duo_section_battery_colors">电池颜色</string>
+    <string name="duo_section_size">大小</string>
+    <string name="duo_section_outline">轮廓与阴影</string>
 </resources>

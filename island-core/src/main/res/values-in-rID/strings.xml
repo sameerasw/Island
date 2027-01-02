@@ -488,4 +488,9 @@ Matikan ini untuk menyembunyikan lampiran dari setiap aplikasi. Kamu juga bisa m
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Island</string>
+    <string name="duo_section_colors">Warna</string>
+    <string name="duo_section_battery_colors">Warna baterai</string>
+    <string name="duo_section_size">Ukuran</string>
+    <string name="duo_section_outline">Garis luar dan bayangan</string>
 </resources>

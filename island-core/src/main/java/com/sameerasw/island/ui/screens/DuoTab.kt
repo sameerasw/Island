@@ -192,7 +192,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
 
         val combined = options.flag(IslandSettings.KEY_DUO_ISLAND_COMBINED)
         Reveal(viewModel.isIslandEnabled.value) {
-            RoundedCardContainer {
+            IslandSettingsSection(R.string.duo_section_island) {
                 DuoToggle(options, IslandSettings.KEY_DUO_ISLAND_COMBINED, R.drawable.rounded_link_24, R.string.duo_combine_with_island)
                 Reveal(combined) {
                     val single = stringResource(R.string.duo_island_combine_mode_single)
@@ -217,7 +217,6 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                         R.string.duo_show_when_island_dismissed_title,
                     )
                 }
-                DuoToggle(options, IslandSettings.KEY_DUO_MATCH_ISLAND_COLORS, R.drawable.rounded_colorize_24, R.string.duo_match_island_colors_title)
             }
         }
 
@@ -262,7 +261,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
 
         IslandSettingsSection(R.string.duo_section_position) { PlacementOptions(options) }
 
-        IslandSettingsSection(R.string.duo_section_style) {
+        IslandSettingsSection(R.string.duo_section_size) {
             DuoSlider(
                 options, IslandSettings.KEY_DUO_RING_RADIUS, R.drawable.rounded_circle_24, R.string.duo_ring_radius_title, 0.1f..1.6f, 0.05f,
                 IslandSettings::getDuoRingRadius, IslandSettings::setDuoRingRadius, ::times,
@@ -275,6 +274,12 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                 options, IslandSettings.KEY_DUO_DOT_SIZE, R.drawable.rounded_circles_24, R.string.duo_dot_size_title, 0.5f..8f, 0.5f,
                 IslandSettings::getDuoDotSize, IslandSettings::setDuoDotSize, ::inDp,
             )
+        }
+
+        IslandSettingsSection(R.string.duo_section_colors) {
+            Reveal(viewModel.isIslandEnabled.value) {
+                DuoToggle(options, IslandSettings.KEY_DUO_MATCH_ISLAND_COLORS, R.drawable.rounded_colorize_24, R.string.duo_match_island_colors_title)
+            }
             DuoToggle(options, IslandSettings.KEY_DUO_USE_MATERIAL_YOU, R.drawable.rounded_palette_24, R.string.duo_material_you_title, default = true)
             Reveal(!options.flag(IslandSettings.KEY_DUO_USE_MATERIAL_YOU, true)) {
                 ColorSwatchPicker(
@@ -289,6 +294,21 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     usesEssentials = true,
                 )
             }
+        }
+
+        Reveal(options.flag(IslandSettings.KEY_DUO_SHOW_BATTERY, true)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TranslatableText(
+                    stringResId = R.string.duo_section_battery_colors,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+                BatteryColorOptions(viewModel, showLevels = true)
+            }
+        }
+
+        IslandSettingsSection(R.string.duo_section_outline) {
             DuoToggle(
                 options, IslandSettings.KEY_DUO_SHADOW, R.drawable.rounded_tonality_24, R.string.duo_shadow_title,
                 onSettingsClick = { sheet = DuoSheet.SHADOW },
@@ -391,7 +411,6 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     R.string.duo_battery_charging_animation_loop_title,
                 )
             }
-            BatteryColorOptions(viewModel, showLevels = true)
         }
         DuoSheet.BATTERY_PERCENTAGE -> OptionsSheet(R.string.duo_battery_percentage_options_title, onDismissRequest = { sheet = null }) {
             RoundedCardContainer {

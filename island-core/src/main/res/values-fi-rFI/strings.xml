@@ -363,4 +363,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">Näytä vain tilat</string>
+    <string name="duo_section_island">Saareke</string>
+    <string name="duo_section_colors">Värit</string>
+    <string name="duo_section_battery_colors">Akun värit</string>
+    <string name="duo_section_size">Koko</string>
+    <string name="duo_section_outline">Ääriviiva ja varjo</string>
 </resources>

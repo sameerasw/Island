@@ -562,4 +562,9 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">アイランド</string>
+    <string name="duo_section_colors">色</string>
+    <string name="duo_section_battery_colors">バッテリーの色</string>
+    <string name="duo_section_size">サイズ</string>
+    <string name="duo_section_outline">アウトラインと影</string>
 </resources>

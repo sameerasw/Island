@@ -541,4 +541,9 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Островок</string>
+    <string name="duo_section_colors">Цвета</string>
+    <string name="duo_section_battery_colors">Цвета батареи</string>
+    <string name="duo_section_size">Размер</string>
+    <string name="duo_section_outline">Контур и тень</string>
 </resources>

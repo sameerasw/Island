@@ -363,4 +363,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">Nur Modi anzeigen</string>
+    <string name="duo_section_island">Insel</string>
+    <string name="duo_section_colors">Farben</string>
+    <string name="duo_section_battery_colors">Akkufarben</string>
+    <string name="duo_section_size">Größe</string>
+    <string name="duo_section_outline">Umriss und Schatten</string>
 </resources>

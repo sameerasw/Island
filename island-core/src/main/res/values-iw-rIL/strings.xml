@@ -363,4 +363,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">הצגת מצבים בלבד</string>
+    <string name="duo_section_island">אי</string>
+    <string name="duo_section_colors">צבעים</string>
+    <string name="duo_section_battery_colors">צבעי סוללה</string>
+    <string name="duo_section_size">גודל</string>
+    <string name="duo_section_outline">קו מתאר וצל</string>
 </resources>

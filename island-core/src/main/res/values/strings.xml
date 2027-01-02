@@ -726,4 +726,9 @@
     <string name="island_notif_bubble_open_never">Never</string>
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
+    <string name="duo_section_island">Island</string>
+    <string name="duo_section_colors">Colors</string>
+    <string name="duo_section_battery_colors">Battery colors</string>
+    <string name="duo_section_size">Size</string>
+    <string name="duo_section_outline">Outline and shadow</string>
 </resources>

@@ -365,4 +365,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">Visa bara lägen</string>
+    <string name="duo_section_island">Ö</string>
+    <string name="duo_section_colors">Färger</string>
+    <string name="duo_section_battery_colors">Batterifärger</string>
+    <string name="duo_section_size">Storlek</string>
+    <string name="duo_section_outline">Kontur och skugga</string>
 </resources>

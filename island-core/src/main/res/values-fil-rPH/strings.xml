@@ -364,4 +364,9 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="island_sound_mode_only_modes_title">Mga mode lang ang ipakita</string>
+    <string name="duo_section_island">Island</string>
+    <string name="duo_section_colors">Mga kulay</string>
+    <string name="duo_section_battery_colors">Mga kulay ng baterya</string>
+    <string name="duo_section_size">Laki</string>
+    <string name="duo_section_outline">Outline at anino</string>
 </resources>
