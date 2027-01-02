@@ -75,10 +75,8 @@ private const val WIFI_DP = 18f
 private const val GLYPH_DP = 31f
 private const val RING_LEVEL_DP = 24f
 private const val RING_DP = 18f
-private const val NOTIFICATION_DP = 14f
 private const val OVERFLOW_DP = 20f
 private const val OVERFLOW_DOT_DP = 5f
-private const val MAX_NOTIFICATIONS = 8
 private val ISLAND_CLEARANCE = 4.dp
 private const val PUSHED_OUT_FRACTION = 0.5f
 
@@ -207,13 +205,13 @@ private fun planStatusIcons(state: StatusBarReplicaState, count: Int, availableD
     fun slot(width: Float) = slotDp(state, width)
     val network = networkSlot(state)
     val batteryWidth = batterySlot(state)
-    val icon = slot(NOTIFICATION_DP)
+    val icon = slot(state.iconSizeDp)
     val more = when (state.overflow) {
         IslandSettings.ISLAND_STATUSBAR_OVERFLOW_DOT -> slot(OVERFLOW_DOT_DP)
         IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NONE -> 0f
         else -> slot(OVERFLOW_DP)
     }
-    val all = count.coerceAtMost(MAX_NOTIFICATIONS)
+    val all = count.coerceAtMost(state.maxIcons)
     val tail = if (all < count) more else 0f
     val reserved = (network + batteryWidth).takeIf { it > 0f } ?: (icon + more)
     return when {
@@ -312,7 +310,7 @@ private fun StatusIcons(
                                 entry.icon.image,
                                 contentDescription = null,
                                 colorFilter = if (entry.icon.tintable) ColorFilter.tint(tint) else null,
-                                modifier = Modifier.size(NOTIFICATION_DP.dp)
+                                modifier = Modifier.size(state.iconSizeDp.dp)
                                     .clip(if (entry.icon.tintable) RectangleShape else CircleShape),
                             )
                         }

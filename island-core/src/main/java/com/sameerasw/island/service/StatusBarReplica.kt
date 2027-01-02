@@ -56,6 +56,8 @@ internal class StatusBarReplicaState {
     var time by mutableStateOf("")
     var items by mutableStateOf(emptySet<String>())
     var switchSides by mutableStateOf(false)
+    var maxIcons by mutableStateOf(8)
+    var iconSizeDp by mutableStateOf(14f)
     var battery by mutableStateOf<BatteryStatus?>(null)
     var batteryColor by mutableStateOf<Color?>(null)
     var batteryGlyph by mutableStateOf(false)
@@ -178,6 +180,8 @@ internal class StatusBarReplica(
         state.items = settings.getIslandStatusBarReplicateItems()
         state.overflow = settings.getIslandStatusBarReplicateOverflow()
         state.switchSides = settings.isIslandStatusBarSwitchSidesEnabled()
+        state.maxIcons = settings.getIslandStatusBarReplicateMaxIcons()
+        state.iconSizeDp = settings.getIslandStatusBarReplicateIconSize()
         state.timeOnRight = settings.getIslandStatusBarReplicateTimeSide() == IslandSettings.ISLAND_CAMERA_POSITION_RIGHT
         state.theme = settings.getIslandStatusBarReplicateTheme()
         state.fontScale = settings.getIslandRenderFontScale()

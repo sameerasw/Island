@@ -290,6 +290,8 @@ class IslandSettings(
         const val ISLAND_STATUSBAR_OVERFLOW_DOT = "dot"
         const val ISLAND_STATUSBAR_OVERFLOW_NONE = "none"
         const val KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES = "island_statusbar_replicate_switch_sides"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_MAX_ICONS = "island_statusbar_replicate_max_icons"
+        const val KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE = "island_statusbar_replicate_icon_size"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_DYNAMIC = "dynamic"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_SYSTEM = "system"
         const val ISLAND_STATUSBAR_REPLICATE_THEME_LIGHT = "light"
@@ -1572,6 +1574,12 @@ class IslandSettings(
 
     fun isIslandStatusBarSwitchSidesEnabled(): Boolean = getBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES, false)
     fun setIslandStatusBarSwitchSidesEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_STATUSBAR_REPLICATE_SWITCH_SIDES, enabled)
+
+    fun getIslandStatusBarReplicateMaxIcons(): Int = getInt(KEY_ISLAND_STATUSBAR_REPLICATE_MAX_ICONS, 8).coerceIn(2, 10)
+    fun setIslandStatusBarReplicateMaxIcons(value: Int) = putInt(KEY_ISLAND_STATUSBAR_REPLICATE_MAX_ICONS, value)
+
+    fun getIslandStatusBarReplicateIconSize(): Float = getFloat(KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE, 14f).coerceIn(10f, 20f)
+    fun setIslandStatusBarReplicateIconSize(value: Float) = putFloat(KEY_ISLAND_STATUSBAR_REPLICATE_ICON_SIZE, value)
 
     fun isIslandStatusBarAwareWidthEnabled(): Boolean = getDisplayBoolean(KEY_ISLAND_STATUSBAR_AWARE_WIDTH, false)
 

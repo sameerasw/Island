@@ -98,6 +98,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandStatusBarReplicateItems = mutableStateOf(emptySet<String>())
     val isIslandStatusBarSystemNotifications = mutableStateOf(false)
     val isIslandStatusBarSwitchSides = mutableStateOf(false)
+    val islandStatusBarReplicateMaxIcons = mutableIntStateOf(8)
+    val islandStatusBarReplicateIconSize = mutableFloatStateOf(14f)
     val islandStatusBarReplicateOverflow = mutableStateOf(IslandSettings.ISLAND_STATUSBAR_OVERFLOW_NUMBER)
     val isIslandStatusBarReplicatePushEnds = mutableStateOf(false)
     val islandStatusBarReplicateTimeSide = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_LEFT)
@@ -329,6 +331,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandStatusBarReplicateItems.value = settings.getIslandStatusBarReplicateItems()
         isIslandStatusBarSystemNotifications.value = settings.isIslandStatusBarSystemNotificationsEnabled()
         isIslandStatusBarSwitchSides.value = settings.isIslandStatusBarSwitchSidesEnabled()
+        islandStatusBarReplicateMaxIcons.intValue = settings.getIslandStatusBarReplicateMaxIcons()
+        islandStatusBarReplicateIconSize.floatValue = settings.getIslandStatusBarReplicateIconSize()
         islandStatusBarReplicateOverflow.value = settings.getIslandStatusBarReplicateOverflow()
         isIslandStatusBarReplicatePushEnds.value = settings.isIslandStatusBarReplicatePushEndsEnabled()
         islandStatusBarReplicateTimeSide.value = settings.getIslandStatusBarReplicateTimeSide()
@@ -1010,6 +1014,16 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandStatusBarReplicateOverflow(value: String) {
         islandStatusBarReplicateOverflow.value = value
         settings.setIslandStatusBarReplicateOverflow(value)
+    }
+
+    fun setIslandStatusBarReplicateMaxIcons(value: Int) {
+        islandStatusBarReplicateMaxIcons.intValue = value
+        settings.setIslandStatusBarReplicateMaxIcons(value)
+    }
+
+    fun setIslandStatusBarReplicateIconSize(value: Float) {
+        islandStatusBarReplicateIconSize.floatValue = value
+        settings.setIslandStatusBarReplicateIconSize(value)
     }
 
     fun setIslandStatusBarSwitchSides(enabled: Boolean) {

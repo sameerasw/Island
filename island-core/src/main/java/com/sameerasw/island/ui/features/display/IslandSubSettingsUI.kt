@@ -704,6 +704,32 @@ private fun ReplicateStatusBarSettings(viewModel: IslandViewModel) {
                         },
                         onSelected = viewModel::setIslandStatusBarReplicateOverflow,
                     )
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_replicate_max_icons_title),
+                        modifier = Modifier.link("statusbar_replicate_max_icons"),
+                        value = viewModel.islandStatusBarReplicateMaxIcons.intValue.toFloat(),
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandStatusBarReplicateMaxIcons(it.roundToInt())
+                        },
+                        valueRange = 2f..10f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_notifications_unread_24,
+                        valueFormatter = { "${it.roundToInt()}" },
+                    )
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_replicate_icon_size_title),
+                        modifier = Modifier.link("statusbar_replicate_icon_size"),
+                        value = viewModel.islandStatusBarReplicateIconSize.floatValue,
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandStatusBarReplicateIconSize(it.roundToInt().toFloat())
+                        },
+                        valueRange = 10f..20f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_format_size_24,
+                        valueFormatter = { "${it.roundToInt()} dp" },
+                    )
                     IconToggleItem(
                         iconRes = R.drawable.rounded_swipe_right_alt_24,
                         title = stringResource(R.string.island_replicate_switch_sides_title),
