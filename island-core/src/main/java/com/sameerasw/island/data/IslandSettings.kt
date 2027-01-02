@@ -87,6 +87,10 @@ class IslandSettings(
         const val KEY_DUO_OUTLINE_THICKNESS = "duo_outline_thickness"
         const val KEY_DUO_OUTLINE_OPACITY = "duo_outline_opacity"
         const val KEY_DUO_SHADOW = "duo_shadow"
+        const val KEY_DUO_THEME = "duo_theme"
+        const val DUO_THEME_AUTO = "auto"
+        const val DUO_THEME_LIGHT = "light"
+        const val DUO_THEME_DARK = "dark"
         const val KEY_DUO_OUTLINE_COLOR_MODE = "duo_outline_color_mode"
         const val DUO_OUTLINE_AUTO = 0
         const val DUO_OUTLINE_DARK = 1
@@ -801,6 +805,10 @@ class IslandSettings(
     fun isDuoOutlineEnabled(): Boolean = getBoolean(KEY_DUO_OUTLINE_ENABLED, false)
     fun getDuoOutlineThickness(): Float = getFloat(KEY_DUO_OUTLINE_THICKNESS, 1.5f)
     fun setDuoOutlineThickness(value: Float) = putFloat(KEY_DUO_OUTLINE_THICKNESS, value)
+    fun getDuoTheme(): String = getString(KEY_DUO_THEME, null) ?: DUO_THEME_AUTO
+
+    fun setDuoTheme(theme: String) = putString(KEY_DUO_THEME, theme)
+
     fun getDuoOutlineColorMode(): Int = getInt(KEY_DUO_OUTLINE_COLOR_MODE, DUO_OUTLINE_AUTO)
     fun setDuoOutlineColorMode(value: Int) = putInt(KEY_DUO_OUTLINE_COLOR_MODE, value)
     fun getDuoOutlineOpacity(): Float = getFloat(KEY_DUO_OUTLINE_OPACITY, 0.8f)

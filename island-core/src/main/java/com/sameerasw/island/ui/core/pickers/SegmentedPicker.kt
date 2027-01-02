@@ -47,6 +47,7 @@ fun <T> SegmentedPicker(
     contentPadding: PaddingValues = PaddingValues(10.dp),
     title: Any? = null,
     description: Any? = null,
+    enabled: Boolean = true,
 ) {
     Box(propagateMinConstraints = true, modifier = modifier) {
         SegmentedPickerContent(
@@ -61,6 +62,7 @@ fun <T> SegmentedPicker(
             contentPadding = contentPadding,
             title = title,
             description = description,
+            enabled = enabled,
         )
     }
 }
@@ -80,6 +82,7 @@ private fun <T> SegmentedPickerContent(
     contentPadding: PaddingValues = PaddingValues(10.dp),
     title: Any? = null,
     description: Any? = null,
+    enabled: Boolean = true,
 ) {
     val view = LocalView.current
 
@@ -97,6 +100,7 @@ private fun <T> SegmentedPickerContent(
             Box(modifier = Modifier.weight(1f).translatable(label)) {
                 ToggleButton(
                     checked = selectedItem == item,
+                    enabled = enabled,
                     onCheckedChange = {
                         HapticUtil.performUIHaptic(view)
                         onItemSelected(item)

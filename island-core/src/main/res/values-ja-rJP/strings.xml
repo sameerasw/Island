@@ -369,4 +369,5 @@
     <string name="duo_section_battery_colors">バッテリーの色</string>
     <string name="duo_section_size">サイズ</string>
     <string name="duo_section_outline">アウトラインと影</string>
+    <string name="duo_theme_title">想定するシステムテーマ</string>
 </resources>

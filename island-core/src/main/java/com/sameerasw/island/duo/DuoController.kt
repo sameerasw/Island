@@ -258,7 +258,14 @@ class DuoController(
     }
 
     private fun applyLook(target: DuoOverlayView, placement: DuoPlacement) = with(target) {
-        val night = service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val adaptiveContrast = settings.isDuoAdaptiveContrastEnabled() &&
+            SystemBridge.current.supports(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST)
+        val systemNight = service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val night = when (settings.getDuoTheme().takeUnless { adaptiveContrast }) {
+            IslandSettings.DUO_THEME_DARK -> true
+            IslandSettings.DUO_THEME_LIGHT -> false
+            else -> systemNight
+        }
         val wasDark = isDarkTheme
         cameraCenterX = placement.centerX
         cameraCenterY = placement.centerY
@@ -294,8 +301,7 @@ class DuoController(
         useMaterialYouColors = settings.isDuoUseMaterialYouEnabled()
         colorOf(settings.getDuoCustomColor())?.let { customColor = it }
 
-        isAdaptiveContrast = settings.isDuoAdaptiveContrastEnabled() &&
-            SystemBridge.current.supports(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST)
+        isAdaptiveContrast = adaptiveContrast
 
         isScreenOff = screenOff
         val screenOffAllowed = IslandHost.current.extras.duoCanShowWithScreenOff

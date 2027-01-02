@@ -280,6 +280,10 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
             Reveal(viewModel.isIslandEnabled.value) {
                 DuoToggle(options, IslandSettings.KEY_DUO_MATCH_ISLAND_COLORS, R.drawable.rounded_colorize_24, R.string.duo_match_island_colors_title)
             }
+            ThemePicker(
+                options,
+                enabled = !(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features && options.flag(IslandSettings.KEY_DUO_ADAPTIVE_CONTRAST)),
+            )
             DuoToggle(options, IslandSettings.KEY_DUO_USE_MATERIAL_YOU, R.drawable.rounded_palette_24, R.string.duo_material_you_title, default = true)
             Reveal(!options.flag(IslandSettings.KEY_DUO_USE_MATERIAL_YOU, true)) {
                 ColorSwatchPicker(
@@ -514,6 +518,42 @@ private fun ColumnScope.PlacementOptions(options: DuoOptions) {
         options, IslandSettings.KEY_DUO_CAMERA_SIZE, R.drawable.rounded_arrows_outward_24, R.string.duo_camera_size_title, 0.05f..2f, 0.05f,
         IslandSettings::getDuoCameraSize, IslandSettings::setDuoCameraSize, ::times,
     )
+}
+
+@Composable
+private fun ThemePicker(options: DuoOptions, enabled: Boolean) {
+    val auto = stringResource(R.string.duo_outline_color_auto)
+    val light = stringResource(R.string.duo_outline_color_light)
+    val dark = stringResource(R.string.duo_outline_color_dark)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .link("theme")
+            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+            .padding(top = 12.dp),
+    ) {
+        TranslatableText(
+            stringResId = R.string.duo_theme_title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        SegmentedPicker(
+            items = listOf(IslandSettings.DUO_THEME_AUTO, IslandSettings.DUO_THEME_LIGHT, IslandSettings.DUO_THEME_DARK),
+            selectedItem = options.text(IslandSettings.KEY_DUO_THEME) { getDuoTheme() },
+            onItemSelected = { options.setText(IslandSettings.KEY_DUO_THEME, it) { theme -> setDuoTheme(theme) } },
+            labelProvider = {
+                when (it) {
+                    IslandSettings.DUO_THEME_LIGHT -> light
+                    IslandSettings.DUO_THEME_DARK -> dark
+                    else -> auto
+                }
+            },
+            title = R.string.duo_theme_title,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+        )
+    }
 }
 
 @Composable
