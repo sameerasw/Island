@@ -224,8 +224,9 @@ internal class StatusBarReplica(
             wifiLevel == null && !airplane && telephony?.simState == TelephonyManager.SIM_STATE_READY
         }
         val lowOnly = settings.isIslandSignalLowOnlyEnabled()
-        state.wifiLevel = wifiLevel?.takeUnless { lowOnly && it > SignalPlugin.LOW_LEVEL }
-        state.cellLevel = mobileLevel?.takeUnless { lowOnly && it > SignalPlugin.LOW_LEVEL }
+        val shown = settings.isIslandShowNetworkEnabled()
+        state.wifiLevel = wifiLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
+        state.cellLevel = mobileLevel?.takeIf { shown && !(lowOnly && it > SignalPlugin.LOW_LEVEL) }
         state.mobileModeShown = settings.isIslandSignalShowModeEnabled()
     }
 

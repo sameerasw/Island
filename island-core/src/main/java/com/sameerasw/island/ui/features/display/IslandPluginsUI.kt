@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.features.display
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -121,6 +122,9 @@ fun IslandPluginsUI(
             }
         }
     }
+    val replicated = viewModel.isIslandStatusBarReplicate.value
+    val lockedMessage = stringResource(R.string.island_replicate_locked_toast)
+    val showLockedToast: () -> Unit = { Toast.makeText(context, lockedMessage, Toast.LENGTH_SHORT).show() }
     val requestFor: (String, IslandPermission) -> Unit = { id, permission ->
         pendingPermission = PendingPermission(listOf(permission)) {
             setEntryEnabled(id, false)
@@ -298,7 +302,9 @@ fun IslandPluginsUI(
                             modifier = link,
                             iconRes = R.drawable.rounded_schedule_24,
                             title = stringResource(R.string.island_show_time_title),
-                            isChecked = viewModel.isIslandShowTimeBattery.value,
+                            isChecked = replicated || viewModel.isIslandShowTimeBattery.value,
+                            locked = replicated,
+                            onDisabledClick = showLockedToast,
                             onCheckedChange = { checked ->
                                 HapticUtil.performVirtualKeyHaptic(view)
                                 viewModel.setIslandShowTimeBattery(checked)
@@ -311,7 +317,9 @@ fun IslandPluginsUI(
                             iconRes = R.drawable.rounded_battery_android_0_24,
                             title = stringResource(R.string.island_show_battery_title),
                             usesEssentials = true,
-                            isChecked = viewModel.isIslandShowBattery.value,
+                            isChecked = replicated || viewModel.isIslandShowBattery.value,
+                            locked = replicated,
+                            onDisabledClick = showLockedToast,
                             onCheckedChange = { checked ->
                                 HapticUtil.performVirtualKeyHaptic(view)
                                 viewModel.setIslandShowBattery(checked)
